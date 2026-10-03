@@ -88,15 +88,9 @@
 
 /* ---- Pre-animation state (script only) --------------------------------- */
 
+/* graph-draw-sequence.ts animates these. Without script the offsets stay 0, which draws the full path clipped to the row. */
 .js-enabled .graph-trunk {
   transform: scaleY(0);
-  transition: transform 0.62s linear;
-}
-
-.js-enabled .graph-branch-trunk,
-.js-enabled .graph-branch-curve {
-  /* Without script the offsets stay 0, which draws the full path clipped to the row. */
-  transition: stroke-dashoffset 0.6s linear;
 }
 
 .js-enabled .graph-branch-trunk {

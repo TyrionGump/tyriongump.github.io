@@ -1,6 +1,6 @@
 import { CleanupScope } from "../../lib/cleanup-scope";
-import { waitForTransitionEnd } from "../../lib/motion/wait-for-transition-end";
 import { findAllElements, findElement } from "../../lib/dom-queries";
+import { animateStyle } from "../../lib/motion/animate-style";
 import { branchCurveStartY, graphGeometry as geometry, strokeDurationMs } from "./graph-geometry";
 
 const DELAY_AFTER_HEAD_NODE_MS = 120;
@@ -10,6 +10,11 @@ const TRUNK_PAUSE_AT_PEEL_MS = 80;
 const CURVE_DURATION_MS = Math.round(geometry.curvePathLength / geometry.penSpeedPxPerMs);
 const TO_PEEL_DURATION_MS = Math.round(branchCurveStartY / geometry.penSpeedPxPerMs);
 
+const TRUNK_UNDRAWN = "scaleY(0)";
+const TRUNK_DRAWN = "scaleY(1)";
+const trunkPathOffset = (drawnLengthPx: number): string =>
+  String(geometry.trunkPathLength - drawnLengthPx);
+
 function reveal(row: HTMLElement, selector: string): void {
   const element = findElement(row, selector);
   if (element) element.style.opacity = "1";
@@ -18,7 +23,7 @@ function reveal(row: HTMLElement, selector: string): void {
 function finishRowTrunkPath(row: HTMLElement): void {
   const path = findElement<SVGPathElement>(row, "[data-graph-trunk-path]");
   if (!path) return;
-  path.style.strokeDashoffset = String(geometry.trunkPathLength - row.offsetHeight);
+  path.style.strokeDashoffset = trunkPathOffset(row.offsetHeight);
   row.dataset["graphDrawn"] = "";
 }
 
@@ -28,15 +33,6 @@ export interface GraphDrawController {
   snapToFinalState(): void;
   /** Call after a row's height changes: the trunk is a fixed-length dash and does not follow. */
   syncRowTrunk(row: HTMLElement): void;
-}
-
-function setStrokeDuration(element: Element, durationMs: number): void {
-  (element as HTMLElement).style.transitionDuration = `${Math.max(0, Math.round(durationMs))}ms`;
-}
-
-function runDashTo(path: SVGPathElement, offset: number, durationMs: number): void {
-  setStrokeDuration(path, durationMs);
-  path.style.strokeDashoffset = String(offset);
 }
 
 export function createGraphDrawSequence(
@@ -51,6 +47,16 @@ export function createGraphDrawSequence(
 
   const rows = findAllElements(graphRoot, "[data-graph-row]");
 
+  const drawTrunk = (trunk: HTMLElement): Promise<void> =>
+    animateStyle(
+      trunk,
+      "transform",
+      TRUNK_UNDRAWN,
+      TRUNK_DRAWN,
+      strokeDurationMs(trunk.offsetHeight),
+      drawScope,
+    );
+
   async function drawHeadRow(row: HTMLElement): Promise<void> {
     reveal(row, "[data-graph-node]");
     await drawScope.delay(DELAY_AFTER_HEAD_NODE_MS);
@@ -58,12 +64,9 @@ export function createGraphDrawSequence(
     const trunk = findElement(row, "[data-graph-trunk]");
     if (!trunk) return;
 
-    const durationMs = strokeDurationMs(trunk.offsetHeight);
-    setStrokeDuration(trunk, durationMs);
-    trunk.style.transform = "scaleY(1)";
+    const trunkDrawn = drawTrunk(trunk);
     reveal(row, "[data-graph-text]");
-
-    await waitForTransitionEnd(trunk, durationMs, drawScope);
+    await trunkDrawn;
   }
 
   async function drawCommitRow(row: HTMLElement): Promise<void> {
@@ -72,45 +75,50 @@ export function createGraphDrawSequence(
     if (!trunkPath || !curvePath) return;
 
     const rowHeight = row.offsetHeight || 40;
-    const toFootDurationMs = strokeDurationMs(rowHeight - branchCurveStartY);
 
-    runDashTo(trunkPath, geometry.trunkPathLength - branchCurveStartY, TO_PEEL_DURATION_MS);
-    await drawScope.delay(TO_PEEL_DURATION_MS);
-
-    runDashTo(curvePath, 0, CURVE_DURATION_MS);
-    drawScope.setTimeout(() => reveal(row, "[data-graph-node]"), CURVE_DURATION_MS);
-    drawScope.setTimeout(
-      () => reveal(row, "[data-graph-text]"),
-      CURVE_DURATION_MS + DELAY_TEXT_AFTER_BRANCH_MS,
+    await animateStyle(
+      trunkPath,
+      "strokeDashoffset",
+      trunkPathOffset(0),
+      trunkPathOffset(branchCurveStartY),
+      TO_PEEL_DURATION_MS,
+      drawScope,
     );
 
-    await drawScope.delay(CURVE_DURATION_MS + TRUNK_PAUSE_AT_PEEL_MS);
+    await animateStyle(
+      curvePath,
+      "strokeDashoffset",
+      String(geometry.curvePathLength),
+      "0",
+      CURVE_DURATION_MS,
+      drawScope,
+    );
+    reveal(row, "[data-graph-node]");
+    drawScope.setTimeout(() => reveal(row, "[data-graph-text]"), DELAY_TEXT_AFTER_BRANCH_MS);
 
-    runDashTo(trunkPath, geometry.trunkPathLength - rowHeight, toFootDurationMs);
+    await drawScope.delay(TRUNK_PAUSE_AT_PEEL_MS);
     row.dataset["graphDrawn"] = "";
-
-    await waitForTransitionEnd(trunkPath, toFootDurationMs, drawScope);
+    await animateStyle(
+      trunkPath,
+      "strokeDashoffset",
+      trunkPathOffset(branchCurveStartY),
+      trunkPathOffset(rowHeight),
+      strokeDurationMs(rowHeight - branchCurveStartY),
+      drawScope,
+    );
   }
 
   async function drawRootRow(row: HTMLElement): Promise<void> {
     const trunk = findElement(row, "[data-graph-trunk]");
     if (!trunk) return;
 
-    const durationMs = strokeDurationMs(trunk.offsetHeight);
-    setStrokeDuration(trunk, durationMs);
-    trunk.style.transform = "scaleY(1)";
-
-    await waitForTransitionEnd(trunk, durationMs, drawScope);
+    await drawTrunk(trunk);
     reveal(row, "[data-graph-node]");
     reveal(row, "[data-graph-text]");
   }
 
-  /**
-   * Each row waits for the real `transitionend` of the stroke above it. Transitions
-   * land a frame or two late, so a sum of durations would start rows too early.
-   */
   async function drawEveryRow(): Promise<void> {
-    /* oxlint-disable no-await-in-loop -- sequential by design; see above */
+    /* oxlint-disable no-await-in-loop -- each row starts when the stroke above it ends */
     for (const row of rows) {
       const kind = row.dataset["graphRow"];
       if (kind === "head") await drawHeadRow(row);
@@ -136,21 +144,12 @@ export function createGraphDrawSequence(
 
       for (const row of rows) {
         const trunk = findElement(row, "[data-graph-trunk]");
-        if (trunk) {
-          trunk.style.transitionDuration = "0ms";
-          trunk.style.transform = "scaleY(1)";
-        }
+        if (trunk) trunk.style.transform = TRUNK_DRAWN;
 
         const curvePath = findElement<SVGPathElement>(row, "[data-graph-curve-path]");
-        if (curvePath) {
-          curvePath.style.transitionDuration = "0ms";
-          curvePath.style.strokeDashoffset = "0";
-        }
+        if (curvePath) curvePath.style.strokeDashoffset = "0";
 
-        const trunkPath = findElement<SVGPathElement>(row, "[data-graph-trunk-path]");
-        if (trunkPath) trunkPath.style.transitionDuration = "0ms";
         finishRowTrunkPath(row);
-
         reveal(row, "[data-graph-node]");
         reveal(row, "[data-graph-text]");
       }
@@ -160,8 +159,7 @@ export function createGraphDrawSequence(
       if (!("graphDrawn" in row.dataset)) return;
       const path = findElement<SVGPathElement>(row, "[data-graph-trunk-path]");
       if (!path) return;
-      path.style.transitionDuration = "0ms";
-      path.style.strokeDashoffset = String(geometry.trunkPathLength - row.offsetHeight);
+      path.style.strokeDashoffset = trunkPathOffset(row.offsetHeight);
     },
   };
 }

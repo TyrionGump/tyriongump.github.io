@@ -44,6 +44,22 @@ test("an open commit stays open after a visit to another page", async ({ page })
   await expect(page.getByText("Two banks, one transfer")).toBeVisible();
 });
 
+/** True when every stroke shows its full length. */
+const graphIsDrawn = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("[data-graph-row]")].every((row) => {
+      const trunk = row.querySelector("[data-graph-trunk]");
+      const curve = row.querySelector("[data-graph-curve-path]");
+      const trunkPath = row.querySelector("[data-graph-trunk-path]");
+      return (
+        (!trunk || getComputedStyle(trunk).transform === "matrix(1, 0, 0, 1, 0, 0)") &&
+        (!curve || getComputedStyle(curve).strokeDashoffset === "0px") &&
+        (!trunkPath ||
+          parseFloat(getComputedStyle(trunkPath).strokeDashoffset) === 4000 - row.offsetHeight)
+      );
+    }),
+  );
+
 const firstCodeLine = (page: Page, projectId: string) =>
   page.locator(`[data-commit="${projectId}"] [data-source-line]`).first();
 const firstConsoleLine = (page: Page, projectId: string) =>
@@ -88,6 +104,42 @@ test.describe("with motion", () => {
         timeout: 10_000,
       },
     );
+    // Wait past the last stroke, then check the strokes keep their final length.
+    await page.waitForTimeout(500);
+    expect(await graphIsDrawn(page)).toBe(true);
+  });
+
+  test("a click on a commit during the draw shows the whole graph at once", async ({ page }) => {
+    await goToWork(page);
+    await expect(page.locator('[data-commit="ledger"] [data-graph-text]')).toHaveCSS(
+      "opacity",
+      "1",
+    );
+    expect(await graphIsDrawn(page)).toBe(false);
+
+    await commitToggle(page, "ledger").click();
+    // The root row draws last, so its trunk is full now only if the click finished the draw.
+    const rootTrunk = page.locator('[data-graph-row="root"] [data-graph-trunk]');
+    expect(await rootTrunk.evaluate((trunk) => getComputedStyle(trunk).transform)).toBe(
+      "matrix(1, 0, 0, 1, 0, 0)",
+    );
+    // The opened commit grows its row, and the trunk follows a frame later.
+    await expect.poll(() => graphIsDrawn(page)).toBe(true);
+  });
+
+  test("leaving Work during the draw reports no error", async ({ page }) => {
+    const errors: Error[] = [];
+    page.on("pageerror", (error) => errors.push(error));
+    await goToWork(page);
+    await expect(page.locator('[data-commit="ledger"] [data-graph-text]')).toHaveCSS(
+      "opacity",
+      "1",
+    );
+
+    await page.getByRole("link", { name: "Personal", exact: true }).click();
+    await page.waitForURL("**/personal/");
+    await page.waitForTimeout(500);
+    expect(errors).toEqual([]);
   });
 
   test("an opened commit counts its metrics up to their real values", async ({ page }) => {

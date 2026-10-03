@@ -11,7 +11,7 @@ alternative would have cost — not how the code works, which is
 
 The site has three static routes, no business logic, no data fetching and no
 shared reactive state. What it does have is a lot of imperative DOM animation:
-measuring `offsetHeight`, chaining on real `transitionend` events, driving
+measuring `offsetHeight`, starting each stroke when the last one ends, driving
 `window.scrollTo` per frame, typing characters into text nodes on timers.
 
 A virtual DOM helps with none of that. Every one of those operations would live
@@ -161,6 +161,31 @@ seconds.
 A small theme maps Shiki's token types to CSS variables in `work-page.css`, so
 the stylesheet still owns the colours. The markup comes from our own `html`
 template, so every token is escaped.
+
+---
+
+## Sequenced animations use the Web Animations API, not a library
+
+The Work graph draws one stroke after another. It used CSS transitions and
+waited for `transitionend`. That needed a timeout as a backup, because the event
+never fires if nothing changes. To skip to the end, the code set every duration
+to `0ms` by hand.
+
+`element.animate()` is built into the browser. Its `finished` promise always
+resolves, `cancel()` stops it, and it ships no code. `animateStyle()` in
+`lib/motion/` wraps it, so a `CleanupScope` cancels the animation.
+
+Libraries, measured in October 2026 with esbuild, minified and gzip:
+
+- Motion's `animate` from `motion/mini`: 10 KB and 4 KB. A thin layer over the same API.
+- Motion's full `animate`: 55 KB and 20 KB.
+- GSAP core: 71 KB and 28 KB. It calculates each frame in JavaScript on the main
+  thread. Its licence is free but not open source.
+
+The full Motion build and GSAP each push the site past the 100 KB size test.
+Add `motion/mini` if springs or its syntax become worth 4 KB.
+
+A single state change, such as a fade when a row appears, stays a CSS transition.
 
 ---
 

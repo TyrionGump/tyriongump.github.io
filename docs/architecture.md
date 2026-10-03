@@ -189,9 +189,10 @@ page.
 
 **The git graph draws at one constant speed** (0.46 px/ms). The corner is timed by
 its own arc length, so the bend moves at the same speed as a straight line. Each
-row starts on the real `transitionend` of the stroke above it, not on a sum of
+row starts when the animation of the stroke above it finishes, not after a sum of
 durations. A sum either runs ahead of the stroke or needs padding that shows as a
-pause.
+pause. In a hidden tab the browser pauses the draw, and it continues when the tab
+is shown.
 
 **Command output appears all at once**, not line by line. A real shell returns its
 output in one step.
