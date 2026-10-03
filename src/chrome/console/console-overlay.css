@@ -243,3 +243,10 @@
   color: var(--palette-accent);
   border-bottom-color: var(--palette-accent);
 }
+
+/* Opens and closes at once. */
+@media (prefers-reduced-motion: reduce) {
+  .console-overlay {
+    transition: none;
+  }
+}

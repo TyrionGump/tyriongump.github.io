@@ -65,4 +65,12 @@ main:focus {
   @view-transition {
     navigation: none;
   }
+
+  .site-page {
+    animation: none;
+  }
+
+  .skip-link {
+    transition: none;
+  }
 }

@@ -20,3 +20,9 @@
 .terminal-gutter-row > .terminal-prompt-glyph {
   padding-left: 7px;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}

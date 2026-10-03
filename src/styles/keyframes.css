@@ -39,21 +39,15 @@
   }
 }
 
-/* Do not disable transitions globally here. Scripts wait for `transitionend`,
-   which would then never fire. */
+/* Each component file stops its own other motion. A rule on an element here would
+   lose to the component files, which come later in the cascade. */
 @media (prefers-reduced-motion: reduce) {
-  .caret {
-    animation: none;
-    opacity: 1;
-  }
-
-  .site-navigation-status-dot {
-    animation: none;
-    opacity: 1;
-  }
-
-  .home-terminal-panel,
-  .site-page {
-    animation: none;
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }

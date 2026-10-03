@@ -205,6 +205,13 @@ position cannot come back. See
 
 **Home plays its intro on each visit.** Work draws its graph once in each session.
 
+**Reduced motion stops movement, but keeps one-time fades.** Scripts skip to the
+end state. In CSS, each component file stops its own movement in a
+`prefers-reduced-motion` block. A shared rule in an earlier file would lose to the
+component files. The `rise-in` keyframes become a fade.
+[`reduced-motion.spec.ts`](../tests/e2e/reduced-motion.spec.ts) fails if anything
+moves or repeats forever with reduced motion on.
+
 ---
 
 ## Deployment

@@ -219,3 +219,9 @@
 .home-terminal-menu-option:hover {
   color: inherit;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-terminal-panel {
+    animation: none;
+  }
+}
