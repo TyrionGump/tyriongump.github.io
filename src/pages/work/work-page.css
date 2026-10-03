@@ -315,7 +315,7 @@
   opacity: 1;
 }
 
-/* Only while closing. A switch collapses instantly; commit-row-expansion.ts says why. */
+/* From a close until the next open. A switch collapses instantly; commit-row-expansion.ts says why. */
 .commit-body.is-collapsing {
   transition:
     opacity 0.45s ease,

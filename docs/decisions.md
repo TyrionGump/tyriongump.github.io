@@ -186,6 +186,8 @@ The full Motion build and GSAP each push the site past the 100 KB size test.
 Add `motion/mini` if springs or its syntax become worth 4 KB.
 
 A single state change, such as a fade when a row appears, stays a CSS transition.
+The commit collapse also stays a CSS transition. No code waits for it to end, and
+with `element.animate()` a reopen would have to cancel it by hand.
 
 ---
 

@@ -142,6 +142,28 @@ test.describe("with motion", () => {
     expect(errors).toEqual([]);
   });
 
+  test("a closed commit shrinks over time, and reopens at full height at once", async ({
+    page,
+  }) => {
+    await goToWork(page);
+    const toggle = commitToggle(page, "ledger");
+    const body = page.locator('[data-commit="ledger"] [data-commit-body]');
+    const height = () => body.evaluate((element) => element.getBoundingClientRect().height);
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const openHeight = await height();
+
+    await toggle.click();
+    await page.waitForTimeout(100);
+    const closingHeight = await height();
+    expect(closingHeight).toBeGreaterThan(0);
+    expect(closingHeight).toBeLessThan(openHeight);
+
+    await toggle.click();
+    expect(await height()).toBeGreaterThanOrEqual(openHeight);
+  });
+
   test("an opened commit counts its metrics up to their real values", async ({ page }) => {
     await goToWork(page);
     await commitToggle(page, "ledger").click();

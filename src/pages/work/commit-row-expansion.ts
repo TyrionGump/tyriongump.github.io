@@ -9,8 +9,6 @@ import type { GraphDrawController } from "./graph-draw-sequence";
 /** Slack so a late reflow cannot clip the content. */
 const BODY_HEIGHT_SLACK_PX = 48;
 const ANCHOR_DURATION_MS = 1500;
-/** Must outlast the CSS collapse transition. */
-const COLLAPSE_TRANSITION_CLEANUP_MS = 500;
 
 const commitIdOf = (row: HTMLElement): ProjectId => row.dataset["commit"] as ProjectId;
 
@@ -52,13 +50,7 @@ export function mountCommitExpansion(
   };
 
   const collapseBody = (body: HTMLElement, animated: boolean): void => {
-    if (animated) {
-      body.classList.add("is-collapsing");
-      scope.setTimeout(
-        () => body.classList.remove("is-collapsing"),
-        COLLAPSE_TRANSITION_CLEANUP_MS,
-      );
-    }
+    if (animated) body.classList.add("is-collapsing");
     body.style.maxHeight = "0px";
   };
 
@@ -90,6 +82,8 @@ export function mountCommitExpansion(
 
       detailScope = new CleanupScope();
 
+      // Stops a collapse that is still running, so the height below applies at once.
+      body.classList.remove("is-collapsing");
       // Claim the full height in one frame, so the page height changes once as the
       // anchor starts. The reveal comes from the inner content rising, not the height.
       fitBody(body);
