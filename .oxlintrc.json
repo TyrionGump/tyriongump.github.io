@@ -25,7 +25,7 @@
           {
             "patterns": [
               {
-                "regex": "(\\.\\./)+(src/)?(content/|chrome/|pages/|site-pages)",
+                "regex": "(\\.\\./)+(src/)?(content/|chrome/|pages/|page-metadata)",
                 "message": "lib/ is the floor: it knows nothing about this site."
               }
             ]
@@ -90,23 +90,15 @@
       }
     },
     {
-      "files": ["build/**"],
+      "files": ["vite-plugins/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "regex": "(\\.\\./)*src/(lib/motion|content|styles)/",
-                "message": "build/ runs in Node with no DOM. It may import only lib/html-template and render-* modules."
-              },
-              {
-                "regex": "(\\.\\./)*src/lib/dom-",
-                "message": "build/ runs in Node with no DOM: the dom-* helpers need a live document."
-              },
-              {
-                "regex": "(\\.\\./)*src/(chrome|pages)/[^/]+/mount-",
-                "message": "build/ runs in Node with no DOM: mount-* modules touch the document."
+                "regex": "(\\.\\./)*src/",
+                "message": "vite-plugins/ imports nothing from src/. vite.config.ts passes in what a plugin needs."
               }
             ]
           }

@@ -107,11 +107,29 @@ for `/work/`, so real paths need no rewrite rules and no `404.html` trick.
 What the change cost:
 
 - Each page change became a full load, with the tab's loading spinner. swup now
-  changes pages in place. See the next entry.
+  changes pages in place. See "swup changes pages in place" below.
 - Work and the console lost their in-memory state. `sessionStorage` now keeps the
   small part that matters. See [architecture.md](architecture.md).
 - Old `/#work` links needed a redirect. An inline script in Home's `<head>` does
   it.
+
+---
+
+## The build makes the HTML files, so the repository has none
+
+Each page once had an HTML file at the project root: `index.html`, `work/`,
+`personal/` and `404.html`. They were the same except for `data-page`. At the
+root they sat next to the config files, and `work/` looked like a second home for
+the code in `src/pages/work/`.
+
+Now a Vite plugin makes each file from `page-metadata.ts`. A folder for the files,
+with Vite's `root` set to it, was the other option. It kept four files and needed
+four settings away from Vite's defaults, and no name for the folder was clear next
+to `src/pages/`.
+
+What it costs: Vite's dev server serves only HTML files on disk, so the plugin
+serves the pages in dev itself. A Vite change to how dev serves HTML can break
+that part. Other plugins, such as `vite-plugin-virtual-mpa`, use the same method.
 
 ---
 
@@ -265,9 +283,8 @@ from script makes the dev server paint each page before its styles arrive.
 Three things to know before editing those overrides:
 
 - **oxlint's regex has no lookahead or lookbehind** (it is the Rust `regex`
-  crate). "Everything under `src/` except these two" cannot be written directly,
-  which is why the `build/` rule names the directories it forbids rather than the
-  ones it allows. Add a new forbidden path when you add a new layer.
+  crate). "Everything under `src/` except these two" cannot be written directly.
+  So a rule must name the paths it forbids, not the ones it allows.
 - **Patterns must tolerate every spelling of the same import.** `../lib/`
   and `../../src/lib/` reach the same module; a pattern anchored only to
   `\.\./lib/` misses the second and the boundary silently has a hole. The

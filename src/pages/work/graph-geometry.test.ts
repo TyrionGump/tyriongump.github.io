@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  branchCurveStartY,
+  BRANCH_CURVE_START_Y,
   buildBranchCurvePath,
   buildTrunkPath,
   graphGeometry,
@@ -45,7 +45,7 @@ describe("path builders", () => {
   it("leaves the trunk vertically before bending, so the branch grows out of it", () => {
     const path = buildBranchCurvePath();
     const startX = graphGeometry.trunkX + 1;
-    const expectedPrefix = `M ${startX} ${branchCurveStartY} C ${startX} `;
+    const expectedPrefix = `M ${startX} ${BRANCH_CURVE_START_Y} C ${startX} `;
     expect(path.slice(0, expectedPrefix.length)).toBe(expectedPrefix);
   });
 

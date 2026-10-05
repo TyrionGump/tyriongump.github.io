@@ -7,25 +7,25 @@ How the site is built. For why a choice was made, see
 
 ## Pages
 
-Each page is a real HTML file:
+Each page is a real HTML file in the build:
 
 ```
-index.html            Home, at /
-work/index.html       Work, at /work/
-personal/index.html   Personal, at /personal/
-404.html              served by GitHub Pages for any unknown path
+dist/index.html            Home, at /
+dist/work/index.html       Work, at /work/
+dist/personal/index.html   Personal, at /personal/
+dist/404.html              served by GitHub Pages for any unknown path
 ```
 
-Each file names its page with `<html data-page="…">` and has two slots,
-`<!--prerender:head-->` and `<!--prerender:body-->`. Nothing else is in the files.
+The repository has no HTML files. The build makes them. Each file names its page
+with `<html data-page="…">`, and `main.ts` reads it to add the page's behaviour.
 
-[`src/site-pages.ts`](../src/site-pages.ts) is the list of pages. Each entry has a
+[`src/page-metadata.ts`](../src/page-metadata.ts) is the list of pages. Each entry has a
 route, a path, a label, a title and a description. These come from that list:
 
 - the navigation, the footers and the Home menu;
 - the console's page commands and its `help`;
 - each page's `<title>`, description, canonical URL and share tags;
-- the build inputs in `vite.config.ts`.
+- the HTML files that the build makes.
 
 ---
 
@@ -33,13 +33,17 @@ route, a path, a label, a title and a description. These come from that list:
 
 Script does not draw the page content. The build puts it into the HTML first.
 
-[`build/prerender-content-plugin.ts`](../build/prerender-content-plugin.ts) reads
-`data-page` from each HTML file. Then it fills each slot from the renderers in
-[`src/render-page-document.ts`](../src/render-page-document.ts). A slot with no
-renderer, or a renderer with no slot, stops the build.
+When Vite loads `vite.config.ts`, the config calls `renderPageFiles` from
+[`src/render-page-files.ts`](../src/render-page-files.ts). It returns every
+page's HTML file, by its path: one for each entry in `page-metadata.ts`, plus
+`404.html`. Each file is a page's whole HTML, from `renderPageDocument` in
+[`src/render-page-document.ts`](../src/render-page-document.ts). The config
+passes the files to
+[`vite-plugins/prerender-pages-plugin.ts`](../vite-plugins/prerender-pages-plugin.ts).
 
-The plugin runs at build time and on each dev-server request, so dev and build
-use the same path.
+The plugin gives that HTML to the build as if it were a file on disk. Vite's dev
+server serves only HTML files that are on disk, so the plugin also serves the
+pages itself in dev. Dev and build use the same HTML.
 
 The result:
 
@@ -138,11 +142,11 @@ If storage is full or blocked, nothing is kept and the pages still work.
 ## Layout
 
 ```
-index.html, work/, personal/, 404.html   one HTML file per page
-build/          the prerender Vite plugin. Runs in Node, never ships.
+vite-plugins/   the prerender Vite plugin. Runs in Node, never ships.
 src/
-  site-pages.ts           the list of pages
+  page-metadata.ts        the list of pages
   render-page-document.ts the <head> and <body> that every page shares
+  render-page-files.ts    every page's HTML file, by its path
   main.ts                 mounts the chrome, then the current page
   lib/          html templating, DOM helpers, CleanupScope, session store,
                 and motion/. Knows nothing about this site.
@@ -154,14 +158,15 @@ src/
 tests/e2e/      Playwright tests, run against the production build
 ```
 
-**Imports go one way:** `lib` → `site-pages` → `content` → `chrome` → `pages` →
-the three files at the top of `src/`. `.oxlintrc.json` enforces this:
+**Imports go one way:** `lib` → `page-metadata` → `content` → `chrome` → `pages` →
+the files at the top of `src/`. `.oxlintrc.json` enforces this:
 
 - `lib/` imports nothing else from `src/`.
 - `content/` imports no code.
 - `chrome/` imports no page, and a page imports no other page.
 - Only `main.ts` imports `mount-*` modules.
-- `build/` imports only Node-safe code.
+- `vite-plugins/` imports nothing from `src/`. `vite.config.ts` passes in what a
+  plugin needs.
 
 `import/no-cycle` rejects any cycle, including one made of type imports.
 
@@ -172,16 +177,14 @@ the three files at the top of `src/`. `.oxlintrc.json` enforces this:
 
 ## Adding a page
 
-1. Add an entry to `sitePages` in `src/site-pages.ts`.
-2. Copy `work/index.html` to the new path, and change `data-page`.
-3. Add a renderer to `pageRenderers` in `src/render-page-document.ts`.
-4. Add a line to `homeMenuDescriptions` in `src/content/home-page-content.ts`.
-5. If the page has behaviour, add it to `pageMounters` in `src/main.ts`.
-6. Run `pnpm check`.
+1. Add an entry to `pageMetadata` in `src/page-metadata.ts`.
+2. Add a renderer to `pageRenderers` in `src/render-page-document.ts`.
+3. Add a line to `homeMenuDescriptions` in `src/content/home-page-content.ts`.
+4. If the page has behaviour, add it to `pageMounters` in `src/main.ts`.
+5. Run `pnpm check`.
 
-**Note:** You cannot skip steps 2, 3 or 4. The compiler rejects a missing
-renderer or menu line. A test fails if a page has no HTML file, or a file has no
-page.
+**Note:** You cannot skip steps 2 or 3. The compiler rejects a missing renderer
+or menu line.
 
 ---
 
@@ -219,7 +222,7 @@ moves or repeats forever with reduced motion on.
 This is a GitHub Pages **user site** at the domain root, so Vite's default
 `base` of `/` is correct.
 
-- GitHub Pages serves `/work/` from `work/index.html`.
+- GitHub Pages serves `/work/` from `dist/work/index.html`.
 - It serves `404.html` for any path that does not exist.
 - Old links such as `/#work` load Home, and an inline script in Home's `<head>`
   sends them to `/work/`.

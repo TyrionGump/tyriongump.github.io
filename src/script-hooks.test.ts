@@ -7,9 +7,9 @@ const sources = import.meta.glob(["./**/*.ts", "!./**/*.test.ts"], {
   eager: true,
 }) as Record<string, string>;
 
-const classLookup =
+const CLASS_LOOKUP_PATTERN =
   /(?:requireElement|findElement|findAllElements|querySelector(?:All)?|closest)(?:<[^>]*>)?\([^)]*["'`]\./;
-const classCheck = /classList\.contains\(/;
+const CLASS_CHECK_PATTERN = /classList\.contains\(/;
 
 describe("script hooks", () => {
   it("never finds or tests an element by class", () => {
@@ -17,7 +17,7 @@ describe("script hooks", () => {
       source
         .split("\n")
         .map((line, index) => ({ line, at: `${path}:${index + 1}` }))
-        .filter(({ line }) => classLookup.test(line) || classCheck.test(line))
+        .filter(({ line }) => CLASS_LOOKUP_PATTERN.test(line) || CLASS_CHECK_PATTERN.test(line))
         .map(({ at, line }) => `${at}  ${line.trim()}`),
     );
     expect(offenders).toEqual([]);

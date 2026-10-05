@@ -5,7 +5,7 @@ import type { CleanupFunction } from "./lib/cleanup-scope";
 import { requireElement } from "./lib/dom-queries";
 import { mountHomePage } from "./pages/home/mount-home-page";
 import { mountWorkPage } from "./pages/work/mount-work-page";
-import { isRouteName, type RouteName } from "./site-pages";
+import { isRouteName, type RouteName } from "./page-metadata";
 
 /** A page with no entry is static markup. */
 const pageMounters: Partial<Record<RouteName, (main: HTMLElement) => CleanupFunction>> = {

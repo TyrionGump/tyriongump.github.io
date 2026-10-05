@@ -23,7 +23,7 @@ export const graphGeometry = {
   minimumStrokeDurationMs: 40,
 } as const;
 
-export const branchCurveStartY = graphGeometry.branchPeelY - 26;
+export const BRANCH_CURVE_START_Y = graphGeometry.branchPeelY - 26;
 
 export function buildTrunkPath(): string {
   return `M ${graphGeometry.trunkX + 1} 0 V ${graphGeometry.trunkPathLength}`;
@@ -33,7 +33,7 @@ export function buildTrunkPath(): string {
 export function buildBranchCurvePath(): string {
   const startX = graphGeometry.trunkX + 1;
   const endX = graphGeometry.branchX + 1;
-  const startY = branchCurveStartY;
+  const startY = BRANCH_CURVE_START_Y;
   return (
     `M ${startX} ${startY} ` +
     `C ${startX} ${startY + 14} ${graphGeometry.branchX - 13} ${graphGeometry.branchPeelY} ` +

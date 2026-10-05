@@ -1,6 +1,6 @@
-export const siteUrl = "https://tyriongump.github.io";
+export const SITE_URL = "https://tyriongump.github.io";
 
-export const sitePages = [
+export const pageMetadata = [
   {
     route: "home",
     path: "/",
@@ -27,10 +27,10 @@ export const sitePages = [
   },
 ] as const;
 
-export type SitePage = (typeof sitePages)[number];
-export type RouteName = SitePage["route"];
+export type PageMetadata = (typeof pageMetadata)[number];
+export type RouteName = PageMetadata["route"];
 
-export const routeNames: readonly RouteName[] = sitePages.map((page) => page.route);
+export const routeNames: readonly RouteName[] = pageMetadata.map((page) => page.route);
 
 export const defaultRouteName: RouteName = "home";
 
@@ -38,12 +38,12 @@ export function isRouteName(value: string): value is RouteName {
   return (routeNames as readonly string[]).includes(value);
 }
 
-export function findSitePage(route: RouteName): SitePage {
-  const page = sitePages.find((candidate) => candidate.route === route);
+export function findPageMetadata(route: RouteName): PageMetadata {
+  const page = pageMetadata.find((candidate) => candidate.route === route);
   if (!page) throw new Error(`"${route}" is not a page.`);
   return page;
 }
 
 export function routeHref(route: RouteName): string {
-  return findSitePage(route).path;
+  return findPageMetadata(route).path;
 }

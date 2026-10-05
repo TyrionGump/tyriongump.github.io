@@ -1,7 +1,7 @@
 import { CleanupScope, type CleanupFunction } from "../../lib/cleanup-scope";
 import { prefersReducedMotion } from "../../lib/motion/motion-preference";
 import { findElement } from "../../lib/dom-queries";
-import { scrollRingCircumference } from "./render-scroll-progress-ring";
+import { SCROLL_RING_CIRCUMFERENCE } from "./render-scroll-progress-ring";
 
 const MINIMUM_TRAVEL_RATIO = 0.6;
 /** Ignore the first few pixels so the ring does not flicker at rest. */
@@ -30,7 +30,7 @@ export function mountScrollProgressRing(ring: HTMLElement): CleanupFunction {
     if (!shouldShow || !arc) return;
 
     const progress = Math.max(0, Math.min(1, scrollY / maximumScroll));
-    arc.setAttribute("stroke-dashoffset", (scrollRingCircumference * (1 - progress)).toFixed(2));
+    arc.setAttribute("stroke-dashoffset", (SCROLL_RING_CIRCUMFERENCE * (1 - progress)).toFixed(2));
   };
 
   const requestRepaint = (): void => {

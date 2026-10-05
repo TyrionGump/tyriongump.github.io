@@ -1,8 +1,8 @@
 import { html, type HtmlFragment } from "../../lib/html-template";
-import { routeHref, sitePages, type RouteName } from "../../site-pages";
+import { routeHref, pageMetadata, type RouteName } from "../../page-metadata";
 
 export function renderSiteFooter(destination: RouteName): HtmlFragment {
-  const page = sitePages.find((candidate) => candidate.route === destination);
+  const page = pageMetadata.find((candidate) => candidate.route === destination);
   if (!page) throw new Error(`renderSiteFooter: "${destination}" is not a route.`);
   return html`
     <footer class="site-footer">

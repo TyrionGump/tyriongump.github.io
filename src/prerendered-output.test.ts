@@ -9,8 +9,8 @@ import { renderWorkPage } from "./pages/work/render-work-page";
 import { homeMenuDescriptions } from "./content/home-page-content";
 import { projects, workGraphProjectIds } from "./content/projects";
 import { workHeadlineLines } from "./content/work-page-content";
-import { notFoundPageId, renderPageHead } from "./render-page-document";
-import { sitePages, siteUrl } from "./site-pages";
+import { NOT_FOUND_PAGE_ID, renderPageHead, type PageId } from "./render-page-document";
+import { pageMetadata, SITE_URL } from "./page-metadata";
 import { renderFragmentToMarkup } from "./lib/html-template";
 import cascadeManifest from "./styles/index.css?raw";
 
@@ -132,49 +132,29 @@ describe("every prerendered fragment", () => {
   });
 });
 
-describe("the HTML files", () => {
-  const htmlFiles = import.meta.glob(
-    ["../index.html", "../*/index.html", "../404.html", "!../dist/**", "!../node_modules/**"],
-    { query: "?raw", import: "default", eager: true },
-  ) as Record<string, string>;
-
-  const pageIdOf = (markup: string) => /<html\b[^>]*\bdata-page="([^"]+)"/.exec(markup)?.[1];
-
-  it("has exactly one file per page, at the page's path", () => {
-    const expected = Object.fromEntries([
-      ...sitePages.map((page) => [`..${page.path}index.html`, page.route]),
-      ["../404.html", notFoundPageId],
-    ]);
-    const actual = Object.fromEntries(
-      Object.entries(htmlFiles).map(([path, markup]) => [path, pageIdOf(markup)]),
-    );
-    expect(actual).toEqual(expected);
-  });
-});
-
 describe("each page's head", () => {
-  const head = (pageId: string) => renderFragmentToMarkup(renderPageHead(pageId));
+  const head = (pageId: PageId) => renderFragmentToMarkup(renderPageHead(pageId));
 
   it("gives every page its own title, description and canonical URL", () => {
-    for (const page of sitePages) {
+    for (const page of pageMetadata) {
       const markup = head(page.route);
       expect(markup).toContain(`<title>${page.title}</title>`);
-      expect(markup).toContain(`<link rel="canonical" href="${siteUrl}${page.path}" />`);
-      expect(markup).toContain(`<meta property="og:url" content="${siteUrl}${page.path}" />`);
+      expect(markup).toContain(`<link rel="canonical" href="${SITE_URL}${page.path}" />`);
+      expect(markup).toContain(`<meta property="og:url" content="${SITE_URL}${page.path}" />`);
     }
-    expect(new Set(sitePages.map((page) => page.title)).size).toBe(sitePages.length);
+    expect(new Set(pageMetadata.map((page) => page.title)).size).toBe(pageMetadata.length);
   });
 
   // Imported from script instead, the dev server paints the page before its styles arrive.
   it("links the stylesheet from every page's head", () => {
-    for (const pageId of [...sitePages.map((page) => page.route), notFoundPageId]) {
+    for (const pageId of [...pageMetadata.map((page) => page.route), NOT_FOUND_PAGE_ID]) {
       expect(head(pageId)).toContain('<link rel="stylesheet" href="/src/styles/index.css" />');
     }
   });
 
   it("keeps the 404 page out of search results", () => {
-    expect(head(notFoundPageId)).toContain('<meta name="robots" content="noindex" />');
-    expect(head(notFoundPageId)).not.toContain("canonical");
+    expect(head(NOT_FOUND_PAGE_ID)).toContain('<meta name="robots" content="noindex" />');
+    expect(head(NOT_FOUND_PAGE_ID)).not.toContain("canonical");
   });
 
   it("sends old #route links on from Home only", () => {
@@ -183,7 +163,8 @@ describe("each page's head", () => {
   });
 
   it("rejects a page id that is not a page", () => {
-    expect(() => head("blog")).toThrow(/neither a route/);
+    // @ts-expect-error -- "blog" is not a PageId, so the compiler rejects it too.
+    expect(() => head("blog")).toThrow(/not a page/);
   });
 });
 

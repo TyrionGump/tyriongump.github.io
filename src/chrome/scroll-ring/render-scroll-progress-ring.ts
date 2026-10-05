@@ -3,7 +3,7 @@
 import { html, type HtmlFragment } from "../../lib/html-template";
 
 /** 2π × 16. Change it with the circles' `r` below. */
-export const scrollRingCircumference = 100.53;
+export const SCROLL_RING_CIRCUMFERENCE = 100.53;
 
 export function renderScrollProgressRing(): HtmlFragment {
   return html`
@@ -22,8 +22,8 @@ export function renderScrollProgressRing(): HtmlFragment {
           cx="18"
           cy="18"
           r="16"
-          stroke-dasharray="${scrollRingCircumference}"
-          stroke-dashoffset="${scrollRingCircumference}"
+          stroke-dasharray="${SCROLL_RING_CIRCUMFERENCE}"
+          stroke-dashoffset="${SCROLL_RING_CIRCUMFERENCE}"
         ></circle>
         <circle class="scroll-ring-dot" cx="18" cy="18" r="2.1"></circle>
       </svg>

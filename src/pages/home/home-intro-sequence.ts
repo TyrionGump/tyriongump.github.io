@@ -40,7 +40,11 @@ export async function playHomeIntroSequence(
   await typeTextIntoElement(
     requireElement(introCommandLine, "[data-home-terminal-command]"),
     homeIntroCommand,
-    { scope, speed: INTRO_COMMAND_TYPING_SPEED, startDelayMs: DELAY_BEFORE_FIRST_CHARACTER_MS },
+    {
+      scope,
+      speed: INTRO_COMMAND_TYPING_SPEED,
+      startDelayMs: DELAY_BEFORE_FIRST_CHARACTER_MS,
+    },
   );
 
   introCaret.remove();
@@ -61,7 +65,11 @@ export async function playHomeIntroSequence(
   await typeTextIntoElement(
     requireElement(menuCommandLine, "[data-home-terminal-command]"),
     homeMenuCommand,
-    { scope, speed: MENU_COMMAND_TYPING_SPEED, startDelayMs: DELAY_BEFORE_FOLLOW_UP_COMMAND_MS },
+    {
+      scope,
+      speed: MENU_COMMAND_TYPING_SPEED,
+      startDelayMs: DELAY_BEFORE_FOLLOW_UP_COMMAND_MS,
+    },
   );
 
   await scope.delay(DELAY_BEFORE_MENU_APPEARS_MS);

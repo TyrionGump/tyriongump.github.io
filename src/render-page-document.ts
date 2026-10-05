@@ -1,21 +1,30 @@
 import { renderConsoleOverlay } from "./chrome/console/render-console-overlay";
 import { renderSiteNavigation } from "./chrome/navigation/render-site-navigation";
 import { renderScrollProgressRing } from "./chrome/scroll-ring/render-scroll-progress-ring";
-import { html, unsafeTrustedHtml, type HtmlFragment } from "./lib/html-template";
+import {
+  html,
+  renderFragmentToMarkup,
+  unsafeTrustedHtml,
+  type HtmlFragment,
+} from "./lib/html-template";
 import { renderHomePage } from "./pages/home/render-home-page";
 import { renderNotFoundPage } from "./pages/not-found/render-not-found-page";
 import { renderPersonalPage } from "./pages/personal/render-personal-page";
 import { renderWorkPage } from "./pages/work/render-work-page";
 import {
   defaultRouteName,
-  findSitePage,
-  isRouteName,
-  sitePages,
-  siteUrl,
+  findPageMetadata,
+  pageMetadata,
+  SITE_URL,
   type RouteName,
-} from "./site-pages";
+} from "./page-metadata";
 
-export const notFoundPageId = "not-found";
+export const NOT_FOUND_PAGE_ID = "not-found" as const;
+
+/** The script that every page loads, relative to the project root. */
+export const BROWSER_ENTRY = "src/main.ts";
+
+export type PageId = RouteName | typeof NOT_FOUND_PAGE_ID;
 
 const pageRenderers: Readonly<Record<RouteName, () => HtmlFragment>> = {
   home: renderHomePage,
@@ -23,15 +32,13 @@ const pageRenderers: Readonly<Record<RouteName, () => HtmlFragment>> = {
   personal: renderPersonalPage,
 };
 
-function routeOf(pageId: string): RouteName | null {
-  if (isRouteName(pageId)) return pageId;
-  if (pageId === notFoundPageId) return null;
-  throw new Error(`"${pageId}" is neither a route in site-pages.ts nor "${notFoundPageId}".`);
+function routeOf(pageId: PageId): RouteName | null {
+  return pageId === NOT_FOUND_PAGE_ID ? null : pageId;
 }
 
 /** Old links used `/#work`. The server sends them to Home, so Home sends them on. */
 function renderHashLinkRedirect(): HtmlFragment {
-  const pathByHash = Object.fromEntries(sitePages.map((page) => [`#${page.route}`, page.path]));
+  const pathByHash = Object.fromEntries(pageMetadata.map((page) => [`#${page.route}`, page.path]));
   return html`<script>
     const path = ${unsafeTrustedHtml(JSON.stringify(pathByHash))}[location.hash];
     if (path) location.replace(path);
@@ -49,9 +56,9 @@ function renderSharingTags(title: string, description: string, url: string): Htm
   `;
 }
 
-export function renderPageHead(pageId: string): HtmlFragment {
+export function renderPageHead(pageId: PageId): HtmlFragment {
   const route = routeOf(pageId);
-  const page = route ? findSitePage(route) : null;
+  const page = route ? findPageMetadata(route) : null;
 
   return html`
     <meta charset="UTF-8" />
@@ -61,7 +68,7 @@ export function renderPageHead(pageId: string): HtmlFragment {
       page
         ? html`
             <meta name="description" content="${page.description}" />
-            ${renderSharingTags(page.title, page.description, siteUrl + page.path)}
+            ${renderSharingTags(page.title, page.description, SITE_URL + page.path)}
           `
         : html`<meta name="robots" content="noindex" />`
     }
@@ -89,7 +96,7 @@ export function renderPageHead(pageId: string): HtmlFragment {
   `;
 }
 
-export function renderPageBody(pageId: string): HtmlFragment {
+function renderPageBody(pageId: PageId): HtmlFragment {
   const route = routeOf(pageId);
   const page = route ? pageRenderers[route]() : renderNotFoundPage();
 
@@ -102,4 +109,17 @@ export function renderPageBody(pageId: string): HtmlFragment {
     <!-- Outside .site-shell: its overflow clip can also clip fixed descendants. -->
     ${renderConsoleOverlay()} ${renderScrollProgressRing()}
   `;
+}
+
+export function renderPageDocument(pageId: PageId): string {
+  const markup = html`<html lang="en" data-page="${pageId}">
+    <head>
+      ${renderPageHead(pageId)}
+    </head>
+    <body>
+      ${renderPageBody(pageId)}
+      <script type="module" src="/${BROWSER_ENTRY}"></script>
+    </body>
+  </html>`;
+  return `<!doctype html>\n${renderFragmentToMarkup(markup)}\n`;
 }

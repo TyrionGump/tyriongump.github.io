@@ -12,7 +12,7 @@ import {
 import { projectsNewestFirst } from "../../content/projects";
 import { siteIdentity } from "../../content/site-identity";
 import { html, type HtmlFragment } from "../../lib/html-template";
-import { routeHref } from "../../site-pages";
+import { routeHref } from "../../page-metadata";
 import { renderSiteFooter } from "../../chrome/footer/render-site-footer";
 
 function renderProseSegment(segment: ProseSegment): HtmlFragment {

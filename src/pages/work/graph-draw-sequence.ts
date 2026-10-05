@@ -1,14 +1,18 @@
 import { CleanupScope } from "../../lib/cleanup-scope";
 import { findAllElements, findElement } from "../../lib/dom-queries";
 import { animateStyle } from "../../lib/motion/animate-style";
-import { branchCurveStartY, graphGeometry as geometry, strokeDurationMs } from "./graph-geometry";
+import {
+  BRANCH_CURVE_START_Y,
+  graphGeometry as geometry,
+  strokeDurationMs,
+} from "./graph-geometry";
 
 const DELAY_AFTER_HEAD_NODE_MS = 120;
 const DELAY_TEXT_AFTER_BRANCH_MS = 140;
 const TRUNK_PAUSE_AT_PEEL_MS = 80;
 
 const CURVE_DURATION_MS = Math.round(geometry.curvePathLength / geometry.penSpeedPxPerMs);
-const TO_PEEL_DURATION_MS = Math.round(branchCurveStartY / geometry.penSpeedPxPerMs);
+const TO_PEEL_DURATION_MS = Math.round(BRANCH_CURVE_START_Y / geometry.penSpeedPxPerMs);
 
 const TRUNK_UNDRAWN = "scaleY(0)";
 const TRUNK_DRAWN = "scaleY(1)";
@@ -80,7 +84,7 @@ export function createGraphDrawSequence(
       trunkPath,
       "strokeDashoffset",
       trunkPathOffset(0),
-      trunkPathOffset(branchCurveStartY),
+      trunkPathOffset(BRANCH_CURVE_START_Y),
       TO_PEEL_DURATION_MS,
       drawScope,
     );
@@ -101,9 +105,9 @@ export function createGraphDrawSequence(
     await animateStyle(
       trunkPath,
       "strokeDashoffset",
-      trunkPathOffset(branchCurveStartY),
+      trunkPathOffset(BRANCH_CURVE_START_Y),
       trunkPathOffset(rowHeight),
-      strokeDurationMs(rowHeight - branchCurveStartY),
+      strokeDurationMs(rowHeight - BRANCH_CURVE_START_Y),
       drawScope,
     );
   }

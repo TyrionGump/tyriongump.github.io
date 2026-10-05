@@ -1,22 +1,15 @@
 import { defineConfig } from "vite";
 
-import { prerenderContentPlugin } from "./build/prerender-content-plugin";
-import { renderPageBody, renderPageHead } from "./src/render-page-document";
-import { sitePages } from "./src/site-pages";
-
-const htmlFileFor = (path: string): string => `${path.slice(1)}index.html`;
+import { prerenderPagesPlugin } from "./vite-plugins/prerender-pages-plugin";
+import { BROWSER_ENTRY } from "./src/render-page-document";
+import { renderPageFiles } from "./src/render-page-files";
 
 export default defineConfig({
-  // One HTML file per page, and no fallback to Home for unknown paths.
+  // One HTML file per page: an unknown path gets a 404, with no fallback to index.html.
   appType: "mpa",
 
-  // Editing anything this file imports, including src/content, restarts the dev server.
-  plugins: [prerenderContentPlugin({ head: renderPageHead, body: renderPageBody })],
-
-  build: {
-    target: "es2022",
-    rollupOptions: {
-      input: [...sitePages.map((page) => htmlFileFor(page.path)), "404.html"],
-    },
-  },
+  // Pages render when Vite loads this file, so the dev server restarts after a content edit.
+  plugins: [
+    prerenderPagesPlugin({ markupByHtmlPath: renderPageFiles(), browserEntry: BROWSER_ENTRY }),
+  ],
 });
