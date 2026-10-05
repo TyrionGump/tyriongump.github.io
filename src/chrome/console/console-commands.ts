@@ -88,13 +88,7 @@ const consoleCommands: readonly ConsoleCommand[] = [
     name: "whoami",
     group: "about",
     run: () => [
-      highlighted(
-        joinWithSeparators([
-          siteIdentity.handle,
-          siteIdentity.role,
-          siteIdentity.location.toLowerCase(),
-        ]),
-      ),
+      highlighted(joinWithSeparators([siteIdentity.handle, siteIdentity.role, siteIdentity.location.toLowerCase()])),
     ],
   },
   {
@@ -105,10 +99,7 @@ const consoleCommands: readonly ConsoleCommand[] = [
   {
     name: "config",
     group: "about",
-    run: () =>
-      nowEntries.map((entry) =>
-        labelledPair(entry.label, html`${entry.value}`, entry.isStatus === true),
-      ),
+    run: () => nowEntries.map((entry) => labelledPair(entry.label, html`${entry.value}`, entry.isStatus === true)),
   },
   {
     name: "contact",
@@ -116,19 +107,13 @@ const consoleCommands: readonly ConsoleCommand[] = [
     run: () => [
       labelledPair(
         "github",
-        html`<a
-          class="console-accent"
-          href="${siteIdentity.githubUrl}"
-          target="_blank"
-          rel="noreferrer noopener"
+        html`<a class="console-accent" href="${siteIdentity.githubUrl}" target="_blank" rel="noreferrer noopener"
           >${siteIdentity.githubLabel}</a
         >`,
       ),
       labelledPair(
         "email",
-        html`<a class="console-accent" href="mailto:${siteIdentity.emailAddress}"
-          >${siteIdentity.emailAddress}</a
-        >`,
+        html`<a class="console-accent" href="mailto:${siteIdentity.emailAddress}">${siteIdentity.emailAddress}</a>`,
       ),
     ],
   },
@@ -173,31 +158,22 @@ function helpLines(): readonly HtmlFragment[] {
     const usages = consoleCommands
       .filter((command) => command.group === group)
       .map((command) => command.usage ?? command.name);
-    return plain(
-      html`<span class="console-help-group">${group}</span>${joinWithSeparators(usages)}`,
-    );
+    return plain(html`<span class="console-help-group">${group}</span>${joinWithSeparators(usages)}`);
   });
 }
 
 function findCommand(name: string): ConsoleCommand | undefined {
-  return consoleCommands.find(
-    (command) => command.name === name || command.aliases?.includes(name) === true,
-  );
+  return consoleCommands.find((command) => command.name === name || command.aliases?.includes(name) === true);
 }
 
-export function runConsoleCommand(
-  rawInput: string,
-  context: ConsoleCommandContext,
-): readonly HtmlFragment[] {
+export function runConsoleCommand(rawInput: string, context: ConsoleCommandContext): readonly HtmlFragment[] {
   const [rawName = "", ...rest] = rawInput.trim().split(/\s+/);
   if (!rawName) return [];
 
   const name = rawName.toLowerCase();
   const command = findCommand(name);
   if (!command) {
-    return [
-      warning(html`zsh: command not found: ${name} <span class="console-dim">(try help)</span>`),
-    ];
+    return [warning(html`zsh: command not found: ${name} <span class="console-dim">(try help)</span>`)];
   }
   return command.run(rest.join(" ").toLowerCase(), context);
 }

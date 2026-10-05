@@ -11,8 +11,7 @@ const validOptions: PrerenderPagesOptions = {
 };
 
 // The hooks here are plain functions that do not use `this`.
-const callHook = (hook: unknown, ...args: unknown[]): unknown =>
-  (hook as (...hookArgs: unknown[]) => unknown)(...args);
+const callHook = (hook: unknown, ...args: unknown[]): unknown => (hook as (...hookArgs: unknown[]) => unknown)(...args);
 
 function startPlugin(options: PrerenderPagesOptions) {
   const plugin = prerenderPagesPlugin(options);
@@ -50,9 +49,7 @@ describe("prerenderPagesPlugin's options", () => {
 
   it("rejects a page that does not load the browser entry", () => {
     const options = { ...validOptions, browserEntry: "src/app.ts" };
-    expect(() => prerenderPagesPlugin(options)).toThrow(
-      /"index.html" does not load "\/src\/app\.ts"/,
-    );
+    expect(() => prerenderPagesPlugin(options)).toThrow(/"index.html" does not load "\/src\/app\.ts"/);
   });
 });
 

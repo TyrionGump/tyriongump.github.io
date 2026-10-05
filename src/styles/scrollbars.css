@@ -3,8 +3,7 @@
 
 html {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--palette-accent) 17%, transparent)
-    var(--palette-background);
+  scrollbar-color: color-mix(in srgb, var(--palette-accent) 17%, transparent) var(--palette-background);
 }
 
 ::-webkit-scrollbar {

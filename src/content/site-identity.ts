@@ -15,12 +15,4 @@ export const siteIdentity = {
 } as const;
 
 /** Printed by the console's `stack` command, so keep it lowercase. */
-export const technologies = [
-  "go",
-  "rust",
-  "typescript",
-  "postgres",
-  "kafka",
-  "k8s",
-  "terraform",
-] as const;
+export const technologies = ["go", "rust", "typescript", "postgres", "kafka", "k8s", "terraform"] as const;

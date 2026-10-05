@@ -7,13 +7,7 @@ export const SCROLL_RING_CIRCUMFERENCE = 100.53;
 
 export function renderScrollProgressRing(): HtmlFragment {
   return html`
-    <button
-      class="scroll-progress-ring"
-      data-scroll-ring
-      type="button"
-      title="Back to top"
-      aria-label="Back to top"
-    >
+    <button class="scroll-progress-ring" data-scroll-ring type="button" title="Back to top" aria-label="Back to top">
       <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
         <circle class="scroll-ring-track" cx="18" cy="18" r="16"></circle>
         <circle

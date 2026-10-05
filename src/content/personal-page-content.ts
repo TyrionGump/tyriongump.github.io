@@ -12,8 +12,7 @@ export const personalHero = "I’d rather delete code than add it.";
 
 export const personalByline = `${siteIdentity.handle} · ${siteIdentity.role} · ${siteIdentity.location.toLowerCase()}`;
 
-export const personalBioLead =
-  "I started on backends and kept following problems until I’d touched every layer.";
+export const personalBioLead = "I started on backends and kept following problems until I’d touched every layer.";
 
 export const personalBioParagraphs: readonly (readonly ProseSegment[])[] = [
   [

@@ -1,11 +1,7 @@
 import { CleanupScope } from "../../lib/cleanup-scope";
 import { findAllElements, findElement } from "../../lib/dom-queries";
 import { animateStyle } from "../../lib/motion/animate-style";
-import {
-  BRANCH_CURVE_START_Y,
-  graphGeometry as geometry,
-  strokeDurationMs,
-} from "./graph-geometry";
+import { BRANCH_CURVE_START_Y, graphGeometry as geometry, strokeDurationMs } from "./graph-geometry";
 
 const DELAY_AFTER_HEAD_NODE_MS = 120;
 const DELAY_TEXT_AFTER_BRANCH_MS = 140;
@@ -16,8 +12,7 @@ const TO_PEEL_DURATION_MS = Math.round(BRANCH_CURVE_START_Y / geometry.penSpeedP
 
 const TRUNK_UNDRAWN = "scaleY(0)";
 const TRUNK_DRAWN = "scaleY(1)";
-const trunkPathOffset = (drawnLengthPx: number): string =>
-  String(geometry.trunkPathLength - drawnLengthPx);
+const trunkPathOffset = (drawnLengthPx: number): string => String(geometry.trunkPathLength - drawnLengthPx);
 
 function reveal(row: HTMLElement, selector: string): void {
   const element = findElement(row, selector);
@@ -39,10 +34,7 @@ export interface GraphDrawController {
   syncRowTrunk(row: HTMLElement): void;
 }
 
-export function createGraphDrawSequence(
-  graphRoot: HTMLElement,
-  parentScope: CleanupScope,
-): GraphDrawController {
+export function createGraphDrawSequence(graphRoot: HTMLElement, parentScope: CleanupScope): GraphDrawController {
   const drawScope = new CleanupScope();
   parentScope.onDispose(() => drawScope.dispose());
 
@@ -52,14 +44,7 @@ export function createGraphDrawSequence(
   const rows = findAllElements(graphRoot, "[data-graph-row]");
 
   const drawTrunk = (trunk: HTMLElement): Promise<void> =>
-    animateStyle(
-      trunk,
-      "transform",
-      TRUNK_UNDRAWN,
-      TRUNK_DRAWN,
-      strokeDurationMs(trunk.offsetHeight),
-      drawScope,
-    );
+    animateStyle(trunk, "transform", TRUNK_UNDRAWN, TRUNK_DRAWN, strokeDurationMs(trunk.offsetHeight), drawScope);
 
   async function drawHeadRow(row: HTMLElement): Promise<void> {
     reveal(row, "[data-graph-node]");

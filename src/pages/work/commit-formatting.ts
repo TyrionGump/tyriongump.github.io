@@ -28,8 +28,7 @@ export interface StatBars {
 /** Always shows at least one added block, so a removal-only commit still reads as a ratio. */
 export function buildStatBars(linesAdded: number, linesRemoved: number): StatBars {
   const total = linesAdded + linesRemoved;
-  const addedBlocks =
-    total === 0 ? 1 : Math.max(1, Math.round((STAT_BAR_WIDTH * linesAdded) / total));
+  const addedBlocks = total === 0 ? 1 : Math.max(1, Math.round((STAT_BAR_WIDTH * linesAdded) / total));
   return {
     added: STAT_BAR_CHARACTER.repeat(addedBlocks),
     removed: STAT_BAR_CHARACTER.repeat(STAT_BAR_WIDTH - addedBlocks),

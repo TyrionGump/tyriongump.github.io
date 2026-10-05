@@ -9,7 +9,5 @@ export default defineConfig({
   appType: "mpa",
 
   // Pages render when Vite loads this file, so the dev server restarts after a content edit.
-  plugins: [
-    prerenderPagesPlugin({ markupByHtmlPath: renderPageFiles(), browserEntry: BROWSER_ENTRY }),
-  ],
+  plugins: [prerenderPagesPlugin({ markupByHtmlPath: renderPageFiles(), browserEntry: BROWSER_ENTRY })],
 });

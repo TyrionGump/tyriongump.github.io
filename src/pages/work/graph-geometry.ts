@@ -44,9 +44,6 @@ export function buildBranchCurvePath(): string {
 export function strokeDurationMs(lengthPx: number): number {
   return Math.max(
     graphGeometry.minimumStrokeDurationMs,
-    Math.min(
-      graphGeometry.maximumStrokeDurationMs,
-      Math.round(lengthPx / graphGeometry.penSpeedPxPerMs),
-    ),
+    Math.min(graphGeometry.maximumStrokeDurationMs, Math.round(lengthPx / graphGeometry.penSpeedPxPerMs)),
   );
 }

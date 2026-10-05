@@ -26,9 +26,7 @@ describe("html", () => {
 
   it("escapes a value interpolated into an attribute", () => {
     const hostile = '" onerror="alert(1)';
-    expect(render(html`<span title="${hostile}"></span>`)).toBe(
-      '<span title="&quot; onerror=&quot;alert(1)"></span>',
-    );
+    expect(render(html`<span title="${hostile}"></span>`)).toBe('<span title="&quot; onerror=&quot;alert(1)"></span>');
   });
 
   it("inserts a nested fragment verbatim rather than escaping it twice", () => {

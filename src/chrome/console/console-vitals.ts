@@ -28,10 +28,7 @@ export interface ConsoleVitals {
 
 const SLOW_SAMPLE_INTERVAL_MS = 1000;
 
-export function createConsoleVitals(
-  elements: ConsoleVitalsElements,
-  scope: CleanupScope,
-): ConsoleVitals {
+export function createConsoleVitals(elements: ConsoleVitalsElements, scope: CleanupScope): ConsoleVitals {
   const pageOpenedAt = performance.now();
   let isRunning = false;
   let frameHandle: number | null = null;

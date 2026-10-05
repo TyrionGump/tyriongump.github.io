@@ -49,10 +49,7 @@ export function holdElementInPlace(
     const actualScrollY = window.scrollY;
     const target = Math.max(
       0,
-      Math.min(
-        maximumScrollY(),
-        actualScrollY + element.getBoundingClientRect().top - viewportOffsetPx,
-      ),
+      Math.min(maximumScrollY(), actualScrollY + element.getBoundingClientRect().top - viewportOffsetPx),
     );
 
     let next = actualScrollY + (target - actualScrollY) * followFactor;

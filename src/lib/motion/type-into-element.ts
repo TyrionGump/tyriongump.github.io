@@ -20,11 +20,7 @@ function randomDelayWithin(speed: TypingSpeed): number {
 }
 
 /** Never settles if the scope is disposed mid-flight, which abandons the awaiting sequence. */
-export async function typeTextIntoElement(
-  element: HTMLElement,
-  text: string,
-  options: TypeTextOptions,
-): Promise<void> {
+export async function typeTextIntoElement(element: HTMLElement, text: string, options: TypeTextOptions): Promise<void> {
   if (prefersReducedMotion()) {
     element.textContent = text;
     return;

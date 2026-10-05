@@ -258,12 +258,12 @@ here and type-checks the project in about 0.15s. Nothing else in the toolchain
 uses it — Vite and Vitest strip types with their own transforms — so it only ever
 runs as a checker.
 
-**oxfmt** runs on stock defaults. `.oxfmtrc.json` sets nothing but the `$schema`
-— it exists only because oxfmt prints a "no config found" notice on every run
-otherwise, which is noise in CI logs. Worth knowing: oxfmt's default `printWidth`
-is **100**, not Prettier's 80, so the width this codebase wraps at needs no
-config. Defaults also mean double quotes, and the formatter reaches inside `html`
-tagged templates as well as JS, TS, CSS and Markdown.
+**oxfmt** runs on its defaults except one: `printWidth` is **120**, not the
+default 100. Wide screens are the norm here, and 120 keeps fewer short calls
+split over several lines. Defaults also mean double quotes, and the formatter
+reaches inside `html` tagged templates as well as JS, TS, CSS and Markdown. It
+does not rewrap Markdown prose or comments, so those keep the width they were
+written at.
 
 **oxlint** enables `correctness`, `suspicious` and `perf` as **errors**. The
 categories matter more than they look: by default oxlint enables only

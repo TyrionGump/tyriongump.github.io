@@ -5,10 +5,7 @@ const commitToggle = (page: Page, projectId: string) =>
 
 const goToWork = async (page: Page) => {
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Primary" })
-    .getByRole("link", { name: "Work", exact: true })
-    .click();
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Work", exact: true }).click();
   await expect(page.locator("[data-work-graph]")).toBeVisible();
 };
 
@@ -54,8 +51,7 @@ const graphIsDrawn = (page: Page) =>
       return (
         (!trunk || getComputedStyle(trunk).transform === "matrix(1, 0, 0, 1, 0, 0)") &&
         (!curve || getComputedStyle(curve).strokeDashoffset === "0px") &&
-        (!trunkPath ||
-          parseFloat(getComputedStyle(trunkPath).strokeDashoffset) === 4000 - row.offsetHeight)
+        (!trunkPath || parseFloat(getComputedStyle(trunkPath).strokeDashoffset) === 4000 - row.offsetHeight)
       );
     }),
   );
@@ -65,9 +61,7 @@ const firstCodeLine = (page: Page, projectId: string) =>
 const firstConsoleLine = (page: Page, projectId: string) =>
   page.locator(`[data-commit="${projectId}"] [data-commit-console-line]`).first();
 
-test("with reduced motion, an opened commit shows its code and output at once", async ({
-  page,
-}) => {
+test("with reduced motion, an opened commit shows its code and output at once", async ({ page }) => {
   await goToWork(page);
   await commitToggle(page, "ledger").click();
 
@@ -97,13 +91,9 @@ test.describe("with motion", () => {
 
   test("the graph finishes drawing and the commit text appears", async ({ page }) => {
     await goToWork(page);
-    await expect(page.locator('[data-commit="harbor"] [data-graph-text]')).toHaveCSS(
-      "opacity",
-      "1",
-      {
-        timeout: 10_000,
-      },
-    );
+    await expect(page.locator('[data-commit="harbor"] [data-graph-text]')).toHaveCSS("opacity", "1", {
+      timeout: 10_000,
+    });
     // Wait past the last stroke, then check the strokes keep their final length.
     await page.waitForTimeout(500);
     expect(await graphIsDrawn(page)).toBe(true);
@@ -111,18 +101,13 @@ test.describe("with motion", () => {
 
   test("a click on a commit during the draw shows the whole graph at once", async ({ page }) => {
     await goToWork(page);
-    await expect(page.locator('[data-commit="ledger"] [data-graph-text]')).toHaveCSS(
-      "opacity",
-      "1",
-    );
+    await expect(page.locator('[data-commit="ledger"] [data-graph-text]')).toHaveCSS("opacity", "1");
     expect(await graphIsDrawn(page)).toBe(false);
 
     await commitToggle(page, "ledger").click();
     // The root row draws last, so its trunk is full now only if the click finished the draw.
     const rootTrunk = page.locator('[data-graph-row="root"] [data-graph-trunk]');
-    expect(await rootTrunk.evaluate((trunk) => getComputedStyle(trunk).transform)).toBe(
-      "matrix(1, 0, 0, 1, 0, 0)",
-    );
+    expect(await rootTrunk.evaluate((trunk) => getComputedStyle(trunk).transform)).toBe("matrix(1, 0, 0, 1, 0, 0)");
     // The opened commit grows its row, and the trunk follows a frame later.
     await expect.poll(() => graphIsDrawn(page)).toBe(true);
   });
@@ -131,10 +116,7 @@ test.describe("with motion", () => {
     const errors: Error[] = [];
     page.on("pageerror", (error) => errors.push(error));
     await goToWork(page);
-    await expect(page.locator('[data-commit="ledger"] [data-graph-text]')).toHaveCSS(
-      "opacity",
-      "1",
-    );
+    await expect(page.locator('[data-commit="ledger"] [data-graph-text]')).toHaveCSS("opacity", "1");
 
     await page.getByRole("link", { name: "Personal", exact: true }).click();
     await page.waitForURL("**/personal/");
@@ -142,9 +124,7 @@ test.describe("with motion", () => {
     expect(errors).toEqual([]);
   });
 
-  test("a closed commit shrinks over time, and reopens at full height at once", async ({
-    page,
-  }) => {
+  test("a closed commit shrinks over time, and reopens at full height at once", async ({ page }) => {
     await goToWork(page);
     const toggle = commitToggle(page, "ledger");
     const body = page.locator('[data-commit="ledger"] [data-commit-body]');

@@ -98,11 +98,7 @@ export function prerenderPagesPlugin(options: PrerenderPagesOptions): Plugin {
         try {
           // Vite changes each HTML page before the dev server sends it. This asks for that change:
           // it runs every plugin's HTML hook and adds a script for hot updates and on-page errors.
-          const devMarkup = await server.transformIndexHtml(
-            `/${htmlPath}`,
-            markup,
-            request.originalUrl,
-          );
+          const devMarkup = await server.transformIndexHtml(`/${htmlPath}`, markup, request.originalUrl);
           response.setHeader("Content-Type", "text/html");
           response.end(devMarkup);
         } catch (error) {

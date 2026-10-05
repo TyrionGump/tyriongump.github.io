@@ -5,8 +5,7 @@ import { BROWSER_ENTRY, NOT_FOUND_PAGE_ID } from "./render-page-document";
 import { renderPageFiles } from "./render-page-files";
 
 const files = renderPageFiles();
-const pageIdIn = (markup: string | undefined) =>
-  /<html\b[^>]*\bdata-page="([^"]+)"/.exec(markup ?? "")?.[1];
+const pageIdIn = (markup: string | undefined) => /<html\b[^>]*\bdata-page="([^"]+)"/.exec(markup ?? "")?.[1];
 
 describe("the page files", () => {
   it.each([

@@ -209,8 +209,7 @@ function merge(local: Doc, remote: Op[]): Doc {
     category: "Search at scale",
     oneLiner: "Finds one line inside forty terabytes, in under a second.",
     shortDescription: "log search",
-    shellDescription:
-      "Search across forty terabytes of logs that returns before you finish reading the question.",
+    shellDescription: "Search across forty terabytes of logs that returns before you finish reading the question.",
     role: ["Backend", "2 engineers", "7 months"],
     stack: ["Go", "Lucene", "S3", "Redis"],
     metrics: [

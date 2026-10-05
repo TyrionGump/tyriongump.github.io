@@ -15,10 +15,7 @@ type MenuRoute = keyof typeof homeMenuDescriptions;
 
 const menuRoutes = routeNames.filter((route): route is MenuRoute => route in homeMenuDescriptions);
 
-export function renderHomeCommandLine(
-  command: string,
-  options?: { readonly isFollowUp?: boolean },
-): HtmlFragment {
+export function renderHomeCommandLine(command: string, options?: { readonly isFollowUp?: boolean }): HtmlFragment {
   const followUpClass = options?.isFollowUp ? " home-terminal-command-line-follow-up" : "";
   return html`
     <div class="home-terminal-command-line${followUpClass}">
@@ -58,11 +55,7 @@ export function renderHomeNavigationMenu(): HtmlFragment {
         ${menuRoutes.map(
           (route) => html`
             <li>
-              <a
-                class="home-terminal-menu-option"
-                href="${routeHref(route)}"
-                data-home-menu-option="${route}"
-              >
+              <a class="home-terminal-menu-option" href="${routeHref(route)}" data-home-menu-option="${route}">
                 <span class="home-terminal-menu-marker" aria-hidden="true"></span>
                 <span class="home-terminal-menu-label">${route}</span>
                 <span class="home-terminal-menu-description">${homeMenuDescriptions[route]}</span>
@@ -94,9 +87,7 @@ export function renderHomePage(): HtmlFragment {
           </div>
           <span class="home-terminal-clock" data-home-terminal-clock>--:--</span>
         </header>
-        <div class="home-terminal-body terminal-selection" data-home-terminal-body>
-          ${renderHomeTranscript()}
-        </div>
+        <div class="home-terminal-body terminal-selection" data-home-terminal-body>${renderHomeTranscript()}</div>
       </section>
     </div>
   `;

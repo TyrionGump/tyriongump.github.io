@@ -7,8 +7,7 @@ const openConsole = async (page: Page) => {
   return prompt;
 };
 
-const menuOption = (page: Page, route: string) =>
-  page.locator(`[data-home-menu-option="${route}"]`);
+const menuOption = (page: Page, route: string) => page.locator(`[data-home-menu-option="${route}"]`);
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");

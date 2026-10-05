@@ -50,9 +50,7 @@ describe("Work", () => {
   // Code lines keep whitespace, and a line of code never holds a line break. So a
   // line break inside one is template formatting that would show on screen.
   it("puts nothing but the code inside each code line", () => {
-    const lines = [...work.matchAll(/data-source-line>([\s\S]*?)<\/div>/g)].map(
-      (match) => match[1],
-    );
+    const lines = [...work.matchAll(/data-source-line>([\s\S]*?)<\/div>/g)].map((match) => match[1]);
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) expect(line).not.toContain("\n");
   });
@@ -186,16 +184,12 @@ describe("the cascade manifest", () => {
   ]
     .filter((path) => path !== manifest)
     // As `index.css` writes them: siblings by name, the rest one level up.
-    .map((path) =>
-      path.startsWith("./styles/") ? path.replace("./styles/", "./") : path.replace("./", "../"),
-    );
+    .map((path) => (path.startsWith("./styles/") ? path.replace("./styles/", "./") : path.replace("./", "../")));
 
   // Strip comments first: a commented-out `@import` is the orphan this test must catch.
   // The regex accepts `url(...)` and either quote, since the formatter picks the style.
   const active = cascadeManifest.replace(/\/\*[\s\S]*?\*\//g, "");
-  const listedPaths = [...active.matchAll(/@import\s+(?:url\(\s*)?["']([^"']+)["']/g)].map(
-    (match) => match[1],
-  );
+  const listedPaths = [...active.matchAll(/@import\s+(?:url\(\s*)?["']([^"']+)["']/g)].map((match) => match[1]);
 
   it("lists every stylesheet that exists", () => {
     expect(stylesheetsOnDisk.length).toBeGreaterThan(0);

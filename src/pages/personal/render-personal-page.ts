@@ -17,9 +17,7 @@ import { renderSiteFooter } from "../../chrome/footer/render-site-footer";
 
 function renderProseSegment(segment: ProseSegment): HtmlFragment {
   if (!segment.opensConsole) return html`${segment.text}`;
-  return html`<button class="personal-console-trigger" type="button" data-console-trigger>
-    ${segment.text}
-  </button>`;
+  return html`<button class="personal-console-trigger" type="button" data-console-trigger>${segment.text}</button>`;
 }
 
 function renderNowBlock(): HtmlFragment {
@@ -78,16 +76,10 @@ export function renderPersonalPage(): HtmlFragment {
       <div class="personal-contact">
         <p class="personal-contact-statement">${contactStatement}</p>
         <div class="personal-contact-links">
-          <a
-            class="personal-contact-link"
-            href="${siteIdentity.githubUrl}"
-            target="_blank"
-            rel="noreferrer noopener"
+          <a class="personal-contact-link" href="${siteIdentity.githubUrl}" target="_blank" rel="noreferrer noopener"
             >${siteIdentity.githubLabel}</a
           >
-          <a class="personal-contact-link" href="mailto:${siteIdentity.emailAddress}"
-            >${siteIdentity.emailAddress}</a
-          >
+          <a class="personal-contact-link" href="mailto:${siteIdentity.emailAddress}">${siteIdentity.emailAddress}</a>
         </div>
       </div>
 

@@ -33,9 +33,7 @@ function startPanelFocusDimming(panel: HTMLElement, scope: CleanupScope): void {
 
   scope.addEventListener(window, "focus", () => setWindowFocused(true));
   scope.addEventListener(window, "blur", () => setWindowFocused(false));
-  scope.addEventListener(document, "visibilitychange", () =>
-    setWindowFocused(document.visibilityState !== "hidden"),
-  );
+  scope.addEventListener(document, "visibilitychange", () => setWindowFocused(document.visibilityState !== "hidden"));
 
   // Start bright: `document.hasFocus()` often reports false while the visitor is
   // looking at the page.

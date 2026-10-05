@@ -9,8 +9,7 @@ const isSameDocument = (page: Page) =>
   page.evaluate(() => (window as unknown as { sameDocument?: boolean }).sameDocument === true);
 
 const primaryNavigation = (page: Page) => page.getByRole("navigation", { name: "Primary" });
-const navigationLink = (page: Page, name: string) =>
-  primaryNavigation(page).getByRole("link", { name, exact: true });
+const navigationLink = (page: Page, name: string) => primaryNavigation(page).getByRole("link", { name, exact: true });
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -27,9 +26,7 @@ test("a link changes page in place, with the new title and navigation state", as
   expect(await isSameDocument(page)).toBe(true);
 });
 
-test("a page change announces the new page and resets focus, as a page load does", async ({
-  page,
-}) => {
+test("a page change announces the new page and resets focus, as a page load does", async ({ page }) => {
   await navigationLink(page, "Personal").click();
   await expect(page).toHaveTitle("Personal — Andrew");
 

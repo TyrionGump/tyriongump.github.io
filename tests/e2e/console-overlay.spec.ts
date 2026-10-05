@@ -17,10 +17,7 @@ const output = (page: Page) => page.locator("[data-console-output]");
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Primary" })
-    .getByRole("link", { name: "Personal", exact: true })
-    .click();
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Personal", exact: true }).click();
   await page.waitForURL("**/personal/");
 });
 

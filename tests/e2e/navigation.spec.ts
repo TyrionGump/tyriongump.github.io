@@ -2,8 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const primaryNavigation = (page: Page) => page.getByRole("navigation", { name: "Primary" });
 
-const expectOnHome = (page: Page) =>
-  expect(page.locator("[data-home-terminal-panel]")).toBeVisible();
+const expectOnHome = (page: Page) => expect(page.locator("[data-home-terminal-panel]")).toBeVisible();
 const expectOnWork = (page: Page) => expect(page.locator("[data-work-graph]")).toBeVisible();
 const expectOnPersonal = (page: Page) =>
   expect(page.getByRole("heading", { name: "I’d rather delete code than add it." })).toBeVisible();
@@ -50,9 +49,7 @@ test("the pages are readable without JavaScript", async ({ browser }) => {
   await expect(page.getByRole("heading", { name: "Hi, I'm Andrew." })).toBeVisible();
 
   await primaryNavigation(page).getByRole("link", { name: "Work", exact: true }).click();
-  await expect(
-    page.getByText("Moves money between banks without ever losing a cent."),
-  ).toBeVisible();
+  await expect(page.getByText("Moves money between banks without ever losing a cent.")).toBeVisible();
   // Without script every commit ships expanded.
   await expect(page.getByText("Two banks, one transfer").first()).toBeVisible();
 
@@ -113,9 +110,7 @@ test.describe("with motion", () => {
       await page.goto(path);
       await page.waitForTimeout(1500);
 
-      const maxOverflow = await page.evaluate(
-        () => (window as unknown as { maxOverflow?: number }).maxOverflow,
-      );
+      const maxOverflow = await page.evaluate(() => (window as unknown as { maxOverflow?: number }).maxOverflow);
       expect(maxOverflow).toBe(0);
     });
   }

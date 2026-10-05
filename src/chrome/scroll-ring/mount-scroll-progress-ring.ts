@@ -20,8 +20,7 @@ export function mountScrollProgressRing(ring: HTMLElement): CleanupFunction {
     const maximumScroll = doc.scrollHeight - doc.clientHeight;
     const scrollY = window.scrollY;
 
-    const shouldShow =
-      maximumScroll > doc.clientHeight * MINIMUM_TRAVEL_RATIO && scrollY > MINIMUM_SCROLL_PX;
+    const shouldShow = maximumScroll > doc.clientHeight * MINIMUM_TRAVEL_RATIO && scrollY > MINIMUM_SCROLL_PX;
 
     if (shouldShow !== isVisible) {
       isVisible = shouldShow;

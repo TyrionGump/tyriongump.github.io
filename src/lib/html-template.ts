@@ -29,14 +29,7 @@ export function unsafeTrustedHtml(markup: string): HtmlFragment {
   return createFragment(markup);
 }
 
-type Interpolated =
-  | HtmlFragment
-  | string
-  | number
-  | readonly Interpolated[]
-  | null
-  | undefined
-  | false;
+type Interpolated = HtmlFragment | string | number | readonly Interpolated[] | null | undefined | false;
 
 function stringifyValue(value: Interpolated): string {
   if (value === null || value === undefined || value === false) return "";
@@ -45,10 +38,7 @@ function stringifyValue(value: Interpolated): string {
   return escapeHtml(String(value));
 }
 
-export function html(
-  strings: TemplateStringsArray,
-  ...values: readonly Interpolated[]
-): HtmlFragment {
+export function html(strings: TemplateStringsArray, ...values: readonly Interpolated[]): HtmlFragment {
   let markup = strings[0] ?? "";
   for (let index = 0; index < values.length; index += 1) {
     markup += stringifyValue(values[index] as Interpolated) + (strings[index + 1] ?? "");

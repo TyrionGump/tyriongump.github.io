@@ -72,12 +72,9 @@ export function mountConsoleOverlay(overlay: HTMLElement): ConsoleOverlayControl
         : performance.now(),
     );
     appendLines([
+      html`<div class="console-line is-dim">${new Date().toDateString()} · loaded in ${loadMs}ms</div>`,
       html`<div class="console-line is-dim">
-        ${new Date().toDateString()} · loaded in ${loadMs}ms
-      </div>`,
-      html`<div class="console-line is-dim">
-        type <span class="console-accent">help</span> for commands ·
-        <span class="console-accent">esc</span> closes
+        type <span class="console-accent">help</span> for commands · <span class="console-accent">esc</span> closes
       </div>`,
       html`<div class="console-gap"></div>`,
     ]);
@@ -88,8 +85,7 @@ export function mountConsoleOverlay(overlay: HTMLElement): ConsoleOverlayControl
     if (nextOpen === isOpen) return;
     if (nextOpen) {
       const active = document.activeElement;
-      elementToRestoreFocusTo =
-        active instanceof HTMLElement && active !== document.body ? active : null;
+      elementToRestoreFocusTo = active instanceof HTMLElement && active !== document.body ? active : null;
     }
     isOpen = nextOpen;
 
@@ -139,8 +135,7 @@ export function mountConsoleOverlay(overlay: HTMLElement): ConsoleOverlayControl
     appendFragment(
       output,
       html`<div class="console-line is-echo">
-        <span class="terminal-prompt-glyph">❯</span
-        ><span class="console-echo-text">${trimmed}</span>
+        <span class="terminal-prompt-glyph">❯</span><span class="console-echo-text">${trimmed}</span>
       </div>`,
     );
     appendLines(runConsoleCommand(trimmed, context));
@@ -201,8 +196,7 @@ export function mountConsoleOverlay(overlay: HTMLElement): ConsoleOverlayControl
 
   // Delegated, so triggers that arrive with a new page work too.
   scope.addEventListener(document, "click", (event) => {
-    if (!(event.target instanceof Element) || !event.target.closest("[data-console-trigger]"))
-      return;
+    if (!(event.target instanceof Element) || !event.target.closest("[data-console-trigger]")) return;
     event.preventDefault();
     setOpen(!isOpen);
   });

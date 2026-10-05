@@ -127,10 +127,7 @@ export function mountCommitExpansion(
       if (previousId !== null && previousId !== id) {
         // Switching: the old body collapsed at once and moved this row. Correct for
         // it now, so the anchor starts from a still target.
-        const maximumScrollY = Math.max(
-          0,
-          document.documentElement.scrollHeight - window.innerHeight,
-        );
+        const maximumScrollY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
         const corrected = window.scrollY + head.getBoundingClientRect().top - holdTop;
         window.scrollTo(0, Math.max(0, Math.min(maximumScrollY, corrected)));
       }

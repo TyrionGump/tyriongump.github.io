@@ -63,8 +63,8 @@ function renderRootRow(): HtmlFragment {
         style="padding-top:${geometry.rootNodeY - geometry.headNodeY}px;"
       >
         <span>0f21a8c</span><span class="graph-root-separator">·</span
-        ><span class="graph-root-subject">hello world</span
-        ><span class="graph-root-separator">·</span><span>Jan 2025</span>
+        ><span class="graph-root-subject">hello world</span><span class="graph-root-separator">·</span
+        ><span>Jan 2025</span>
       </div>
     </div>
   `;
@@ -121,9 +121,7 @@ function renderSourceViewer(project: Project): HtmlFragment {
           </span>
           <span>
             <span class="commit-source-added">+${formatLineCount(project.commit.linesAdded)}</span>
-            <span class="commit-source-removed"
-              >−${formatLineCount(project.commit.linesRemoved)}</span
-            >
+            <span class="commit-source-removed">−${formatLineCount(project.commit.linesRemoved)}</span>
             · ${project.commit.filesChanged} files
           </span>
         </span>
@@ -142,11 +140,7 @@ function renderSourceViewer(project: Project): HtmlFragment {
             ${codeLines.map((_, index) => html`<div>${index + 1}</div>`)}
           </div>
           <div class="source-viewer-code-column">
-            <div
-              class="source-viewer-line-highlight"
-              data-source-line-highlight
-              aria-hidden="true"
-            ></div>
+            <div class="source-viewer-line-highlight" data-source-line-highlight aria-hidden="true"></div>
             <div class="source-viewer-code" data-source-code>${codeLines.map(renderCodeLine)}</div>
           </div>
         </div>
@@ -156,10 +150,7 @@ function renderSourceViewer(project: Project): HtmlFragment {
           <div class="commit-console" data-commit-console>
             ${project.consoleOutput.map(
               (line) =>
-                html`<div
-                  class="commit-console-line ${consoleLineModifier(line)}"
-                  data-commit-console-line
-                >
+                html`<div class="commit-console-line ${consoleLineModifier(line)}" data-commit-console-line>
                   ${line}
                 </div>`,
             )}
@@ -177,12 +168,7 @@ function renderCommitRow(project: Project): HtmlFragment {
       <div class="graph-rail-column">
         <svg class="graph-branch" height="100%" aria-hidden="true" focusable="false">
           <!-- One group at one opacity, so nothing brightens where the branch meets the trunk. -->
-          <g
-            class="graph-branch-strokes"
-            fill="none"
-            stroke-width="${geometry.railWidth}"
-            stroke-linecap="butt"
-          >
+          <g class="graph-branch-strokes" fill="none" stroke-width="${geometry.railWidth}" stroke-linecap="butt">
             <path
               class="graph-branch-trunk"
               data-graph-trunk-path
@@ -222,13 +208,7 @@ function renderCommitRow(project: Project): HtmlFragment {
           <p class="commit-role">${project.role.join(" · ")}</p>
           <p class="commit-stack">${project.stack.join(" · ")}</p>
           <p class="commit-cue-row">
-            <button
-              class="commit-cue"
-              data-commit-toggle
-              type="button"
-              aria-expanded="true"
-              aria-controls="${bodyId}"
-            >
+            <button class="commit-cue" data-commit-toggle type="button" aria-expanded="true" aria-controls="${bodyId}">
               open file
             </button>
           </p>
@@ -266,8 +246,7 @@ export function renderWorkPage(): HtmlFragment {
       </div>
 
       <div class="work-git-graph" data-work-graph>
-        ${renderHeadRow()} ${workGraphProjectIds.map((id) => renderCommitRow(projects[id]))}
-        ${renderRootRow()}
+        ${renderHeadRow()} ${workGraphProjectIds.map((id) => renderCommitRow(projects[id]))} ${renderRootRow()}
       </div>
 
       <div class="work-footer">${renderSiteFooter("personal")}</div>

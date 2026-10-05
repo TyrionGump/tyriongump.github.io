@@ -9,18 +9,14 @@ const watchForMovement = async (page: Page): Promise<Set<string>> => {
   await page.exposeFunction("reportMovement", (description: string) => movement.add(description));
   await page.addInitScript((properties: string[]) => {
     const report = (description: string): void =>
-      void (window as unknown as { reportMovement(d: string): Promise<void> }).reportMovement(
-        description,
-      );
+      void (window as unknown as { reportMovement(d: string): Promise<void> }).reportMovement(description);
     const check = (): void => {
       for (const animation of document.getAnimations()) {
         const effect = animation.effect;
         if (animation.playState !== "running" || !(effect instanceof KeyframeEffect)) continue;
         const target = effect.target;
         if (!target) continue;
-        const animated = new Set(
-          effect.getKeyframes().flatMap((keyframe) => Object.keys(keyframe)),
-        );
+        const animated = new Set(effect.getKeyframes().flatMap((keyframe) => Object.keys(keyframe)));
         const name = `.${[...target.classList].join(".")}`;
         for (const property of properties) {
           if (animated.has(property)) report(`${name} ${property}`);
