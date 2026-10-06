@@ -19,7 +19,7 @@ dist/404.html              served by GitHub Pages for any unknown path
 The repository has no HTML files. The build makes them. Each file names its page
 with `<html data-page="…">`, and `main.ts` reads it to add the page's behaviour.
 
-[`src/page-metadata.ts`](../src/page-metadata.ts) is the list of pages. Each entry has a
+[`src/content/page-metadata.ts`](../src/content/page-metadata.ts) is the list of pages. Each entry has a
 route, a path, a label, a title and a description. These come from that list:
 
 - the navigation, the footers and the Home menu;
@@ -107,11 +107,11 @@ update the `<head>` and `<html data-page>`, announce the new page to screen
 readers, reset the focus as a page load would, restore the scroll position, and
 fetch pages when the visitor points at a link.
 
-- Only [`mount-page-transitions.ts`](../src/chrome/page-transitions/mount-page-transitions.ts)
+- Only [`mount-page-transitions.ts`](../src/mount-page-transitions.ts)
   imports swup. Delete it and its call in `main.ts`, and every page change is a
   normal page load again.
 - Script starts a page change with `navigateTo()` from
-  [`lib/navigation.ts`](../src/lib/navigation.ts). swup takes it over when it
+  [`lib/navigate-to.ts`](../src/lib/navigate-to.ts). swup takes it over when it
   runs.
 - Each page mount returns a cleanup function. `main.ts` calls it before swup
   replaces the page, and mounts the new page after.
@@ -144,26 +144,27 @@ If storage is full or blocked, nothing is kept and the pages still work.
 ```
 vite-plugins/   the prerender Vite plugin. Runs in Node, never ships.
 src/
-  page-metadata.ts        the list of pages
-  render-page-document.ts the <head> and <body> that every page shares
-  render-page-files.ts    every page's HTML file, by its path
-  main.ts                 mounts the chrome, then the current page
+  main.ts                   the browser entry: mounts the components, then the current page
+  render-page-document.ts   one page's whole HTML
+  render-page-files.ts      every page's HTML file, by its path
+  mount-page-transitions.ts the in-place page changes, with swup
   lib/          html templating, DOM helpers, CleanupScope, session store,
-                and motion/. Knows nothing about this site.
-  content/      page text and data
-  chrome/       on every page: navigation, footer, console, scroll ring,
-                and the in-place page changes
+                navigate-to, and motion/. Knows nothing about this site.
+  content/      the site's text and data, including the page list
+  components/   pieces of UI that the site reuses: navigation, footer,
+                console, scroll ring
   pages/        one folder per page: home/, work/, personal/, not-found/
   styles/       tokens, reset, keyframes, layout, and the cascade list
 tests/e2e/      Playwright tests, run against the production build
 ```
 
-**Imports go one way:** `lib` → `page-metadata` → `content` → `chrome` → `pages` →
-the files at the top of `src/`. `.oxlintrc.json` enforces this:
+**Imports go one way:** `lib` → `content` → `components` → `pages` → the files
+at the top of `src/`. `.oxlintrc.json` enforces this:
 
 - `lib/` imports nothing else from `src/`.
-- `content/` imports no code.
-- `chrome/` imports no page, and a page imports no other page.
+- `content/` imports nothing outside `content/`.
+- A component imports no page, and a page imports no other page.
+- Components and pages import none of the files at the top of `src/`.
 - Only `main.ts` imports `mount-*` modules.
 - `vite-plugins/` imports nothing from `src/`. `vite.config.ts` passes in what a
   plugin needs.
@@ -177,7 +178,7 @@ the files at the top of `src/`. `.oxlintrc.json` enforces this:
 
 ## Adding a page
 
-1. Add an entry to `pageMetadata` in `src/page-metadata.ts`.
+1. Add an entry to `pageMetadata` in `src/content/page-metadata.ts`.
 2. Add a renderer to `pageRenderers` in `src/render-page-document.ts`.
 3. Add a line to `homeMenuDescriptions` in `src/content/home-page-content.ts`.
 4. If the page has behaviour, add it to `pageMounters` in `src/main.ts`.

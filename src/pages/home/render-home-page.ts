@@ -9,7 +9,7 @@ import {
   type TerminalOutputLine,
 } from "../../content/home-page-content";
 import { html, type HtmlFragment } from "../../lib/html-template";
-import { routeHref, routeNames } from "../../page-metadata";
+import { routeHref, routeNames } from "../../content/page-metadata";
 
 type MenuRoute = keyof typeof homeMenuDescriptions;
 

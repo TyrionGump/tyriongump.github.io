@@ -1,12 +1,12 @@
-import { renderConsoleOverlay } from "./chrome/console/render-console-overlay";
-import { renderSiteNavigation } from "./chrome/navigation/render-site-navigation";
-import { renderScrollProgressRing } from "./chrome/scroll-ring/render-scroll-progress-ring";
+import { renderConsoleOverlay } from "./components/console/render-console-overlay";
+import { renderSiteNavigation } from "./components/navigation/render-site-navigation";
+import { renderScrollProgressRing } from "./components/scroll-ring/render-scroll-progress-ring";
 import { html, renderFragmentToMarkup, unsafeTrustedHtml, type HtmlFragment } from "./lib/html-template";
 import { renderHomePage } from "./pages/home/render-home-page";
 import { renderNotFoundPage } from "./pages/not-found/render-not-found-page";
 import { renderPersonalPage } from "./pages/personal/render-personal-page";
 import { renderWorkPage } from "./pages/work/render-work-page";
-import { defaultRouteName, findPageMetadata, pageMetadata, SITE_URL, type RouteName } from "./page-metadata";
+import { defaultRouteName, findPageMetadata, pageMetadata, SITE_URL, type RouteName } from "./content/page-metadata";
 
 export const NOT_FOUND_PAGE_ID = "not-found" as const;
 

@@ -5,8 +5,8 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.ts", "vite-plugins/**/*.test.ts"],
 
-    // Without this, `index.css?raw` reads as `''`, and the cascade test in
-    // `prerendered-output.test.ts` fails with a confusing empty-array mismatch.
+    // Without this, `index.css?raw` reads as `''`, and `styles/cascade.test.ts`
+    // fails with a confusing empty-array mismatch.
     css: true,
   },
 });

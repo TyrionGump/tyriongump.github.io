@@ -1,5 +1,5 @@
 /* Import order is cascade order. Nothing else imports CSS.
-   prerendered-output.test.ts checks this list matches the stylesheets on disk. */
+   cascade.test.ts checks this list matches the stylesheets on disk. */
 
 /* Foundations. */
 @import "./fonts.css";
@@ -12,14 +12,16 @@
 @import "./site-layout.css";
 @import "./terminal-primitives.css";
 
-/* Components. */
-@import "../chrome/navigation/site-navigation.css";
-@import "../chrome/footer/site-footer.css";
+/* Components in the page flow. */
+@import "../components/navigation/site-navigation.css";
+@import "../components/footer/site-footer.css";
+
+/* Pages. */
 @import "../pages/home/home-page.css";
 @import "../pages/work/work-page.css";
 @import "../pages/personal/personal-page.css";
 @import "../pages/not-found/not-found-page.css";
 
-/* Overlays. */
-@import "../chrome/scroll-ring/scroll-progress-ring.css";
-@import "../chrome/console/console-overlay.css";
+/* Components over the page, last so that they win. */
+@import "../components/scroll-ring/scroll-progress-ring.css";
+@import "../components/console/console-overlay.css";

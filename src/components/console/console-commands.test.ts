@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { projectIds } from "../../content/projects";
 import { renderFragmentToMarkup } from "../../lib/html-template";
-import { routeNames } from "../../page-metadata";
+import { routeNames } from "../../content/page-metadata";
 import { runConsoleCommand, type ConsoleCommandContext } from "./console-commands";
 
 function run(input: string) {

@@ -2,7 +2,7 @@
 
 import { projects, workGraphProjectIds, type Project } from "../../content/projects";
 import { workCommandText, workHeadlineLines, workIntro } from "../../content/work-page-content";
-import { renderSiteFooter } from "../../chrome/footer/render-site-footer";
+import { renderSiteFooter } from "../../components/footer/render-site-footer";
 import { html, type HtmlFragment } from "../../lib/html-template";
 import { buildStatBars, formatLineCount, formatMetricValue } from "./commit-formatting";
 import { buildBranchCurvePath, buildTrunkPath, graphGeometry as geometry } from "./graph-geometry";

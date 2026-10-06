@@ -1,4 +1,4 @@
-import { renderSiteFooter } from "../../chrome/footer/render-site-footer";
+import { renderSiteFooter } from "../../components/footer/render-site-footer";
 import { html, type HtmlFragment } from "../../lib/html-template";
 
 export function renderNotFoundPage(): HtmlFragment {

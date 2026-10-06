@@ -7,7 +7,7 @@ import SwupPreloadPlugin from "@swup/preload-plugin";
 import SwupScrollPlugin from "@swup/scroll-plugin";
 import Swup from "swup";
 
-import { setNavigator } from "../../lib/navigation";
+import { setNavigator } from "./lib/navigate-to";
 
 export interface PageTransitionHooks {
   /** Runs before the old page's markup is replaced. */

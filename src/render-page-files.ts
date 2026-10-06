@@ -1,4 +1,4 @@
-import { pageMetadata } from "./page-metadata";
+import { pageMetadata } from "./content/page-metadata";
 import { NOT_FOUND_PAGE_ID, renderPageDocument } from "./render-page-document";
 
 // "/work/" -> "work/index.html"

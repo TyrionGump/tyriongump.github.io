@@ -1,6 +1,6 @@
 import { CleanupScope, type CleanupFunction } from "../../lib/cleanup-scope";
-import { navigateTo } from "../../lib/navigation";
-import { routeHref, type RouteName } from "../../page-metadata";
+import { navigateTo } from "../../lib/navigate-to";
+import { routeHref, type RouteName } from "../../content/page-metadata";
 import { findAllElements, requireElement } from "../../lib/dom-queries";
 import { appendFragment } from "../../lib/dom-rendering";
 import { html, type HtmlFragment } from "../../lib/html-template";

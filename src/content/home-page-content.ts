@@ -1,4 +1,4 @@
-import type { RouteName } from "../page-metadata";
+import type { RouteName } from "./page-metadata";
 import { siteIdentity } from "./site-identity";
 
 /** Each role is also a CSS class name. */

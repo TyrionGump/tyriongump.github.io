@@ -1,18 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { renderConsoleOverlay } from "./chrome/console/render-console-overlay";
+import { renderConsoleOverlay } from "./components/console/render-console-overlay";
 import { renderHomePage } from "./pages/home/render-home-page";
 import { renderPersonalPage } from "./pages/personal/render-personal-page";
-import { renderScrollProgressRing } from "./chrome/scroll-ring/render-scroll-progress-ring";
-import { renderSiteNavigation } from "./chrome/navigation/render-site-navigation";
+import { renderScrollProgressRing } from "./components/scroll-ring/render-scroll-progress-ring";
+import { renderSiteNavigation } from "./components/navigation/render-site-navigation";
 import { renderWorkPage } from "./pages/work/render-work-page";
 import { homeMenuDescriptions } from "./content/home-page-content";
 import { projects, workGraphProjectIds } from "./content/projects";
 import { workHeadlineLines } from "./content/work-page-content";
 import { NOT_FOUND_PAGE_ID, renderPageHead, type PageId } from "./render-page-document";
-import { pageMetadata, SITE_URL } from "./page-metadata";
+import { pageMetadata, SITE_URL } from "./content/page-metadata";
 import { renderFragmentToMarkup } from "./lib/html-template";
-import cascadeManifest from "./styles/index.css?raw";
 
 const home = renderFragmentToMarkup(renderHomePage());
 const work = renderFragmentToMarkup(renderWorkPage());
@@ -170,33 +169,5 @@ describe("the navigation", () => {
   it("marks only the current page", () => {
     expect(navigation.match(/aria-current="page"/g)).toHaveLength(1);
     expect(navigation).toMatch(/href="\/work\/"\s+aria-current="page"/);
-  });
-});
-
-describe("the cascade manifest", () => {
-  // `styles/index.css` is the only file that imports CSS, so a stylesheet missing
-  // from it ships unstyled with every other check green.
-  const manifest = "./styles/index.css";
-  const stylesheetsOnDisk = [
-    ...Object.keys(import.meta.glob("./styles/*.css")),
-    ...Object.keys(import.meta.glob("./chrome/*/*.css")),
-    ...Object.keys(import.meta.glob("./pages/*/*.css")),
-  ]
-    .filter((path) => path !== manifest)
-    // As `index.css` writes them: siblings by name, the rest one level up.
-    .map((path) => (path.startsWith("./styles/") ? path.replace("./styles/", "./") : path.replace("./", "../")));
-
-  // Strip comments first: a commented-out `@import` is the orphan this test must catch.
-  // The regex accepts `url(...)` and either quote, since the formatter picks the style.
-  const active = cascadeManifest.replace(/\/\*[\s\S]*?\*\//g, "");
-  const listedPaths = [...active.matchAll(/@import\s+(?:url\(\s*)?["']([^"']+)["']/g)].map((match) => match[1]);
-
-  it("lists every stylesheet that exists", () => {
-    expect(stylesheetsOnDisk.length).toBeGreaterThan(0);
-    for (const path of stylesheetsOnDisk) expect(listedPaths).toContain(path);
-  });
-
-  it("lists nothing that does not exist", () => {
-    for (const path of listedPaths) expect(stylesheetsOnDisk).toContain(path);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pageMetadata } from "./page-metadata";
+import { pageMetadata } from "./content/page-metadata";
 import { BROWSER_ENTRY, NOT_FOUND_PAGE_ID } from "./render-page-document";
 import { renderPageFiles } from "./render-page-files";
 

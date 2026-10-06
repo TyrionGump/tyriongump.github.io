@@ -1,6 +1,6 @@
 import type { CleanupScope } from "../../lib/cleanup-scope";
 import { findAllElements } from "../../lib/dom-queries";
-import { navigateTo } from "../../lib/navigation";
+import { navigateTo } from "../../lib/navigate-to";
 
 const INTERACTIVE_ELEMENTS =
   'a[href], button, input, select, textarea, [contenteditable]:not([contenteditable="false"])';

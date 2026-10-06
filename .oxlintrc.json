@@ -1,21 +1,21 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-
   "plugins": ["import"],
-
   "categories": {
     "correctness": "error",
     "suspicious": "error",
     "perf": "error"
   },
-
   "ignorePatterns": ["dist", "public"],
-
   "rules": {
-    "import/no-cycle": ["error", { "ignoreTypes": false }],
+    "import/no-cycle": [
+      "error",
+      {
+        "ignoreTypes": false
+      }
+    ],
     "import/no-unassigned-import": "error"
   },
-
   "overrides": [
     {
       "files": ["src/lib/**"],
@@ -25,7 +25,11 @@
           {
             "patterns": [
               {
-                "regex": "(\\.\\./)+(src/)?(content/|chrome/|pages/|page-metadata)",
+                "regex": "(\\.\\./)+(src/)?(content|components|pages|styles)/",
+                "message": "lib/ is the floor: it knows nothing about this site."
+              },
+              {
+                "regex": "(\\.\\./)+(src/)?(main|render-page-document|render-page-files|mount-page-transitions)$",
                 "message": "lib/ is the floor: it knows nothing about this site."
               }
             ]
@@ -41,8 +45,8 @@
           {
             "patterns": [
               {
-                "regex": "(\\.\\./)+(src/)?(lib|chrome|pages)/",
-                "message": "content/ is data: it may not import code."
+                "regex": "^\\.\\./",
+                "message": "content/ is data: it imports nothing outside content/."
               }
             ]
           }
@@ -50,7 +54,7 @@
       }
     },
     {
-      "files": ["src/chrome/**"],
+      "files": ["src/components/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -58,7 +62,11 @@
             "patterns": [
               {
                 "regex": "(\\.\\./)+(src/)?pages/",
-                "message": "chrome/ is on every page, so it may not depend on one."
+                "message": "A component may not depend on a page."
+              },
+              {
+                "regex": "(\\.\\./)+(src/)?(main|render-page-document|render-page-files|mount-page-transitions)$",
+                "message": "Components sit below the files that put the site together."
               },
               {
                 "regex": "(\\.\\./)+([^/.]+/)+mount-",
@@ -81,7 +89,27 @@
                 "message": "A page may not import another page."
               },
               {
+                "regex": "(\\.\\./)+(src/)?(main|render-page-document|render-page-files|mount-page-transitions)$",
+                "message": "Pages sit below the files that put the site together."
+              },
+              {
                 "regex": "(\\.\\./)+([^/.]+/)+mount-",
+                "message": "mount-* are wired only in main.ts. render-* may be composed freely."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/render-*.ts", "src/mount-*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\./([^/.]+/)*mount-",
                 "message": "mount-* are wired only in main.ts. render-* may be composed freely."
               }
             ]
