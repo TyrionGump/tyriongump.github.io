@@ -1,14 +1,15 @@
 import { CleanupScope, type CleanupFunction } from "../../lib/cleanup-scope";
 import { prefersReducedMotion } from "../../lib/motion/motion-preference";
-import { findElement } from "../../lib/dom-queries";
+import { findElement, requireElement } from "../../lib/dom-queries";
 import { SCROLL_RING_CIRCUMFERENCE } from "./render-scroll-progress-ring";
 
 const MINIMUM_TRAVEL_RATIO = 0.6;
 /** Ignore the first few pixels so the ring does not flicker at rest. */
 const MINIMUM_SCROLL_PX = 12;
 
-export function mountScrollProgressRing(ring: HTMLElement): CleanupFunction {
+export function mountScrollProgressRing(): CleanupFunction {
   const scope = new CleanupScope();
+  const ring = requireElement(document, "[data-scroll-ring]");
   const arc = findElement<SVGCircleElement>(ring, "[data-scroll-ring-arc]");
 
   let isVisible = false;

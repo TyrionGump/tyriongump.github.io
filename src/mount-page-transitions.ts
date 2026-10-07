@@ -7,6 +7,7 @@ import SwupPreloadPlugin from "@swup/preload-plugin";
 import SwupScrollPlugin from "@swup/scroll-plugin";
 import Swup from "swup";
 
+import { SITE_NAVIGATION_SELECTOR } from "./components/navigation/render-site-navigation";
 import { setNavigator } from "./lib/navigate-to";
 
 export interface PageTransitionHooks {
@@ -18,7 +19,7 @@ export interface PageTransitionHooks {
 
 export function mountPageTransitions(hooks: PageTransitionHooks): void {
   const swup = new Swup({
-    containers: ["[data-site-navigation]", "main"],
+    containers: [SITE_NAVIGATION_SELECTOR, "main"],
     // Same-page anchors, such as the skip link, keep their native focus behaviour.
     linkSelector: 'a[href]:not([href^="#"])',
     // Pages bring their own entrance animations.

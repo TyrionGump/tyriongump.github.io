@@ -22,8 +22,9 @@ export interface ConsoleOverlayController {
   dispose: CleanupFunction;
 }
 
-export function mountConsoleOverlay(overlay: HTMLElement): ConsoleOverlayController {
+export function mountConsoleOverlay(): ConsoleOverlayController {
   const scope = new CleanupScope();
+  const overlay = requireElement(document, "[data-console-overlay]");
 
   const body = requireElement(overlay, "[data-console-body]");
   const output = requireElement(overlay, "[data-console-output]");

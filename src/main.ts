@@ -19,8 +19,8 @@ function mountCurrentPage(): CleanupFunction {
   return mount ? mount(requireElement(document, "main")) : () => {};
 }
 
-const consoleOverlay = mountConsoleOverlay(requireElement(document, "[data-console-overlay]"));
-mountScrollProgressRing(requireElement(document, "[data-scroll-ring]"));
+const consoleOverlay = mountConsoleOverlay();
+mountScrollProgressRing();
 
 let unmountCurrentPage = mountCurrentPage();
 mountPageTransitions({

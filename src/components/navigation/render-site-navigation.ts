@@ -2,6 +2,8 @@ import { siteIdentity } from "../../content/site-identity";
 import { html, type HtmlFragment } from "../../lib/html-template";
 import { defaultRouteName, routeHref, pageMetadata, type RouteName } from "../../content/page-metadata";
 
+export const SITE_NAVIGATION_SELECTOR = "[data-site-navigation]";
+
 /** `currentRoute` is null on pages outside the route list, such as the 404 page. */
 export function renderSiteNavigation(currentRoute: RouteName | null): HtmlFragment {
   return html`
