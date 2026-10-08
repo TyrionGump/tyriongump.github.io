@@ -33,12 +33,10 @@ route, a path, a label, a title and a description. These come from that list:
 
 Script does not draw the page content. The build puts it into the HTML first.
 
-When Vite loads `vite.config.ts`, the config calls `renderPageFiles` from
-[`src/render-page-files.ts`](../src/render-page-files.ts). It returns every
-page's HTML file, by its path: one for each entry in `page-metadata.ts`, plus
-`404.html`. Each file is a page's whole HTML, from `renderPageDocument` in
-[`src/render-page-document.ts`](../src/render-page-document.ts). The config
-passes the files to
+When Vite loads `vite.config.ts`, the config calls `prerenderPages` from
+[`src/prerender-pages.ts`](../src/prerender-pages.ts). It returns every
+page's whole HTML, by its file path: one for each entry in `page-metadata.ts`,
+plus `404.html`. The config passes the files to
 [`vite-plugins/prerender-pages-plugin.ts`](../vite-plugins/prerender-pages-plugin.ts).
 
 The plugin gives that HTML to the build as if it were a file on disk. Vite's dev
@@ -145,8 +143,7 @@ If storage is full or blocked, nothing is kept and the pages still work.
 vite-plugins/   the prerender Vite plugin. Runs in Node, never ships.
 src/
   main.ts                   the browser entry: mounts the components, then the current page
-  render-page-document.ts   one page's whole HTML
-  render-page-files.ts      every page's HTML file, by its path
+  prerender-pages.ts        every page's whole HTML, by its file path
   mount-page-transitions.ts the in-place page changes, with swup
   lib/          html templating, DOM helpers, CleanupScope, session store,
                 navigate-to, and motion/. Knows nothing about this site.
@@ -179,7 +176,7 @@ at the top of `src/`. `.oxlintrc.json` enforces this:
 ## Adding a page
 
 1. Add an entry to `pageMetadata` in `src/content/page-metadata.ts`.
-2. Add a renderer to `pageRenderers` in `src/render-page-document.ts`.
+2. Add a renderer to `pageRenderers` in `src/prerender-pages.ts`.
 3. Add a line to `homeMenuDescriptions` in `src/content/home-page-content.ts`.
 4. If the page has behaviour, add it to `pageMounters` in `src/main.ts`.
 5. Run `pnpm check`.

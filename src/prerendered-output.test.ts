@@ -9,7 +9,7 @@ import { renderWorkPage } from "./pages/work/render-work-page";
 import { homeMenuDescriptions } from "./content/home-page-content";
 import { projects, workGraphProjectIds } from "./content/projects";
 import { workHeadlineLines } from "./content/work-page-content";
-import { NOT_FOUND_PAGE_ID, renderPageHead, type PageId } from "./render-page-document";
+import { NOT_FOUND_PAGE_ID, renderPageHead, type PageId } from "./prerender-pages";
 import { pageMetadata, SITE_URL } from "./content/page-metadata";
 import { renderFragmentToMarkup } from "./lib/html-template";
 

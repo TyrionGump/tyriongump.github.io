@@ -29,7 +29,7 @@
                 "message": "lib/ is the floor: it knows nothing about this site."
               },
               {
-                "regex": "(\\.\\./)+(src/)?(main|render-page-document|render-page-files|mount-page-transitions)$",
+                "regex": "(\\.\\./)+(src/)?(main|prerender-pages|mount-page-transitions)$",
                 "message": "lib/ is the floor: it knows nothing about this site."
               }
             ]
@@ -65,7 +65,7 @@
                 "message": "A component may not depend on a page."
               },
               {
-                "regex": "(\\.\\./)+(src/)?(main|render-page-document|render-page-files|mount-page-transitions)$",
+                "regex": "(\\.\\./)+(src/)?(main|prerender-pages|mount-page-transitions)$",
                 "message": "Components sit below the files that put the site together."
               },
               {
@@ -89,7 +89,7 @@
                 "message": "A page may not import another page."
               },
               {
-                "regex": "(\\.\\./)+(src/)?(main|render-page-document|render-page-files|mount-page-transitions)$",
+                "regex": "(\\.\\./)+(src/)?(main|prerender-pages|mount-page-transitions)$",
                 "message": "Pages sit below the files that put the site together."
               },
               {
@@ -102,7 +102,7 @@
       }
     },
     {
-      "files": ["src/render-*.ts", "src/mount-*.ts"],
+      "files": ["src/prerender-*.ts", "src/mount-*.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",

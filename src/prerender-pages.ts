@@ -88,7 +88,7 @@ function renderPageBody(pageId: PageId): HtmlFragment {
   `;
 }
 
-export function renderPageDocument(pageId: PageId): string {
+function renderPageDocument(pageId: PageId): string {
   const markup = html`<html lang="en" data-page="${pageId}">
     <head>
       ${renderPageHead(pageId)}
@@ -99,4 +99,23 @@ export function renderPageDocument(pageId: PageId): string {
     </body>
   </html>`;
   return `<!doctype html>\n${renderFragmentToMarkup(markup)}\n`;
+}
+
+// "/work/" -> "work/index.html"
+const htmlPathOf = (urlPath: string): string => `${urlPath.slice(1)}index.html`;
+
+/**
+ * Every page's whole HTML, by its file path in dist/.
+ *
+ * @example
+ * { "work/index.html": "<!doctype html>…</html>", "404.html": "<!doctype html>…</html>" }
+ */
+export function prerenderPages(): Record<string, string> {
+  const markupByHtmlPath: Record<string, string> = {
+    "404.html": renderPageDocument(NOT_FOUND_PAGE_ID),
+  };
+  for (const page of pageMetadata) {
+    markupByHtmlPath[htmlPathOf(page.path)] = renderPageDocument(page.route);
+  }
+  return markupByHtmlPath;
 }
