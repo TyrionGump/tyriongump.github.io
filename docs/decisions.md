@@ -7,7 +7,7 @@ alternative would have cost — not how the code works, which is
 
 ---
 
-## No UI framework
+## No UI framework runs the pages
 
 The site has three static routes, no business logic, no data fetching and no
 shared reactive state. What it does have is a lot of imperative DOM animation:
@@ -15,9 +15,44 @@ measuring `offsetHeight`, starting each stroke when the last one ends, driving
 `window.scrollTo` per frame, typing characters into text nodes on timers.
 
 A virtual DOM helps with none of that. Every one of those operations would live
-inside a ref and an effect, bypassing the framework entirely — so the framework
-would be carried for the parts of the site that do not exist. Its job is done by
-the four conventions in [architecture.md](architecture.md) instead.
+inside a ref and an effect, bypassing the framework entirely. So behaviour stays
+in plain `mount-*` modules, and the four conventions in
+[architecture.md](architecture.md) do a framework's job.
+
+---
+
+## Templates are TSX, rendered by Preact
+
+The HTML used to come from our own `html` tagged template. It had no defect, but
+nothing checked the markup inside it, and spaces between tags needed care.
+
+The templates are now TSX components, and Preact renders them:
+
+- At build time, `preact-render-to-string` writes each page's HTML. It never
+  ships.
+- In the browser, Preact's `render()` builds the Home intro and the console
+  replies. It adds about 10 KB to the shipped script.
+
+This gives three things:
+
+- The compiler checks tags, attributes and props, and the editor completes them.
+- JSX has fixed whitespace rules. A space between inline elements on two lines
+  needs `{" "}`.
+- Preact escapes every value. Raw HTML goes in only through
+  `dangerouslySetInnerHTML`, which the two inline scripts in `<head>` use.
+
+Components are plain functions of their props, with no state and no hooks. No
+page renders again after it loads. A data attribute with no value comes out as
+`data-x="true"`, and selectors such as `[data-x]` match it.
+
+Two reviews on 2026-10-10 also looked at other choices:
+
+- `@kitajs/html` does not escape text unless each element asks for it.
+- Astro would also replace the prerender plugin. But its type checker and editor
+  support did not yet work with TypeScript 7
+  ([withastro/astro#17268](https://github.com/withastro/astro/issues/17268)),
+  and oxfmt cannot format `.astro` files. Preact components can move into Astro
+  later.
 
 ---
 
@@ -177,8 +212,8 @@ synchronous and the build fast. The build went from about 0.3 to about 0.7
 seconds.
 
 A small theme maps Shiki's token types to CSS variables in `work-page.css`, so
-the stylesheet still owns the colours. The markup comes from our own `html`
-template, so every token is escaped.
+the stylesheet still owns the colours. Preact renders the markup, so every token
+is escaped.
 
 ---
 
@@ -220,7 +255,7 @@ file.
 
 ## One rule for script hooks, not a hooks file for each component
 
-A `hooks.ts` file for each component would hold the `data-*` names that its render
+A `hooks.ts` file for each component would hold the `data-*` names that its markup
 and mount code share. It adds one more file to follow for each component. One
 rule gives most of the same safety: script finds elements only through `data-*`
 attributes, and `script-hooks.test.ts` fails on any lookup by class. `requireElement`
@@ -230,9 +265,9 @@ throws when a required hook is missing.
 
 ## Content edits restart the dev server
 
-`vite.config.ts` imports the renderers, and the renderers import `src/content/`.
+`vite.config.ts` imports the components, and the components import `src/content/`.
 So Vite treats the content as part of the config, and restarts the dev server when
-it changes. The restart takes about one second. A fix would load the renderers
+it changes. The restart takes about one second. A fix would load the components
 through Vite's module runner instead. That is not worth the extra moving part for
 a one-second wait.
 
@@ -261,7 +296,7 @@ runs as a checker.
 **oxfmt** runs on its defaults except one: `printWidth` is **120**, not the
 default 100. Wide screens are the norm here, and 120 keeps fewer short calls
 split over several lines. Defaults also mean double quotes, and the formatter
-reaches inside `html` tagged templates as well as JS, TS, CSS and Markdown. It
+covers TSX as well as JS, TS, CSS and Markdown. It
 does not rewrap Markdown prose or comments, so those keep the width they were
 written at.
 

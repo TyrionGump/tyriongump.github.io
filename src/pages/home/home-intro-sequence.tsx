@@ -2,8 +2,8 @@ import type { CleanupScope } from "../../lib/cleanup-scope";
 import { typeTextIntoElement, type TypingSpeed } from "../../lib/motion/type-into-element";
 import { homeIntroCommand, homeMenuCommand } from "../../content/home-page-content";
 import { requireElement } from "../../lib/dom-queries";
-import { appendFragment, forceStyleReflow } from "../../lib/dom-rendering";
-import { renderHomeCommandLine, renderHomeIntroOutput, renderHomeNavigationMenu } from "./render-home-page";
+import { appendElement, forceStyleReflow } from "../../lib/dom-rendering";
+import { HomeCommandLine, HomeIntroOutput, HomeNavigationMenu } from "./home-page";
 
 const INTRO_COMMAND_TYPING_SPEED: TypingSpeed = { minimumDelayMs: 36, maximumDelayMs: 70 };
 const MENU_COMMAND_TYPING_SPEED: TypingSpeed = { minimumDelayMs: 52, maximumDelayMs: 92 };
@@ -27,7 +27,7 @@ function appendCaret(commandLine: HTMLElement): HTMLElement {
  * leaves the promise pending and the rest of the sequence never runs.
  */
 export async function playHomeIntroSequence(stage: HTMLElement, scope: CleanupScope): Promise<HTMLElement> {
-  const introCommandLine = appendFragment(stage, renderHomeCommandLine(homeIntroCommand));
+  const introCommandLine = appendElement(stage, <HomeCommandLine command={homeIntroCommand} />);
   const introCaret = appendCaret(introCommandLine);
 
   await typeTextIntoElement(requireElement(introCommandLine, "[data-home-terminal-command]"), homeIntroCommand, {
@@ -39,14 +39,14 @@ export async function playHomeIntroSequence(stage: HTMLElement, scope: CleanupSc
   introCaret.remove();
   await scope.delay(DELAY_BEFORE_OUTPUT_RETURNS_MS);
 
-  appendFragment(stage, renderHomeIntroOutput());
+  appendElement(stage, <HomeIntroOutput />);
   await scope.delay(DELAY_BEFORE_FOLLOW_UP_PROMPT_MS);
 
-  const menuCommandLine = appendFragment(stage, renderHomeCommandLine(homeMenuCommand, { isFollowUp: true }));
+  const menuCommandLine = appendElement(stage, <HomeCommandLine command={homeMenuCommand} isFollowUp />);
   const menuCaret = appendCaret(menuCommandLine);
 
   // Append the menu now, while transparent, so revealing it later shifts nothing.
-  const menu = appendFragment(stage, renderHomeNavigationMenu());
+  const menu = appendElement(stage, <HomeNavigationMenu />);
 
   await typeTextIntoElement(requireElement(menuCommandLine, "[data-home-terminal-command]"), homeMenuCommand, {
     scope,

@@ -1,26 +1,27 @@
 import { describe, expect, it } from "vitest";
 
-import { renderConsoleOverlay } from "./components/console/render-console-overlay";
-import { renderHomePage } from "./pages/home/render-home-page";
-import { renderPersonalPage } from "./pages/personal/render-personal-page";
-import { renderScrollProgressRing } from "./components/scroll-ring/render-scroll-progress-ring";
-import { renderSiteNavigation } from "./components/navigation/render-site-navigation";
-import { renderWorkPage } from "./pages/work/render-work-page";
+import { renderToString } from "preact-render-to-string";
+
+import { ConsoleOverlay } from "./components/console/console-overlay";
+import { HomePage } from "./pages/home/home-page";
+import { PersonalPage } from "./pages/personal/personal-page";
+import { ScrollProgressRing } from "./components/scroll-ring/scroll-progress-ring";
+import { SiteNavigation } from "./components/navigation/site-navigation";
+import { WorkPage } from "./pages/work/work-page";
 import { homeMenuDescriptions } from "./content/home-page-content";
 import { projects, workGraphProjectIds } from "./content/projects";
 import { workHeadlineLines } from "./content/work-page-content";
-import { renderFragmentToMarkup } from "./lib/html-template";
 
-const home = renderFragmentToMarkup(renderHomePage());
-const work = renderFragmentToMarkup(renderWorkPage());
-const personal = renderFragmentToMarkup(renderPersonalPage());
-const navigation = renderFragmentToMarkup(renderSiteNavigation("work"));
+const home = renderToString(<HomePage />);
+const work = renderToString(<WorkPage />);
+const personal = renderToString(<PersonalPage />);
+const navigation = renderToString(<SiteNavigation currentRoute="work" />);
 const everything = [home, work, personal, navigation].join("\n");
 
 describe("Home", () => {
   it("ships the finished session, not an empty panel", () => {
     expect(home).toContain("whoami");
-    expect(home).toContain("Hi, I&#39;m Andrew.");
+    expect(home).toContain("Hi, I'm Andrew.");
     expect(home).toContain("the API in the middle, and the screen you actually use.");
   });
 });
@@ -47,7 +48,7 @@ describe("Work", () => {
   // Code lines keep whitespace, and a line of code never holds a line break. So a
   // line break inside one is template formatting that would show on screen.
   it("puts nothing but the code inside each code line", () => {
-    const lines = [...work.matchAll(/data-source-line>([\s\S]*?)<\/div>/g)].map((match) => match[1]);
+    const lines = [...work.matchAll(/data-source-line(?:="true")?>([\s\S]*?)<\/div>/g)].map((match) => match[1]);
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) expect(line).not.toContain("\n");
   });
@@ -108,7 +109,7 @@ describe("every prerendered fragment", () => {
   });
 
   it("gives the site-wide overlays the hooks their mount code requires", () => {
-    const overlay = renderFragmentToMarkup(renderConsoleOverlay());
+    const overlay = renderToString(<ConsoleOverlay />);
     for (const hook of [
       "data-console-overlay",
       "data-console-body",
@@ -118,7 +119,7 @@ describe("every prerendered fragment", () => {
     ]) {
       expect(overlay).toContain(hook);
     }
-    expect(renderFragmentToMarkup(renderScrollProgressRing())).toContain("data-scroll-ring-arc");
+    expect(renderToString(<ScrollProgressRing />)).toContain("data-scroll-ring-arc");
   });
 
   it("gives each page mount the hook `main.ts` looks up", () => {

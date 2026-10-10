@@ -39,8 +39,8 @@ describe("each page's head", () => {
     for (const page of pageMetadata) {
       const head = headOf(page.route);
       expect(head).toContain(`<title>${page.title}</title>`);
-      expect(head).toContain(`<link rel="canonical" href="${SITE_URL}${page.path}" />`);
-      expect(head).toContain(`<meta property="og:url" content="${SITE_URL}${page.path}" />`);
+      expect(head).toContain(`<link rel="canonical" href="${SITE_URL}${page.path}"/>`);
+      expect(head).toContain(`<meta property="og:url" content="${SITE_URL}${page.path}"/>`);
     }
     expect(new Set(pageMetadata.map((page) => page.title)).size).toBe(pageMetadata.length);
   });
@@ -48,12 +48,12 @@ describe("each page's head", () => {
   // Imported from script instead, the dev server paints the page before its styles arrive.
   it("links the stylesheet from every page's head", () => {
     for (const pageId of [...pageMetadata.map((page) => page.route), "not-found"]) {
-      expect(headOf(pageId)).toContain('<link rel="stylesheet" href="/src/styles/index.css" />');
+      expect(headOf(pageId)).toContain('<link rel="stylesheet" href="/src/styles/index.css"/>');
     }
   });
 
   it("keeps the 404 page out of search results", () => {
-    expect(headOf("not-found")).toContain('<meta name="robots" content="noindex" />');
+    expect(headOf("not-found")).toContain('<meta name="robots" content="noindex"/>');
     expect(headOf("not-found")).not.toContain("canonical");
   });
 

@@ -5,8 +5,8 @@ session. Home is a shell window that types `whoami` and answers itself, Work is 
 `git log --graph` whose commits are the projects, and a console overlay takes
 real commands from anywhere.
 
-Vite + TypeScript 7, no UI framework, swup for page changes in place. pnpm, oxlint,
-oxfmt, Vitest, Playwright.
+Vite + TypeScript 7, TSX rendered by Preact, swup for page changes in place. pnpm,
+oxlint, oxfmt, Vitest, Playwright.
 
 ```bash
 pnpm install
@@ -42,8 +42,8 @@ type-checks, tests, builds and publishes `dist/`.
 ## Docs
 
 - [architecture.md](docs/architecture.md): the pages, the prerender step, the
-  `render-*` / `mount-*` split, state across page loads, layout and import rules,
+  component / `mount-*` split, state across page loads, layout and import rules,
   and adding a page.
-- [decisions.md](docs/decisions.md): why there is no framework, why each route is
-  a real page, why the fonts are self-hosted, what was left unbuilt, and the
-  toolchain.
+- [decisions.md](docs/decisions.md): why Preact renders the HTML but no framework
+  runs the pages, why each route is a real page, why the fonts are self-hosted,
+  what was left unbuilt, and the toolchain.

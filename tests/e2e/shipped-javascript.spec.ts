@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Today's bundle is about 78 KB. The limit leaves room to grow, but fails on a
+// Today's bundle is about 88 KB. The limit leaves room to grow, but fails on a
 // build-time tool, such as the highlighter, leaking into what visitors download.
 const MAXIMUM_BYTES = 100_000;
 
@@ -16,7 +16,7 @@ test("the shipped JavaScript stays small and holds no build-time code", async ({
     scripts.map((url) => page.request.get(url).then((response) => response.text())),
   )) {
     totalBytes += source.length;
-    const leaked = ["shiki", "tokenizeLine"].filter((marker) => source.includes(marker));
+    const leaked = ["shiki", "tokenizeLine", "renderToString"].filter((marker) => source.includes(marker));
     expect(leaked, "build-time code in the shipped JavaScript").toEqual([]);
   }
   expect(totalBytes).toBeLessThan(MAXIMUM_BYTES);

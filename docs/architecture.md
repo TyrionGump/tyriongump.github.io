@@ -34,7 +34,7 @@ route, a path, a label, a title and a description. These come from that list:
 Script does not draw the page content. The build puts it into the HTML first.
 
 When Vite loads `vite.config.ts`, the config calls `prerenderPages` from
-[`src/prerender-pages.ts`](../src/prerender-pages.ts). It returns every
+[`src/prerender-pages.tsx`](../src/prerender-pages.tsx). It returns every
 page's whole HTML, by its file path: one for each entry in `page-metadata.ts`,
 plus `404.html`. The config passes the files to
 [`vite-plugins/prerender-pages-plugin.ts`](../vite-plugins/prerender-pages-plugin.ts).
@@ -53,24 +53,30 @@ The result:
 
 ## Four conventions
 
-There is no UI framework. These four rules do its job.
+Preact renders the HTML, but no UI framework runs the pages. These four rules do
+the rest.
 
-### 1. `render-*` is pure, `mount-*` touches the DOM
+### 1. Components are pure, `mount-*` touches the DOM
 
 ```
-render-work-page.ts   data in, markup out. No DOM. Runs in Node.
+work-page.tsx         a component: data in, markup out. No DOM, no state.
 mount-work-page.ts    adds behaviour to markup that already exists.
 ```
 
-`vitest run` and `vite build` both run every `render-*` in Node. So a DOM call on
-the render path fails CI.
+`vitest run` and `vite build` both render every component in Node. So a DOM call
+in a component fails CI.
 
-`commit-formatting.ts` and `graph-geometry.ts` have no prefix. The render side
-and the mount side both use them, so they must stay free of the DOM too.
+A few components also render in the browser. The Home intro and the console
+replies pass them to `appendElement` in
+[`lib/dom-rendering.ts`](../src/lib/dom-rendering.ts), which renders them with
+Preact and appends the result.
 
-`typescript-highlighter.ts` runs only on the render side. It uses Shiki, which
-must never reach the browser. A browser test fails if the shipped JavaScript
-contains Shiki or grows past 100 KB.
+`commit-formatting.ts` and `graph-geometry.ts` are not components. Components
+and mount code both use them, so they must stay free of the DOM too.
+
+`typescript-highlighter.tsx` runs only at build time. It uses Shiki, which must
+never reach the browser. A browser test fails if the shipped JavaScript contains
+Shiki or Preact's string renderer, or grows past 100 KB.
 
 ### 2. A `CleanupScope` owns every timer and listener
 
@@ -143,10 +149,10 @@ If storage is full or blocked, nothing is kept and the pages still work.
 vite-plugins/   the prerender Vite plugin. Runs in Node, never ships.
 src/
   main.ts                   the browser entry: mounts the components, then the current page
-  prerender-pages.ts        every page's whole HTML, by its file path
+  prerender-pages.tsx       every page's whole HTML, by its file path
   mount-page-transitions.ts the in-place page changes, with swup
-  lib/          html templating, DOM helpers, CleanupScope, session store,
-                navigate-to, and motion/. Knows nothing about this site.
+  lib/          DOM helpers, CleanupScope, session store, navigate-to, and
+                motion/. Knows nothing about this site.
   content/      the site's text and data, including the page list
   components/   pieces of UI that the site reuses: navigation, footer,
                 console, scroll ring
@@ -168,20 +174,19 @@ at the top of `src/`. `.oxlintrc.json` enforces this:
 
 `import/no-cycle` rejects any cycle, including one made of type imports.
 
-`render-*` modules compose freely. For example, Work and Personal both call
-`renderSiteFooter`.
+Components compose freely. For example, Work and Personal both use `SiteFooter`.
 
 ---
 
 ## Adding a page
 
 1. Add an entry to `pageMetadata` in `src/content/page-metadata.ts`.
-2. Add a renderer to `pageRenderers` in `src/prerender-pages.ts`.
+2. Add the page's component to `pageComponents` in `src/prerender-pages.tsx`.
 3. Add a line to `homeMenuDescriptions` in `src/content/home-page-content.ts`.
 4. If the page has behaviour, add it to `pageMounters` in `src/main.ts`.
 5. Run `pnpm check`.
 
-**Note:** You cannot skip steps 2 or 3. The compiler rejects a missing renderer
+**Note:** You cannot skip steps 2 or 3. The compiler rejects a missing component
 or menu line.
 
 ---

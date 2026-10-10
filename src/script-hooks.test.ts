@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 // Classes are for CSS and `data-*` is for script, so restyling cannot break behaviour.
-const sources = import.meta.glob(["./**/*.ts", "!./**/*.test.ts"], {
+const sources = import.meta.glob(["./**/*.{ts,tsx}", "!./**/*.test.{ts,tsx}"], {
   query: "?raw",
   import: "default",
   eager: true,

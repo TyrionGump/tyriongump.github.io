@@ -1,14 +1,12 @@
-import { renderFragmentToMarkup, type HtmlFragment } from "./html-template";
+import { render, type JSX } from "preact";
 
-export function appendFragment(parent: HTMLElement, fragment: HtmlFragment): HTMLElement {
-  const template = document.createElement("template");
-  template.innerHTML = renderFragmentToMarkup(fragment).trim();
+export function appendElement(parent: HTMLElement, element: JSX.Element): HTMLElement {
+  const container = document.createElement("div");
+  render(element, container);
 
-  const [root, ...extras] = Array.from(template.content.children);
+  const [root, ...extras] = Array.from(container.children);
   if (!root || extras.length > 0) {
-    throw new Error(
-      `appendFragment expects a fragment with exactly one root element, got ${template.content.children.length}.`,
-    );
+    throw new Error(`appendElement expects exactly one root element, got ${container.children.length}.`);
   }
 
   parent.appendChild(root);

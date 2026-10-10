@@ -70,7 +70,7 @@
               },
               {
                 "regex": "(\\.\\./)+([^/.]+/)+mount-",
-                "message": "mount-* are wired only in main.ts. render-* may be composed freely."
+                "message": "mount-* are wired only in main.ts. Components may be composed freely."
               }
             ]
           }
@@ -94,7 +94,7 @@
               },
               {
                 "regex": "(\\.\\./)+([^/.]+/)+mount-",
-                "message": "mount-* are wired only in main.ts. render-* may be composed freely."
+                "message": "mount-* are wired only in main.ts. Components may be composed freely."
               }
             ]
           }
@@ -102,7 +102,7 @@
       }
     },
     {
-      "files": ["src/prerender-*.ts", "src/mount-*.ts"],
+      "files": ["src/prerender-*.tsx", "src/mount-*.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -110,7 +110,7 @@
             "patterns": [
               {
                 "regex": "^\\./([^/.]+/)*mount-",
-                "message": "mount-* are wired only in main.ts. render-* may be composed freely."
+                "message": "mount-* are wired only in main.ts. Components may be composed freely."
               }
             ]
           }

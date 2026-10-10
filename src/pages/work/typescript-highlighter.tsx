@@ -4,7 +4,7 @@ import { createHighlighterCoreSync, type ThemeRegistration } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import typescript from "shiki/langs/typescript.mjs";
 
-import { html, type HtmlFragment } from "../../lib/html-template";
+import type { JSX } from "preact";
 
 // Each colour is a CSS variable, so work-page.css keeps control of the palette.
 const tokenColor = (name: string): string => `var(--code-token-${name})`;
@@ -54,12 +54,18 @@ const highlighter = createHighlighterCoreSync({
   engine: createJavaScriptRegexEngine(),
 });
 
-/** One fragment per line, so the viewer can number and reveal lines one at a time. */
-export function highlightTypeScript(code: string): readonly HtmlFragment[] {
+/** One element per line, so the viewer can number and reveal lines one at a time. */
+export function highlightTypeScript(code: string): readonly JSX.Element[] {
   return highlighter.codeToTokensBase(code, { lang: "typescript", theme: "site" }).map((tokens) =>
-    tokens.length === 0
-      ? // Keeps a blank line one row tall in the viewer's line grid.
-        html`${" "}`
-      : html`${tokens.map((token) => html`<span style="color:${token.color}">${token.content}</span>`)}`,
+    tokens.length === 0 ? (
+      // A non-breaking space keeps a blank line one row tall in the viewer's line grid.
+      <>{"\u00a0"}</>
+    ) : (
+      <>
+        {tokens.map((token) => (
+          <span style={`color:${token.color}`}>{token.content}</span>
+        ))}
+      </>
+    ),
   );
 }

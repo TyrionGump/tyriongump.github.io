@@ -1,9 +1,10 @@
+import type { JSX } from "preact";
+
 import { CleanupScope, type CleanupFunction } from "../../lib/cleanup-scope";
 import { navigateTo } from "../../lib/navigate-to";
 import { routeHref, type RouteName } from "../../content/page-metadata";
 import { findAllElements, requireElement } from "../../lib/dom-queries";
-import { appendFragment } from "../../lib/dom-rendering";
-import { html, type HtmlFragment } from "../../lib/html-template";
+import { appendElement } from "../../lib/dom-rendering";
 import { readSessionValue, writeSessionValue } from "../../lib/session-store";
 import { runConsoleCommand, type ConsoleCommandContext } from "./console-commands";
 import { createConsoleVitals } from "./console-vitals";
@@ -57,8 +58,8 @@ export function mountConsoleOverlay(): ConsoleOverlayController {
     body.scrollTop = body.scrollHeight;
   };
 
-  const appendLines = (lines: readonly HtmlFragment[]): void => {
-    for (const line of lines) appendFragment(output, line);
+  const appendLines = (lines: readonly JSX.Element[]): void => {
+    for (const line of lines) appendElement(output, line);
   };
 
   const setStatus = (text: string): void => {
@@ -73,11 +74,13 @@ export function mountConsoleOverlay(): ConsoleOverlayController {
         : performance.now(),
     );
     appendLines([
-      html`<div class="console-line is-dim">${new Date().toDateString()} · loaded in ${loadMs}ms</div>`,
-      html`<div class="console-line is-dim">
+      <div class="console-line is-dim">
+        {new Date().toDateString()} · loaded in {loadMs}ms
+      </div>,
+      <div class="console-line is-dim">
         type <span class="console-accent">help</span> for commands · <span class="console-accent">esc</span> closes
-      </div>`,
-      html`<div class="console-gap"></div>`,
+      </div>,
+      <div class="console-gap"></div>,
     ]);
     setStatus("ready");
   };
@@ -133,14 +136,15 @@ export function mountConsoleOverlay(): ConsoleOverlayController {
   const appendCommand = (raw: string, context: ConsoleCommandContext): void => {
     const trimmed = raw.trim();
     if (!trimmed) return;
-    appendFragment(
+    appendElement(
       output,
-      html`<div class="console-line is-echo">
-        <span class="terminal-prompt-glyph">❯</span><span class="console-echo-text">${trimmed}</span>
-      </div>`,
+      <div class="console-line is-echo">
+        <span class="terminal-prompt-glyph">❯</span>
+        <span class="console-echo-text">{trimmed}</span>
+      </div>,
     );
     appendLines(runConsoleCommand(trimmed, context));
-    appendFragment(output, html`<div class="console-gap"></div>`);
+    appendElement(output, <div class="console-gap"></div>);
     setStatus(`exec ${trimmed}`);
   };
 

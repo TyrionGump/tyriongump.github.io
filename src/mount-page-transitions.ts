@@ -7,7 +7,7 @@ import SwupPreloadPlugin from "@swup/preload-plugin";
 import SwupScrollPlugin from "@swup/scroll-plugin";
 import Swup from "swup";
 
-import { SITE_NAVIGATION_SELECTOR } from "./components/navigation/render-site-navigation";
+import { SITE_NAVIGATION_SELECTOR } from "./components/navigation/site-navigation";
 import { setNavigator } from "./lib/navigate-to";
 
 export interface PageTransitionHooks {

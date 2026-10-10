@@ -18,7 +18,10 @@
     "isolatedModules": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
   },
   "include": ["src", "tests", "vite-plugins", "vite.config.ts", "vitest.config.ts", "playwright.config.ts"]
 }

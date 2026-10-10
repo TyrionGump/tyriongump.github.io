@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { projectIds } from "../../content/projects";
-import { renderFragmentToMarkup } from "../../lib/html-template";
+import { renderToString } from "preact-render-to-string";
 import { routeNames } from "../../content/page-metadata";
 import { runConsoleCommand, type ConsoleCommandContext } from "./console-commands";
 
@@ -13,7 +13,7 @@ function run(input: string) {
     openExternalUrl: vi.fn(),
   };
   const lines = runConsoleCommand(input, context);
-  return { context, output: lines.map(renderFragmentToMarkup).join("\n") };
+  return { context, output: lines.map((line) => renderToString(line)).join("\n") };
 }
 
 describe("runConsoleCommand", () => {
@@ -54,6 +54,8 @@ describe("runConsoleCommand", () => {
   });
 
   it("answers an unknown command in the shell's voice, escaped", () => {
-    expect(run("<b>").output).toContain("command not found: &lt;b&gt;");
+    const { output } = run("<b>");
+    expect(output).toContain("command not found: &lt;b");
+    expect(output).not.toContain("<b>");
   });
 });

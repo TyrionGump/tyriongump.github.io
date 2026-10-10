@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { projects } from "../../content/projects";
-import { renderFragmentToMarkup } from "../../lib/html-template";
+import { renderToString } from "preact-render-to-string";
 import { highlightTypeScript } from "./typescript-highlighter";
 
-const highlight = (code: string): string[] => highlightTypeScript(code).map(renderFragmentToMarkup);
+const highlight = (code: string): string[] => highlightTypeScript(code).map((line) => renderToString(line));
 
 const colorOf = (markup: string, text: string): string | undefined =>
   new RegExp(`<span style="color:var\\(--code-token-([a-z]+)\\)">${text}</span>`).exec(markup)?.[1];

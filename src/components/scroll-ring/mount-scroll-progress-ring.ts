@@ -1,7 +1,7 @@
 import { CleanupScope, type CleanupFunction } from "../../lib/cleanup-scope";
 import { prefersReducedMotion } from "../../lib/motion/motion-preference";
 import { findElement, requireElement } from "../../lib/dom-queries";
-import { SCROLL_RING_CIRCUMFERENCE } from "./render-scroll-progress-ring";
+import { SCROLL_RING_CIRCUMFERENCE } from "./scroll-progress-ring";
 
 const MINIMUM_TRAVEL_RATIO = 0.6;
 /** Ignore the first few pixels so the ring does not flicker at rest. */
