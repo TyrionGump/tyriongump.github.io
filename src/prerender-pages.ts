@@ -8,18 +8,12 @@ import { renderPersonalPage } from "./pages/personal/render-personal-page";
 import { renderWorkPage } from "./pages/work/render-work-page";
 import { defaultRouteName, findPageMetadata, pageMetadata, SITE_URL, type RouteName } from "./content/page-metadata";
 
-export const NOT_FOUND_PAGE_ID = "not-found" as const;
+const NOT_FOUND_PAGE_ID = "not-found" as const;
 
 /** The script that every page loads, relative to the project root. */
 export const BROWSER_ENTRY = "src/main.ts";
 
-export type PageId = RouteName | typeof NOT_FOUND_PAGE_ID;
-
-const pageRenderers: Readonly<Record<RouteName, () => HtmlFragment>> = {
-  home: renderHomePage,
-  work: renderWorkPage,
-  personal: renderPersonalPage,
-};
+type PageId = RouteName | typeof NOT_FOUND_PAGE_ID;
 
 function routeOf(pageId: PageId): RouteName | null {
   return pageId === NOT_FOUND_PAGE_ID ? null : pageId;
@@ -45,7 +39,7 @@ function renderSharingTags(title: string, description: string, url: string): Htm
   `;
 }
 
-export function renderPageHead(pageId: PageId): HtmlFragment {
+function renderPageHead(pageId: PageId): HtmlFragment {
   const route = routeOf(pageId);
   const page = route ? findPageMetadata(route) : null;
 
@@ -72,6 +66,12 @@ export function renderPageHead(pageId: PageId): HtmlFragment {
     <link rel="preload" as="font" type="font/woff2" href="/fonts/jetbrains-mono-variable-latin.woff2" crossorigin />
   `;
 }
+
+const pageRenderers: Readonly<Record<RouteName, () => HtmlFragment>> = {
+  home: renderHomePage,
+  work: renderWorkPage,
+  personal: renderPersonalPage,
+};
 
 function renderPageBody(pageId: PageId): HtmlFragment {
   const route = routeOf(pageId);

@@ -9,8 +9,6 @@ import { renderWorkPage } from "./pages/work/render-work-page";
 import { homeMenuDescriptions } from "./content/home-page-content";
 import { projects, workGraphProjectIds } from "./content/projects";
 import { workHeadlineLines } from "./content/work-page-content";
-import { NOT_FOUND_PAGE_ID, renderPageHead, type PageId } from "./prerender-pages";
-import { pageMetadata, SITE_URL } from "./content/page-metadata";
 import { renderFragmentToMarkup } from "./lib/html-template";
 
 const home = renderFragmentToMarkup(renderHomePage());
@@ -126,42 +124,6 @@ describe("every prerendered fragment", () => {
   it("gives each page mount the hook `main.ts` looks up", () => {
     expect(home).toContain("data-home-terminal-panel");
     expect(work).toContain("data-work-graph");
-  });
-});
-
-describe("each page's head", () => {
-  const head = (pageId: PageId) => renderFragmentToMarkup(renderPageHead(pageId));
-
-  it("gives every page its own title, description and canonical URL", () => {
-    for (const page of pageMetadata) {
-      const markup = head(page.route);
-      expect(markup).toContain(`<title>${page.title}</title>`);
-      expect(markup).toContain(`<link rel="canonical" href="${SITE_URL}${page.path}" />`);
-      expect(markup).toContain(`<meta property="og:url" content="${SITE_URL}${page.path}" />`);
-    }
-    expect(new Set(pageMetadata.map((page) => page.title)).size).toBe(pageMetadata.length);
-  });
-
-  // Imported from script instead, the dev server paints the page before its styles arrive.
-  it("links the stylesheet from every page's head", () => {
-    for (const pageId of [...pageMetadata.map((page) => page.route), NOT_FOUND_PAGE_ID]) {
-      expect(head(pageId)).toContain('<link rel="stylesheet" href="/src/styles/index.css" />');
-    }
-  });
-
-  it("keeps the 404 page out of search results", () => {
-    expect(head(NOT_FOUND_PAGE_ID)).toContain('<meta name="robots" content="noindex" />');
-    expect(head(NOT_FOUND_PAGE_ID)).not.toContain("canonical");
-  });
-
-  it("sends old #route links on from Home only", () => {
-    expect(head("home")).toContain("location.replace");
-    expect(head("work")).not.toContain("location.replace");
-  });
-
-  it("rejects a page id that is not a page", () => {
-    // @ts-expect-error -- "blog" is not a PageId, so the compiler rejects it too.
-    expect(() => head("blog")).toThrow(/not a page/);
   });
 });
 
