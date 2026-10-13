@@ -15,7 +15,7 @@ import { workHeadlineLines } from "./content/work-page-content";
 const home = renderToString(<HomePage />);
 const work = renderToString(<WorkPage />);
 const personal = renderToString(<PersonalPage />);
-const navigation = renderToString(<SiteNavigation currentRoute="work" />);
+const navigation = renderToString(<SiteNavigation currentPageId="work" />);
 const everything = [home, work, personal, navigation].join("\n");
 
 describe("Home", () => {

@@ -1,10 +1,10 @@
 import { siteIdentity } from "../../content/site-identity";
-import { defaultRouteName, routeHref, pageMetadata, type RouteName } from "../../content/page-metadata";
+import { defaultRouteName, routeHref, pageMetadata, type PageId } from "../../content/page-metadata";
 
 export const SITE_NAVIGATION_SELECTOR = "[data-site-navigation]";
 
-/** `currentRoute` is null on pages outside the route list, such as the 404 page. */
-export function SiteNavigation({ currentRoute }: { currentRoute: RouteName | null }) {
+/** Marks the link to the current page. The 404 page has no link, so nothing is marked there. */
+export function SiteNavigation({ currentPageId }: { currentPageId: PageId }) {
   return (
     <header class="site-navigation" data-site-navigation>
       <nav class="site-navigation-frame" aria-label="Primary">
@@ -19,7 +19,7 @@ export function SiteNavigation({ currentRoute }: { currentRoute: RouteName | nul
               <a
                 class="site-navigation-link"
                 href={routeHref(page.route)}
-                aria-current={page.route === currentRoute ? "page" : "false"}
+                aria-current={page.route === currentPageId ? "page" : "false"}
               >
                 {page.label}
               </a>

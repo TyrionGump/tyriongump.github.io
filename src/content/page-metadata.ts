@@ -30,6 +30,12 @@ export const pageMetadata = [
 export type PageMetadata = (typeof pageMetadata)[number];
 export type RouteName = PageMetadata["route"];
 
+/** The 404 page. It has no route, so the navigation, the console and the Home menu never list it. */
+export const notFoundPage = { id: "not-found", title: "Not found — Andrew" } as const;
+
+/** Every page that the build writes: one for each route, plus the 404 page. */
+export type PageId = RouteName | (typeof notFoundPage)["id"];
+
 export const routeNames: readonly RouteName[] = pageMetadata.map((page) => page.route);
 
 export const defaultRouteName: RouteName = "home";

@@ -8,46 +8,55 @@ import { HomePage } from "./pages/home/home-page";
 import { NotFoundPage } from "./pages/not-found/not-found-page";
 import { PersonalPage } from "./pages/personal/personal-page";
 import { WorkPage } from "./pages/work/work-page";
-import { findPageMetadata, pageMetadata, SITE_URL, type RouteName } from "./content/page-metadata";
-
-const NOT_FOUND_PAGE_ID = "not-found" as const;
+import {
+  notFoundPage,
+  pageMetadata,
+  SITE_URL,
+  type PageId,
+  type PageMetadata,
+  type RouteName,
+} from "./content/page-metadata";
 
 /** The script that every page loads, relative to the project root. */
 export const BROWSER_ENTRY = "src/main.ts";
 
-type PageId = RouteName | typeof NOT_FOUND_PAGE_ID;
-
-function routeOf(pageId: PageId): RouteName | null {
-  return pageId === NOT_FOUND_PAGE_ID ? null : pageId;
+interface SearchListing {
+  description: string;
+  url: string;
 }
 
-function SharingTags({ title, description, url }: { title: string; description: string; url: string }) {
+/** One HTML file that the build writes. `pageMetadata` lists the routes; this lists the files. */
+interface PageFile {
+  htmlPath: string;
+  pageId: PageId;
+  title: string;
+  /** null keeps the page out of search results. */
+  searchListing: SearchListing | null;
+  Content: () => JSX.Element;
+}
+
+function SearchListingTags({ title, listing }: { title: string; listing: SearchListing }) {
   return (
     <>
-      <link rel="canonical" href={url} />
+      <meta name="description" content={listing.description} />
+      <link rel="canonical" href={listing.url} />
       <meta property="og:type" content="website" />
       <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta property="og:url" content={url} />
+      <meta property="og:description" content={listing.description} />
+      <meta property="og:url" content={listing.url} />
       <meta name="twitter:card" content="summary" />
     </>
   );
 }
 
-function PageHead({ pageId }: { pageId: PageId }) {
-  const route = routeOf(pageId);
-  const page = route ? findPageMetadata(route) : null;
-
+function PageHead({ file }: { file: PageFile }) {
   return (
     <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>{page?.title ?? "Not found — Andrew"}</title>
-      {page ? (
-        <>
-          <meta name="description" content={page.description} />
-          <SharingTags title={page.title} description={page.description} url={SITE_URL + page.path} />
-        </>
+      <title>{file.title}</title>
+      {file.searchListing ? (
+        <SearchListingTags title={file.title} listing={file.searchListing} />
       ) : (
         <meta name="robots" content="noindex" />
       )}
@@ -73,25 +82,16 @@ function PageHead({ pageId }: { pageId: PageId }) {
   );
 }
 
-const pageComponents: Readonly<Record<RouteName, () => JSX.Element>> = {
-  home: HomePage,
-  work: WorkPage,
-  personal: PersonalPage,
-};
-
-function PageBody({ pageId }: { pageId: PageId }) {
-  const route = routeOf(pageId);
-  const Page = route ? pageComponents[route] : NotFoundPage;
-
+function PageBody({ file }: { file: PageFile }) {
   return (
     <body>
       <a class="skip-link" href="#main">
         Skip to content
       </a>
       <div class="site-shell">
-        <SiteNavigation currentRoute={route} />
+        <SiteNavigation currentPageId={file.pageId} />
         <main class="site-page" id="main" tabindex={-1}>
-          <Page />
+          <file.Content />
         </main>
       </div>
       {/* Outside .site-shell: its overflow clip can also clip fixed descendants. */}
@@ -102,18 +102,40 @@ function PageBody({ pageId }: { pageId: PageId }) {
   );
 }
 
-function renderPageDocument(pageId: PageId): string {
+function renderPageFile(file: PageFile): string {
   const page = (
-    <html lang="en" data-page={pageId}>
-      <PageHead pageId={pageId} />
-      <PageBody pageId={pageId} />
+    <html lang="en" data-page={file.pageId}>
+      <PageHead file={file} />
+      <PageBody file={file} />
     </html>
   );
   return `<!doctype html>\n${renderToString(page)}\n`;
 }
 
+const pageComponents: Readonly<Record<RouteName, () => JSX.Element>> = {
+  home: HomePage,
+  work: WorkPage,
+  personal: PersonalPage,
+};
+
 // "/work/" -> "work/index.html"
 const htmlPathOf = (urlPath: string): string => `${urlPath.slice(1)}index.html`;
+
+const fileFor = (page: PageMetadata): PageFile => ({
+  htmlPath: htmlPathOf(page.path),
+  pageId: page.route,
+  title: page.title,
+  searchListing: { description: page.description, url: SITE_URL + page.path },
+  Content: pageComponents[page.route],
+});
+
+const notFoundFile: PageFile = {
+  htmlPath: "404.html",
+  pageId: notFoundPage.id,
+  title: notFoundPage.title,
+  searchListing: null,
+  Content: NotFoundPage,
+};
 
 /**
  * Every page's whole HTML, by its file path in dist/.
@@ -122,11 +144,6 @@ const htmlPathOf = (urlPath: string): string => `${urlPath.slice(1)}index.html`;
  * { "work/index.html": "<!doctype html>…</html>", "404.html": "<!doctype html>…</html>" }
  */
 export function prerenderPages(): Record<string, string> {
-  const markupByHtmlPath: Record<string, string> = {
-    "404.html": renderPageDocument(NOT_FOUND_PAGE_ID),
-  };
-  for (const page of pageMetadata) {
-    markupByHtmlPath[htmlPathOf(page.path)] = renderPageDocument(page.route);
-  }
-  return markupByHtmlPath;
+  const files = [...pageMetadata.map(fileFor), notFoundFile];
+  return Object.fromEntries(files.map((file) => [file.htmlPath, renderPageFile(file)]));
 }

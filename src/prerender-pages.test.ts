@@ -59,6 +59,14 @@ describe("each page's head", () => {
     }
   });
 
+  it("either lists each page in search results or keeps it out, never both or neither", () => {
+    for (const markup of Object.values(files)) {
+      const isListed = markup.includes('<link rel="canonical"');
+      const isHidden = markup.includes('<meta name="robots" content="noindex"/>');
+      expect(isListed).not.toBe(isHidden);
+    }
+  });
+
   it("keeps the 404 page out of search results", () => {
     expect(headOf("not-found")).toContain('<meta name="robots" content="noindex"/>');
     expect(headOf("not-found")).not.toContain("canonical");
