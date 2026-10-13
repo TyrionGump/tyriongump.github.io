@@ -21,11 +21,6 @@ function routeOf(pageId: PageId): RouteName | null {
   return pageId === NOT_FOUND_PAGE_ID ? null : pageId;
 }
 
-/** A script that runs before the page paints. Its code is not text, so it must not be escaped. */
-function InlineScript({ code }: { code: string }) {
-  return <script dangerouslySetInnerHTML={{ __html: code }} />;
-}
-
 function SharingTags({ title, description, url }: { title: string; description: string; url: string }) {
   return (
     <>
@@ -57,7 +52,7 @@ function PageHead({ pageId }: { pageId: PageId }) {
         <meta name="robots" content="noindex" />
       )}
       {/* Lets CSS hide what script animates in, so nothing shows and then hides. */}
-      <InlineScript code={`document.documentElement.classList.add("js-enabled");`} />
+      <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add("js-enabled");` }} />
       <link rel="stylesheet" href="/src/styles/index.css" />
       {/* crossorigin is required: fonts always load in CORS mode, and a mismatched preload is fetched twice. */}
       <link

@@ -52,6 +52,13 @@ describe("each page's head", () => {
     }
   });
 
+  // Escaped as text, the quotes become &quot; and the script fails, so no page gets the class.
+  it("adds the js-enabled class with a script that is not escaped", () => {
+    for (const pageId of [...pageMetadata.map((page) => page.route), "not-found"]) {
+      expect(headOf(pageId)).toContain('<script>document.documentElement.classList.add("js-enabled");</script>');
+    }
+  });
+
   it("keeps the 404 page out of search results", () => {
     expect(headOf("not-found")).toContain('<meta name="robots" content="noindex"/>');
     expect(headOf("not-found")).not.toContain("canonical");
