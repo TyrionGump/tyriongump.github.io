@@ -227,5 +227,3 @@ This is a GitHub Pages **user site** at the domain root, so Vite's default
 
 - GitHub Pages serves `/work/` from `dist/work/index.html`.
 - It serves `404.html` for any path that does not exist.
-- Old links such as `/#work` load Home, and an inline script in Home's `<head>`
-  sends them to `/work/`.

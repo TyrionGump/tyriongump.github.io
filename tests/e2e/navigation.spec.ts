@@ -67,12 +67,6 @@ for (const [path, title] of [
   });
 }
 
-test("an old #route link lands on the real page", async ({ page }) => {
-  await page.goto("/#work");
-  await expect(page).toHaveURL(/\/work\/$/);
-  await expectOnWork(page);
-});
-
 test("the 404 page links back to Home", async ({ page }) => {
   await page.goto("/404.html");
   await expect(page.getByRole("heading", { name: "zsh: no such page" })).toBeVisible();

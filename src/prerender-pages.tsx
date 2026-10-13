@@ -8,7 +8,7 @@ import { HomePage } from "./pages/home/home-page";
 import { NotFoundPage } from "./pages/not-found/not-found-page";
 import { PersonalPage } from "./pages/personal/personal-page";
 import { WorkPage } from "./pages/work/work-page";
-import { defaultRouteName, findPageMetadata, pageMetadata, SITE_URL, type RouteName } from "./content/page-metadata";
+import { findPageMetadata, pageMetadata, SITE_URL, type RouteName } from "./content/page-metadata";
 
 const NOT_FOUND_PAGE_ID = "not-found" as const;
 
@@ -24,16 +24,6 @@ function routeOf(pageId: PageId): RouteName | null {
 /** A script that runs before the page paints. Its code is not text, so it must not be escaped. */
 function InlineScript({ code }: { code: string }) {
   return <script dangerouslySetInnerHTML={{ __html: code }} />;
-}
-
-/** Old links used `/#work`. The server sends them to Home, so Home sends them on. */
-function HashLinkRedirect() {
-  const pathByHash = Object.fromEntries(pageMetadata.map((page) => [`#${page.route}`, page.path]));
-  return (
-    <InlineScript
-      code={`const path = ${JSON.stringify(pathByHash)}[location.hash]; if (path) location.replace(path);`}
-    />
-  );
 }
 
 function SharingTags({ title, description, url }: { title: string; description: string; url: string }) {
@@ -66,7 +56,6 @@ function PageHead({ pageId }: { pageId: PageId }) {
       ) : (
         <meta name="robots" content="noindex" />
       )}
-      {route === defaultRouteName && <HashLinkRedirect />}
       {/* Lets CSS hide what script animates in, so nothing shows and then hides. */}
       <InlineScript code={`document.documentElement.classList.add("js-enabled");`} />
       <link rel="stylesheet" href="/src/styles/index.css" />

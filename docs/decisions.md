@@ -39,7 +39,7 @@ This gives three things:
 - JSX has fixed whitespace rules. A space between inline elements on two lines
   needs `{" "}`.
 - Preact escapes every value. Raw HTML goes in only through
-  `dangerouslySetInnerHTML`, which the two inline scripts in `<head>` use.
+  `dangerouslySetInnerHTML`, which the inline script in `<head>` uses.
 
 Components are plain functions of their props, with no state and no hooks. No
 page renders again after it loads. A data attribute with no value comes out as
@@ -145,8 +145,8 @@ What the change cost:
   changes pages in place. See "swup changes pages in place" below.
 - Work and the console lost their in-memory state. `sessionStorage` now keeps the
   small part that matters. See [architecture.md](architecture.md).
-- Old `/#work` links needed a redirect. An inline script in Home's `<head>` does
-  it.
+- Old `/#work` links now show Home. The hash version was public for seven weeks,
+  and none of its links were shared, so the site keeps no redirect for them.
 
 ---
 

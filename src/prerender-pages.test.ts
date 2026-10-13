@@ -56,9 +56,4 @@ describe("each page's head", () => {
     expect(headOf("not-found")).toContain('<meta name="robots" content="noindex"/>');
     expect(headOf("not-found")).not.toContain("canonical");
   });
-
-  it("sends old #route links on from Home only", () => {
-    expect(headOf("home")).toContain("location.replace");
-    expect(headOf("work")).not.toContain("location.replace");
-  });
 });
