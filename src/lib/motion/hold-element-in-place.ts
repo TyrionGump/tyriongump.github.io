@@ -12,16 +12,6 @@ export interface ScrollAnchor {
   abort(): void;
 }
 
-function maximumScrollY(): number {
-  return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-}
-
-function setOverflowAnchor(value: string): void {
-  // Native scroll anchoring would fight this, holding the node it picked before the change.
-  document.documentElement.style.setProperty("overflow-anchor", value);
-  document.body.style.setProperty("overflow-anchor", value);
-}
-
 export function holdElementInPlace(
   element: HTMLElement,
   viewportOffsetPx: number,
@@ -70,4 +60,14 @@ export function holdElementInPlace(
       release();
     },
   };
+}
+
+function setOverflowAnchor(value: string): void {
+  // Native scroll anchoring would fight this, holding the node it picked before the change.
+  document.documentElement.style.setProperty("overflow-anchor", value);
+  document.body.style.setProperty("overflow-anchor", value);
+}
+
+function maximumScrollY(): number {
+  return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 }

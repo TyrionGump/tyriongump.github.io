@@ -12,6 +12,47 @@ import { siteIdentity } from "../../content/site-identity";
 import { routeHref } from "../../content/page-metadata";
 import { SiteFooter } from "../../components/footer/site-footer";
 
+export function PersonalPage() {
+  return (
+    <div class="personal-page-frame site-column site-viewport-fill">
+      <h1 class="personal-hero">{personalHero}</h1>
+      <p class="personal-byline">{personalByline}</p>
+
+      <div class="personal-bio">
+        <p class="personal-bio-lead">{personalBioLead}</p>
+        {personalBioParagraphs.map((runs) => (
+          <p class="personal-bio-paragraph">
+            {runs.map((segment) => (
+              <ProseRun segment={segment} />
+            ))}
+          </p>
+        ))}
+      </div>
+
+      <div class="personal-band">
+        <NowBlock />
+        <ProjectsBlock />
+      </div>
+
+      <div class="personal-contact">
+        <p class="personal-contact-statement">{contactStatement}</p>
+        <div class="personal-contact-links">
+          <a class="personal-contact-link" href={siteIdentity.githubUrl} target="_blank" rel="noreferrer noopener">
+            {siteIdentity.githubLabel}
+          </a>
+          <a class="personal-contact-link" href={`mailto:${siteIdentity.emailAddress}`}>
+            {siteIdentity.emailAddress}
+          </a>
+        </div>
+      </div>
+
+      <div class="personal-footer">
+        <SiteFooter destination="work" />
+      </div>
+    </div>
+  );
+}
+
 function ProseRun({ segment }: { segment: ProseSegment }) {
   if (!segment.opensConsole) return <>{segment.text}</>;
   return (
@@ -56,47 +97,6 @@ function ProjectsBlock() {
           work
         </a>
       </p>
-    </div>
-  );
-}
-
-export function PersonalPage() {
-  return (
-    <div class="personal-page-frame site-column site-viewport-fill">
-      <h1 class="personal-hero">{personalHero}</h1>
-      <p class="personal-byline">{personalByline}</p>
-
-      <div class="personal-bio">
-        <p class="personal-bio-lead">{personalBioLead}</p>
-        {personalBioParagraphs.map((runs) => (
-          <p class="personal-bio-paragraph">
-            {runs.map((segment) => (
-              <ProseRun segment={segment} />
-            ))}
-          </p>
-        ))}
-      </div>
-
-      <div class="personal-band">
-        <NowBlock />
-        <ProjectsBlock />
-      </div>
-
-      <div class="personal-contact">
-        <p class="personal-contact-statement">{contactStatement}</p>
-        <div class="personal-contact-links">
-          <a class="personal-contact-link" href={siteIdentity.githubUrl} target="_blank" rel="noreferrer noopener">
-            {siteIdentity.githubLabel}
-          </a>
-          <a class="personal-contact-link" href={`mailto:${siteIdentity.emailAddress}`}>
-            {siteIdentity.emailAddress}
-          </a>
-        </div>
-      </div>
-
-      <div class="personal-footer">
-        <SiteFooter destination="work" />
-      </div>
     </div>
   );
 }

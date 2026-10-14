@@ -22,38 +22,6 @@ export interface PrerenderPagesOptions {
   browserEntry: string;
 }
 
-const fail = (problem: string): never => {
-  throw new Error(`prerender-pages: ${problem}`);
-};
-
-// The plugin compares paths as plain text, so each path must have one spelling.
-function checkRelativeToRoot(path: string): void {
-  if (path.startsWith("/") || path.startsWith("./")) {
-    fail(`"${path}" must be relative to the project root, with no leading "/" or "./".`);
-  }
-}
-
-function checkOptions({ markupByHtmlPath, browserEntry }: PrerenderPagesOptions): void {
-  checkRelativeToRoot(browserEntry);
-  const pages = Object.entries(markupByHtmlPath);
-  if (pages.length === 0) fail("markupByHtmlPath has no pages.");
-  for (const [htmlPath, markup] of pages) {
-    checkRelativeToRoot(htmlPath);
-    if (!htmlPath.endsWith(".html")) fail(`"${htmlPath}" must end in ".html".`);
-    if (!markup.includes(`/${browserEntry}`)) {
-      fail(`"${htmlPath}" does not load "/${browserEntry}", the browserEntry.`);
-    }
-  }
-}
-
-const PLACEHOLDER_ORIGIN = "http://localhost";
-
-// "/work/?a=1" -> "work/index.html"
-function htmlPathOfRequest(url: string): string {
-  const { pathname } = new URL(url, PLACEHOLDER_ORIGIN);
-  return (pathname.endsWith("/") ? `${pathname}index.html` : pathname).slice(1);
-}
-
 /** Lets Vite build and serve pages that have no HTML file on disk. */
 export function prerenderPagesPlugin(options: PrerenderPagesOptions): Plugin {
   checkOptions(options);
@@ -107,4 +75,36 @@ export function prerenderPagesPlugin(options: PrerenderPagesOptions): Plugin {
       });
     },
   };
+}
+
+function checkOptions({ markupByHtmlPath, browserEntry }: PrerenderPagesOptions): void {
+  checkRelativeToRoot(browserEntry);
+  const pages = Object.entries(markupByHtmlPath);
+  if (pages.length === 0) fail("markupByHtmlPath has no pages.");
+  for (const [htmlPath, markup] of pages) {
+    checkRelativeToRoot(htmlPath);
+    if (!htmlPath.endsWith(".html")) fail(`"${htmlPath}" must end in ".html".`);
+    if (!markup.includes(`/${browserEntry}`)) {
+      fail(`"${htmlPath}" does not load "/${browserEntry}", the browserEntry.`);
+    }
+  }
+}
+
+// The plugin compares paths as plain text, so each path must have one spelling.
+function checkRelativeToRoot(path: string): void {
+  if (path.startsWith("/") || path.startsWith("./")) {
+    fail(`"${path}" must be relative to the project root, with no leading "/" or "./".`);
+  }
+}
+
+function fail(problem: string): never {
+  throw new Error(`prerender-pages: ${problem}`);
+}
+
+const PLACEHOLDER_ORIGIN = "http://localhost";
+
+// "/work/?a=1" -> "work/index.html"
+function htmlPathOfRequest(url: string): string {
+  const { pathname } = new URL(url, PLACEHOLDER_ORIGIN);
+  return (pathname.endsWith("/") ? `${pathname}index.html` : pathname).slice(1);
 }

@@ -12,11 +12,6 @@ import { createConsoleVitals } from "./console-vitals";
 const HISTORY_SESSION_KEY = "console-history";
 const MAXIMUM_HISTORY_LENGTH = 50;
 
-function readHistory(): readonly string[] {
-  const stored = readSessionValue(HISTORY_SESSION_KEY);
-  return Array.isArray(stored) ? stored.filter((entry) => typeof entry === "string") : [];
-}
-
 export interface ConsoleOverlayController {
   /** Call after new markup arrives, so its triggers show whether the console is open. */
   syncTriggers(): void;
@@ -215,4 +210,9 @@ export function mountConsoleOverlay(): ConsoleOverlayController {
 
   syncTriggers();
   return { syncTriggers, dispose: () => scope.dispose() };
+}
+
+function readHistory(): readonly string[] {
+  const stored = readSessionValue(HISTORY_SESSION_KEY);
+  return Array.isArray(stored) ? stored.filter((entry) => typeof entry === "string") : [];
 }

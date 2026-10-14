@@ -11,10 +11,6 @@ export interface CountUpOptions {
   readonly scope: CleanupScope;
 }
 
-function easeOutCubic(progress: number): number {
-  return 1 - Math.pow(1 - progress, 3);
-}
-
 export function countUpNumber(options: CountUpOptions): void {
   const { element, targetValue, durationMs, formatValue, scope } = options;
 
@@ -33,4 +29,8 @@ export function countUpNumber(options: CountUpOptions): void {
   };
 
   requestAnimationFrame(step);
+}
+
+function easeOutCubic(progress: number): number {
+  return 1 - Math.pow(1 - progress, 3);
 }

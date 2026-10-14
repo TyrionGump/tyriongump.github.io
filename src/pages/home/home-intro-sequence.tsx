@@ -14,14 +14,6 @@ const DELAY_BEFORE_FOLLOW_UP_PROMPT_MS = 620;
 const DELAY_BEFORE_FOLLOW_UP_COMMAND_MS = 220;
 const DELAY_BEFORE_MENU_APPEARS_MS = 260;
 
-function appendCaret(commandLine: HTMLElement): HTMLElement {
-  const caret = document.createElement("span");
-  caret.className = "caret";
-  caret.setAttribute("aria-hidden", "true");
-  commandLine.appendChild(caret);
-  return caret;
-}
-
 /**
  * Resolves with the live menu. Every wait goes through `scope`, so disposing it
  * leaves the promise pending and the rest of the sequence never runs.
@@ -61,4 +53,12 @@ export async function playHomeIntroSequence(stage: HTMLElement, scope: CleanupSc
   menu.classList.add("is-revealed");
 
   return menu;
+}
+
+function appendCaret(commandLine: HTMLElement): HTMLElement {
+  const caret = document.createElement("span");
+  caret.className = "caret";
+  caret.setAttribute("aria-hidden", "true");
+  commandLine.appendChild(caret);
+  return caret;
 }

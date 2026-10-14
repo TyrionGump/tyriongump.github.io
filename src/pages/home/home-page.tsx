@@ -8,9 +8,40 @@ import {
 } from "../../content/home-page-content";
 import { routeHref, routeNames } from "../../content/page-metadata";
 
-type MenuRoute = keyof typeof homeMenuDescriptions;
+export function HomePage() {
+  return (
+    <div class="home-page-frame site-column-wide site-viewport-fill">
+      <section class="home-terminal-panel" data-home-terminal-panel aria-label="Introduction">
+        <header class="home-terminal-title-bar">
+          <div class="home-terminal-location">
+            ~
+            <span class="home-terminal-title-separator" aria-hidden="true">
+              —
+            </span>
+            <span>zsh</span>
+          </div>
+          <span class="home-terminal-clock" data-home-terminal-clock>
+            --:--
+          </span>
+        </header>
+        <div class="home-terminal-body terminal-selection" data-home-terminal-body>
+          <HomeTranscript />
+        </div>
+      </section>
+    </div>
+  );
+}
 
-const menuRoutes = routeNames.filter((route): route is MenuRoute => route in homeMenuDescriptions);
+function HomeTranscript() {
+  return (
+    <div class="home-terminal-transcript" data-home-terminal-transcript>
+      <HomeCommandLine command={homeIntroCommand} />
+      <HomeIntroOutput />
+      <HomeCommandLine command={homeMenuCommand} isFollowUp />
+      <HomeNavigationMenu />
+    </div>
+  );
+}
 
 export function HomeCommandLine({ command, isFollowUp = false }: { command: string; isFollowUp?: boolean }) {
   const followUpClass = isFollowUp ? " home-terminal-command-line-follow-up" : "";
@@ -20,6 +51,16 @@ export function HomeCommandLine({ command, isFollowUp = false }: { command: stri
       <span class="home-terminal-command" data-home-terminal-command>
         {command}
       </span>
+    </div>
+  );
+}
+
+export function HomeIntroOutput() {
+  return (
+    <div class="home-terminal-output">
+      {homeIntroOutput.map((line) => (
+        <OutputLine line={line} />
+      ))}
     </div>
   );
 }
@@ -35,15 +76,9 @@ function OutputLine({ line }: { line: TerminalOutputLine }) {
   return <div class={`home-terminal-line home-terminal-line-${line.role}`}>{line.text}</div>;
 }
 
-export function HomeIntroOutput() {
-  return (
-    <div class="home-terminal-output">
-      {homeIntroOutput.map((line) => (
-        <OutputLine line={line} />
-      ))}
-    </div>
-  );
-}
+type MenuRoute = keyof typeof homeMenuDescriptions;
+
+const menuRoutes = routeNames.filter((route): route is MenuRoute => route in homeMenuDescriptions);
 
 export function HomeNavigationMenu() {
   return (
@@ -69,41 +104,6 @@ export function HomeNavigationMenu() {
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-function HomeTranscript() {
-  return (
-    <div class="home-terminal-transcript" data-home-terminal-transcript>
-      <HomeCommandLine command={homeIntroCommand} />
-      <HomeIntroOutput />
-      <HomeCommandLine command={homeMenuCommand} isFollowUp />
-      <HomeNavigationMenu />
-    </div>
-  );
-}
-
-export function HomePage() {
-  return (
-    <div class="home-page-frame site-column-wide site-viewport-fill">
-      <section class="home-terminal-panel" data-home-terminal-panel aria-label="Introduction">
-        <header class="home-terminal-title-bar">
-          <div class="home-terminal-location">
-            ~
-            <span class="home-terminal-title-separator" aria-hidden="true">
-              —
-            </span>
-            <span>zsh</span>
-          </div>
-          <span class="home-terminal-clock" data-home-terminal-clock>
-            --:--
-          </span>
-        </header>
-        <div class="home-terminal-body terminal-selection" data-home-terminal-body>
-          <HomeTranscript />
-        </div>
-      </section>
     </div>
   );
 }

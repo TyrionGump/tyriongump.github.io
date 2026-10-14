@@ -12,19 +12,6 @@ const TO_PEEL_DURATION_MS = Math.round(BRANCH_CURVE_START_Y / geometry.penSpeedP
 
 const TRUNK_UNDRAWN = "scaleY(0)";
 const TRUNK_DRAWN = "scaleY(1)";
-const trunkPathOffset = (drawnLengthPx: number): string => String(geometry.trunkPathLength - drawnLengthPx);
-
-function reveal(row: HTMLElement, selector: string): void {
-  const element = findElement(row, selector);
-  if (element) element.style.opacity = "1";
-}
-
-function finishRowTrunkPath(row: HTMLElement): void {
-  const path = findElement<SVGPathElement>(row, "[data-graph-trunk-path]");
-  if (!path) return;
-  path.style.strokeDashoffset = trunkPathOffset(row.offsetHeight);
-  row.dataset["graphDrawn"] = "";
-}
 
 export interface GraphDrawController {
   /** Does nothing after the first call or after a snap. */
@@ -151,4 +138,20 @@ export function createGraphDrawSequence(graphRoot: HTMLElement, parentScope: Cle
       path.style.strokeDashoffset = trunkPathOffset(row.offsetHeight);
     },
   };
+}
+
+function reveal(row: HTMLElement, selector: string): void {
+  const element = findElement(row, selector);
+  if (element) element.style.opacity = "1";
+}
+
+function trunkPathOffset(drawnLengthPx: number): string {
+  return String(geometry.trunkPathLength - drawnLengthPx);
+}
+
+function finishRowTrunkPath(row: HTMLElement): void {
+  const path = findElement<SVGPathElement>(row, "[data-graph-trunk-path]");
+  if (!path) return;
+  path.style.strokeDashoffset = trunkPathOffset(row.offsetHeight);
+  row.dataset["graphDrawn"] = "";
 }

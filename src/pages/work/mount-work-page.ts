@@ -19,12 +19,6 @@ interface WorkPageState {
   readonly openCommitId: ProjectId | null;
 }
 
-function readState(): WorkPageState {
-  const stored = readSessionValue(SESSION_KEY) as Partial<WorkPageState> | null;
-  const openCommitId = projectIds.find((id) => id === stored?.openCommitId) ?? null;
-  return { hasDrawn: stored?.hasDrawn === true, openCommitId };
-}
-
 export function mountWorkPage(main: HTMLElement): CleanupFunction {
   const scope = new CleanupScope();
   const graphRoot = requireElement(main, "[data-work-graph]");
@@ -57,4 +51,10 @@ export function mountWorkPage(main: HTMLElement): CleanupFunction {
   });
 
   return () => scope.dispose();
+}
+
+function readState(): WorkPageState {
+  const stored = readSessionValue(SESSION_KEY) as Partial<WorkPageState> | null;
+  const openCommitId = projectIds.find((id) => id === stored?.openCommitId) ?? null;
+  return { hasDrawn: stored?.hasDrawn === true, openCommitId };
 }

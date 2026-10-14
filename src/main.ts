@@ -13,12 +13,6 @@ const pageMounters: Partial<Record<RouteName, (main: HTMLElement) => CleanupFunc
   work: mountWorkPage,
 };
 
-function mountCurrentPage(): CleanupFunction {
-  const pageId = document.documentElement.dataset["page"] ?? "";
-  const mount = isRouteName(pageId) ? pageMounters[pageId] : undefined;
-  return mount ? mount(requireElement(document, "main")) : () => {};
-}
-
 const consoleOverlay = mountConsoleOverlay();
 mountScrollProgressRing();
 
@@ -30,3 +24,9 @@ mountPageTransitions({
     consoleOverlay.syncTriggers();
   },
 });
+
+function mountCurrentPage(): CleanupFunction {
+  const pageId = document.documentElement.dataset["page"] ?? "";
+  const mount = isRouteName(pageId) ? pageMounters[pageId] : undefined;
+  return mount ? mount(requireElement(document, "main")) : () => {};
+}

@@ -1,19 +1,6 @@
 import type { CleanupScope } from "../../lib/cleanup-scope";
 
-// `performance.memory` is Chrome-only and non-standard, so feature-detect it.
-interface ChromeMemoryInfo {
-  readonly usedJSHeapSize: number;
-}
-
-function readHeapMegabytes(): string {
-  const memory = (performance as Performance & { memory?: ChromeMemoryInfo }).memory;
-  if (!memory) return "n/a";
-  return `${(memory.usedJSHeapSize / 1024 / 1024).toFixed(1)}MB`;
-}
-
-function padTwo(value: number): string {
-  return String(value).padStart(2, "0");
-}
+const SLOW_SAMPLE_INTERVAL_MS = 1000;
 
 export interface ConsoleVitalsElements {
   readonly fps: HTMLElement;
@@ -25,8 +12,6 @@ export interface ConsoleVitals {
   start(): void;
   stop(): void;
 }
-
-const SLOW_SAMPLE_INTERVAL_MS = 1000;
 
 export function createConsoleVitals(elements: ConsoleVitalsElements, scope: CleanupScope): ConsoleVitals {
   const pageOpenedAt = performance.now();
@@ -75,4 +60,19 @@ export function createConsoleVitals(elements: ConsoleVitalsElements, scope: Clea
     },
     stop,
   };
+}
+
+// `performance.memory` is Chrome-only and non-standard, so feature-detect it.
+interface ChromeMemoryInfo {
+  readonly usedJSHeapSize: number;
+}
+
+function readHeapMegabytes(): string {
+  const memory = (performance as Performance & { memory?: ChromeMemoryInfo }).memory;
+  if (!memory) return "n/a";
+  return `${(memory.usedJSHeapSize / 1024 / 1024).toFixed(1)}MB`;
+}
+
+function padTwo(value: number): string {
+  return String(value).padStart(2, "0");
 }

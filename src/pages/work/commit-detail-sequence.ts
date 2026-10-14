@@ -24,28 +24,6 @@ export interface CommitDetailOptions {
   readonly onContentGrew: () => void;
 }
 
-function countUpMetrics(row: HTMLElement, scope: CleanupScope): void {
-  for (const element of findAllElements(row, "[data-commit-metric-value]")) {
-    const targetValue = Number(element.dataset["commitMetricValue"]);
-    const suffix = element.dataset["commitMetricSuffix"] ?? "";
-    if (!Number.isFinite(targetValue)) continue;
-    countUpNumber({
-      element,
-      targetValue,
-      durationMs: COUNT_UP_DURATION_MS,
-      formatValue: (value) => formatMetricValue(value, suffix),
-      scope,
-    });
-  }
-}
-
-/** Puts the code and its output in their final, shown state at once. */
-export function showCommitDetail(row: HTMLElement): void {
-  for (const line of findAllElements(row, "[data-source-line], [data-commit-console-line]")) {
-    line.classList.add("is-revealed");
-  }
-}
-
 export function playCommitDetailSequence(options: CommitDetailOptions): void {
   const { row, scope, onContentGrew } = options;
 
@@ -97,4 +75,26 @@ export function playCommitDetailSequence(options: CommitDetailOptions): void {
   };
 
   runWhenVisible(codeBlock, { threshold: 0.15, fallbackAfterMs: 1200 }, scope, play);
+}
+
+/** Puts the code and its output in their final, shown state at once. */
+export function showCommitDetail(row: HTMLElement): void {
+  for (const line of findAllElements(row, "[data-source-line], [data-commit-console-line]")) {
+    line.classList.add("is-revealed");
+  }
+}
+
+function countUpMetrics(row: HTMLElement, scope: CleanupScope): void {
+  for (const element of findAllElements(row, "[data-commit-metric-value]")) {
+    const targetValue = Number(element.dataset["commitMetricValue"]);
+    const suffix = element.dataset["commitMetricSuffix"] ?? "";
+    if (!Number.isFinite(targetValue)) continue;
+    countUpNumber({
+      element,
+      targetValue,
+      durationMs: COUNT_UP_DURATION_MS,
+      formatValue: (value) => formatMetricValue(value, suffix),
+      scope,
+    });
+  }
 }

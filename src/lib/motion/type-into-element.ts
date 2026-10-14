@@ -14,11 +14,6 @@ export interface TypeTextOptions {
   readonly startDelayMs?: number;
 }
 
-function randomDelayWithin(speed: TypingSpeed): number {
-  const spread = speed.maximumDelayMs - speed.minimumDelayMs;
-  return speed.minimumDelayMs + Math.random() * spread;
-}
-
 /** Never settles if the scope is disposed mid-flight, which abandons the awaiting sequence. */
 export async function typeTextIntoElement(element: HTMLElement, text: string, options: TypeTextOptions): Promise<void> {
   if (prefersReducedMotion()) {
@@ -39,4 +34,9 @@ export async function typeTextIntoElement(element: HTMLElement, text: string, op
     }
   }
   /* oxlint-enable no-await-in-loop */
+}
+
+function randomDelayWithin(speed: TypingSpeed): number {
+  const spread = speed.maximumDelayMs - speed.minimumDelayMs;
+  return speed.minimumDelayMs + Math.random() * spread;
 }

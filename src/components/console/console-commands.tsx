@@ -22,64 +22,26 @@ interface ConsoleCommand {
   readonly run: (argument: string, context: ConsoleCommandContext) => readonly JSX.Element[];
 }
 
-const helpGroupOrder: readonly HelpGroup[] = ["about", "work", "go", "shell"];
+export function runConsoleCommand(rawInput: string, context: ConsoleCommandContext): readonly JSX.Element[] {
+  const [rawName = "", ...rest] = rawInput.trim().split(/\s+/);
+  if (!rawName) return [];
 
-const Separator = () => <span class="console-separator">·</span>;
-
-const plain = (content: ComponentChildren) => <div class="console-line">{content}</div>;
-
-const highlighted = (content: ComponentChildren) => <div class="console-line is-highlighted">{content}</div>;
-
-const warning = (content: ComponentChildren) => <div class="console-line is-warning">{content}</div>;
-
-function joinWithSeparators(items: readonly string[]): ComponentChildren {
-  return items.map((item, index) =>
-    index === 0 ? (
-      item
-    ) : (
-      <>
-        {" "}
-        <Separator /> {item}
-      </>
-    ),
-  );
+  const name = rawName.toLowerCase();
+  const command = findCommand(name);
+  if (!command) {
+    return [
+      warning(
+        <>
+          zsh: command not found: {name} <span class="console-dim">(try help)</span>
+        </>,
+      ),
+    ];
+  }
+  return command.run(rest.join(" ").toLowerCase(), context);
 }
 
-function labelledPair(label: string, value: ComponentChildren, isStatus = false) {
-  return plain(
-    <span class="console-pair">
-      <span class="console-pair-label">{label}</span>
-      <span class={`console-pair-value ${isStatus ? "is-status" : ""}`}>{value}</span>
-    </span>,
-  );
-}
-
-function projectRow(id: ProjectId) {
-  const project = projects[id];
-  return plain(
-    <span class="console-project">
-      <span class="console-project-name">{project.id}</span>
-      <span class="console-project-description">{project.shortDescription}</span>
-      <span class="console-project-year">{project.year}</span>
-    </span>,
-  );
-}
-
-function openProject(argument: string): readonly JSX.Element[] {
-  const id = projectIds.find((candidate) => candidate === argument);
-  if (!id) return [warning(`open: no such project: ${argument || "(none given)"}`)];
-  const project = projects[id];
-  return [
-    plain(
-      <>
-        <span class="console-accent">{project.id}</span>{" "}
-        <span class="console-dim">
-          — {project.shortDescription} <Separator /> {project.year}
-        </span>
-      </>,
-    ),
-    <div class="console-line console-prose">{project.shellDescription}</div>,
-  ];
+function findCommand(name: string): ConsoleCommand | undefined {
+  return consoleCommands.find((command) => command.name === name || command.aliases?.includes(name) === true);
 }
 
 const routeCommands: readonly ConsoleCommand[] = routeNames.map((route) => ({
@@ -163,6 +125,58 @@ const consoleCommands: readonly ConsoleCommand[] = [
   },
 ];
 
+function joinWithSeparators(items: readonly string[]): ComponentChildren {
+  return items.map((item, index) =>
+    index === 0 ? (
+      item
+    ) : (
+      <>
+        {" "}
+        <Separator /> {item}
+      </>
+    ),
+  );
+}
+
+function labelledPair(label: string, value: ComponentChildren, isStatus = false) {
+  return plain(
+    <span class="console-pair">
+      <span class="console-pair-label">{label}</span>
+      <span class={`console-pair-value ${isStatus ? "is-status" : ""}`}>{value}</span>
+    </span>,
+  );
+}
+
+function projectRow(id: ProjectId) {
+  const project = projects[id];
+  return plain(
+    <span class="console-project">
+      <span class="console-project-name">{project.id}</span>
+      <span class="console-project-description">{project.shortDescription}</span>
+      <span class="console-project-year">{project.year}</span>
+    </span>,
+  );
+}
+
+function openProject(argument: string): readonly JSX.Element[] {
+  const id = projectIds.find((candidate) => candidate === argument);
+  if (!id) return [warning(`open: no such project: ${argument || "(none given)"}`)];
+  const project = projects[id];
+  return [
+    plain(
+      <>
+        <span class="console-accent">{project.id}</span>{" "}
+        <span class="console-dim">
+          — {project.shortDescription} <Separator /> {project.year}
+        </span>
+      </>,
+    ),
+    <div class="console-line console-prose">{project.shellDescription}</div>,
+  ];
+}
+
+const helpGroupOrder: readonly HelpGroup[] = ["about", "work", "go", "shell"];
+
 function helpLines(): readonly JSX.Element[] {
   return helpGroupOrder.map((group) => {
     const usages = consoleCommands
@@ -177,24 +191,18 @@ function helpLines(): readonly JSX.Element[] {
   });
 }
 
-function findCommand(name: string): ConsoleCommand | undefined {
-  return consoleCommands.find((command) => command.name === name || command.aliases?.includes(name) === true);
+function Separator() {
+  return <span class="console-separator">·</span>;
 }
 
-export function runConsoleCommand(rawInput: string, context: ConsoleCommandContext): readonly JSX.Element[] {
-  const [rawName = "", ...rest] = rawInput.trim().split(/\s+/);
-  if (!rawName) return [];
+function plain(content: ComponentChildren) {
+  return <div class="console-line">{content}</div>;
+}
 
-  const name = rawName.toLowerCase();
-  const command = findCommand(name);
-  if (!command) {
-    return [
-      warning(
-        <>
-          zsh: command not found: {name} <span class="console-dim">(try help)</span>
-        </>,
-      ),
-    ];
-  }
-  return command.run(rest.join(" ").toLowerCase(), context);
+function highlighted(content: ComponentChildren) {
+  return <div class="console-line is-highlighted">{content}</div>;
+}
+
+function warning(content: ComponentChildren) {
+  return <div class="console-line is-warning">{content}</div>;
 }

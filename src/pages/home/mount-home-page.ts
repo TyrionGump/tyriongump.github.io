@@ -7,6 +7,38 @@ import { activateHomeNavigationMenu } from "./home-navigation-menu";
 
 const CLOCK_TICK_INTERVAL_MS = 15_000;
 
+export function mountHomePage(main: HTMLElement): CleanupFunction {
+  const scope = new CleanupScope();
+  const dispose = (): void => scope.dispose();
+  const panel = requireElement(main, "[data-home-terminal-panel]");
+
+  startPanelClock(panel, scope);
+  startPanelFocusDimming(panel, scope);
+
+  const bakedTranscript = requireElement(panel, "[data-home-terminal-transcript]");
+
+  if (prefersReducedMotion()) {
+    activateHomeNavigationMenu(requireElement(bakedTranscript, "[data-home-terminal-menu]"), scope);
+    return dispose;
+  }
+
+  // The baked copy stays in the layout to size the panel under the animated copy.
+  // Hide it from assistive tech and the tab order.
+  bakedTranscript.classList.add("is-sizing-replica");
+  bakedTranscript.setAttribute("aria-hidden", "true");
+  bakedTranscript.setAttribute("inert", "");
+
+  const stage = document.createElement("div");
+  stage.className = "home-terminal-transcript home-terminal-transcript-stage";
+  requireElement(panel, "[data-home-terminal-body]").appendChild(stage);
+
+  void playHomeIntroSequence(stage, scope).then((menu) => {
+    activateHomeNavigationMenu(menu, scope);
+  });
+
+  return dispose;
+}
+
 function startPanelClock(panel: HTMLElement, scope: CleanupScope): void {
   const clock = findElement(panel, "[data-home-terminal-clock]");
   if (!clock) return;
@@ -38,36 +70,4 @@ function startPanelFocusDimming(panel: HTMLElement, scope: CleanupScope): void {
   // Start bright: `document.hasFocus()` often reports false while the visitor is
   // looking at the page.
   setWindowFocused(true);
-}
-
-export function mountHomePage(main: HTMLElement): CleanupFunction {
-  const scope = new CleanupScope();
-  const dispose = (): void => scope.dispose();
-  const panel = requireElement(main, "[data-home-terminal-panel]");
-
-  startPanelClock(panel, scope);
-  startPanelFocusDimming(panel, scope);
-
-  const bakedTranscript = requireElement(panel, "[data-home-terminal-transcript]");
-
-  if (prefersReducedMotion()) {
-    activateHomeNavigationMenu(requireElement(bakedTranscript, "[data-home-terminal-menu]"), scope);
-    return dispose;
-  }
-
-  // The baked copy stays in the layout to size the panel under the animated copy.
-  // Hide it from assistive tech and the tab order.
-  bakedTranscript.classList.add("is-sizing-replica");
-  bakedTranscript.setAttribute("aria-hidden", "true");
-  bakedTranscript.setAttribute("inert", "");
-
-  const stage = document.createElement("div");
-  stage.className = "home-terminal-transcript home-terminal-transcript-stage";
-  requireElement(panel, "[data-home-terminal-body]").appendChild(stage);
-
-  void playHomeIntroSequence(stage, scope).then((menu) => {
-    activateHomeNavigationMenu(menu, scope);
-  });
-
-  return dispose;
 }

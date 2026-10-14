@@ -10,8 +10,6 @@ import type { GraphDrawController } from "./graph-draw-sequence";
 const BODY_HEIGHT_SLACK_PX = 48;
 const ANCHOR_DURATION_MS = 1500;
 
-const commitIdOf = (row: HTMLElement): ProjectId => row.dataset["commit"] as ProjectId;
-
 export interface CommitExpansionOptions {
   readonly initialOpenCommitId: ProjectId | null;
   readonly onOpenCommitChange: (id: ProjectId | null) => void;
@@ -158,4 +156,8 @@ export function mountCommitExpansion(
 
   // The markup ships expanded so it reads without JavaScript. Collapse it now.
   setOpen(options.initialOpenCommitId, false);
+}
+
+function commitIdOf(row: HTMLElement): ProjectId {
+  return row.dataset["commit"] as ProjectId;
 }

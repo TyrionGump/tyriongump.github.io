@@ -5,13 +5,36 @@ import { buildStatBars, formatLineCount, formatMetricValue } from "./commit-form
 import { buildBranchCurvePath, buildTrunkPath, graphGeometry as geometry } from "./graph-geometry";
 import { highlightTypeScript } from "./typescript-highlighter";
 
-function nodeOffsetStyle(centreX: number, centreY: number): string {
-  const half = geometry.nodeSize / 2;
-  return `left:${centreX - half}px; top:${centreY - half}px;`;
-}
-
 const NODE_CENTRE_X_TRUNK = geometry.trunkX + 1;
 const NODE_CENTRE_X_BRANCH = geometry.branchX + 1;
+
+export function WorkPage() {
+  return (
+    <div class="work-page-frame site-column site-viewport-fill">
+      <div class="work-command terminal-gutter-row">
+        <div class="terminal-prompt-glyph">❯</div>
+        <div class="work-command-line">
+          <span class="work-command-text" data-work-command>
+            {workCommandText}
+          </span>
+          <span class="caret" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="work-git-graph" data-work-graph>
+        <HeadRow />
+        {workGraphProjectIds.map((id) => (
+          <CommitRow project={projects[id]} />
+        ))}
+        <RootRow />
+      </div>
+
+      <div class="work-footer">
+        <SiteFooter destination="personal" />
+      </div>
+    </div>
+  );
+}
 
 function HeadRow() {
   return (
@@ -43,124 +66,6 @@ function HeadRow() {
           )}
         </h1>
         <p class="graph-head-intro">{workIntro}</p>
-      </div>
-    </div>
-  );
-}
-
-function RootRow() {
-  return (
-    <div class="graph-row graph-row-root" data-graph-row="root">
-      <div class="graph-rail-column">
-        <div
-          class="graph-trunk"
-          data-graph-trunk
-          style={`left:${geometry.trunkX}px; width:${geometry.railWidth}px; top:0; height:${geometry.rootNodeY}px;`}
-        ></div>
-        <div class="graph-node" data-graph-node style={nodeOffsetStyle(NODE_CENTRE_X_TRUNK, geometry.rootNodeY)}></div>
-      </div>
-      <div
-        class="graph-row-content graph-root-content"
-        data-graph-text
-        style={`padding-top:${geometry.rootNodeY - geometry.headNodeY}px;`}
-      >
-        <span>0f21a8c</span>
-        <span class="graph-root-separator">·</span>
-        <span class="graph-root-subject">hello world</span>
-        <span class="graph-root-separator">·</span>
-        <span>Jan 2025</span>
-      </div>
-    </div>
-  );
-}
-
-function MetricsBand({ project }: { project: Project }) {
-  return (
-    <div class="commit-metrics">
-      {project.metrics.map((metric) => (
-        <div class="commit-metric">
-          <div
-            class="commit-metric-value"
-            data-commit-metric-value={metric.value}
-            data-commit-metric-suffix={metric.suffix}
-          >
-            {formatMetricValue(metric.value, metric.suffix)}
-          </div>
-          <div class="commit-metric-label">{metric.label}</div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function consoleLineModifier(line: string): string {
-  if (line.startsWith("›")) return "commit-console-line-command";
-  if (line.includes("✓")) return "commit-console-line-success";
-  return "commit-console-line-body";
-}
-
-function SourceViewer({ project }: { project: Project }) {
-  const codeLines = highlightTypeScript(project.sourceCode);
-  const stats = buildStatBars(project.commit.linesAdded, project.commit.linesRemoved);
-  const filePath = `src/${project.id}.ts`;
-
-  return (
-    <div class="commit-source">
-      <div class="commit-source-command">
-        <span class="commit-source-command-text">
-          <span class="terminal-prompt-glyph">❯</span> git show {project.commit.hash}:{filePath}
-        </span>
-        <span class="commit-source-rule" aria-hidden="true"></span>
-        <span class="commit-source-stat">
-          <span class="commit-source-bars" aria-hidden="true">
-            <span class="commit-source-bars-added">{stats.added}</span>
-            <span class="commit-source-bars-removed">{stats.removed}</span>
-          </span>
-          <span>
-            <span class="commit-source-added">+{formatLineCount(project.commit.linesAdded)}</span>{" "}
-            <span class="commit-source-removed">−{formatLineCount(project.commit.linesRemoved)}</span> ·{" "}
-            {project.commit.filesChanged} files
-          </span>
-        </span>
-      </div>
-
-      <div class="source-viewer">
-        <div class="source-viewer-title-bar">
-          <span class="source-viewer-filename">
-            <span class="source-viewer-dot" aria-hidden="true"></span>
-            {filePath}
-          </span>
-          <span class="source-viewer-language">typescript</span>
-        </div>
-
-        <div class="source-viewer-body">
-          <div class="source-viewer-line-numbers" aria-hidden="true">
-            {codeLines.map((_, index) => (
-              <div>{index + 1}</div>
-            ))}
-          </div>
-          <div class="source-viewer-code-column">
-            <div class="source-viewer-line-highlight" data-source-line-highlight aria-hidden="true"></div>
-            <div class="source-viewer-code" data-source-code>
-              {codeLines.map((code) => (
-                <div class="source-viewer-line" data-source-line>
-                  {code}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div class="source-viewer-output">
-          <div class="source-viewer-output-label">output</div>
-          <div class="commit-console" data-commit-console>
-            {project.consoleOutput.map((line) => (
-              <div class={`commit-console-line ${consoleLineModifier(line)}`} data-commit-console-line>
-                {line}
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );
@@ -244,30 +149,125 @@ function CommitRow({ project }: { project: Project }) {
   );
 }
 
-export function WorkPage() {
+function MetricsBand({ project }: { project: Project }) {
   return (
-    <div class="work-page-frame site-column site-viewport-fill">
-      <div class="work-command terminal-gutter-row">
-        <div class="terminal-prompt-glyph">❯</div>
-        <div class="work-command-line">
-          <span class="work-command-text" data-work-command>
-            {workCommandText}
-          </span>
-          <span class="caret" aria-hidden="true"></span>
+    <div class="commit-metrics">
+      {project.metrics.map((metric) => (
+        <div class="commit-metric">
+          <div
+            class="commit-metric-value"
+            data-commit-metric-value={metric.value}
+            data-commit-metric-suffix={metric.suffix}
+          >
+            {formatMetricValue(metric.value, metric.suffix)}
+          </div>
+          <div class="commit-metric-label">{metric.label}</div>
         </div>
+      ))}
+    </div>
+  );
+}
+
+function SourceViewer({ project }: { project: Project }) {
+  const codeLines = highlightTypeScript(project.sourceCode);
+  const stats = buildStatBars(project.commit.linesAdded, project.commit.linesRemoved);
+  const filePath = `src/${project.id}.ts`;
+
+  return (
+    <div class="commit-source">
+      <div class="commit-source-command">
+        <span class="commit-source-command-text">
+          <span class="terminal-prompt-glyph">❯</span> git show {project.commit.hash}:{filePath}
+        </span>
+        <span class="commit-source-rule" aria-hidden="true"></span>
+        <span class="commit-source-stat">
+          <span class="commit-source-bars" aria-hidden="true">
+            <span class="commit-source-bars-added">{stats.added}</span>
+            <span class="commit-source-bars-removed">{stats.removed}</span>
+          </span>
+          <span>
+            <span class="commit-source-added">+{formatLineCount(project.commit.linesAdded)}</span>{" "}
+            <span class="commit-source-removed">−{formatLineCount(project.commit.linesRemoved)}</span> ·{" "}
+            {project.commit.filesChanged} files
+          </span>
+        </span>
       </div>
 
-      <div class="work-git-graph" data-work-graph>
-        <HeadRow />
-        {workGraphProjectIds.map((id) => (
-          <CommitRow project={projects[id]} />
-        ))}
-        <RootRow />
-      </div>
+      <div class="source-viewer">
+        <div class="source-viewer-title-bar">
+          <span class="source-viewer-filename">
+            <span class="source-viewer-dot" aria-hidden="true"></span>
+            {filePath}
+          </span>
+          <span class="source-viewer-language">typescript</span>
+        </div>
 
-      <div class="work-footer">
-        <SiteFooter destination="personal" />
+        <div class="source-viewer-body">
+          <div class="source-viewer-line-numbers" aria-hidden="true">
+            {codeLines.map((_, index) => (
+              <div>{index + 1}</div>
+            ))}
+          </div>
+          <div class="source-viewer-code-column">
+            <div class="source-viewer-line-highlight" data-source-line-highlight aria-hidden="true"></div>
+            <div class="source-viewer-code" data-source-code>
+              {codeLines.map((code) => (
+                <div class="source-viewer-line" data-source-line>
+                  {code}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="source-viewer-output">
+          <div class="source-viewer-output-label">output</div>
+          <div class="commit-console" data-commit-console>
+            {project.consoleOutput.map((line) => (
+              <div class={`commit-console-line ${consoleLineModifier(line)}`} data-commit-console-line>
+                {line}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
+}
+
+function consoleLineModifier(line: string): string {
+  if (line.startsWith("›")) return "commit-console-line-command";
+  if (line.includes("✓")) return "commit-console-line-success";
+  return "commit-console-line-body";
+}
+
+function RootRow() {
+  return (
+    <div class="graph-row graph-row-root" data-graph-row="root">
+      <div class="graph-rail-column">
+        <div
+          class="graph-trunk"
+          data-graph-trunk
+          style={`left:${geometry.trunkX}px; width:${geometry.railWidth}px; top:0; height:${geometry.rootNodeY}px;`}
+        ></div>
+        <div class="graph-node" data-graph-node style={nodeOffsetStyle(NODE_CENTRE_X_TRUNK, geometry.rootNodeY)}></div>
+      </div>
+      <div
+        class="graph-row-content graph-root-content"
+        data-graph-text
+        style={`padding-top:${geometry.rootNodeY - geometry.headNodeY}px;`}
+      >
+        <span>0f21a8c</span>
+        <span class="graph-root-separator">·</span>
+        <span class="graph-root-subject">hello world</span>
+        <span class="graph-root-separator">·</span>
+        <span>Jan 2025</span>
+      </div>
+    </div>
+  );
+}
+
+function nodeOffsetStyle(centreX: number, centreY: number): string {
+  const half = geometry.nodeSize / 2;
+  return `left:${centreX - half}px; top:${centreY - half}px;`;
 }

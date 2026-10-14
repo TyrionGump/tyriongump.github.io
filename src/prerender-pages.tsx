@@ -20,11 +20,6 @@ import {
 /** The script that every page loads, relative to the project root. */
 export const BROWSER_ENTRY = "src/main.ts";
 
-interface SearchListing {
-  description: string;
-  url: string;
-}
-
 /** One HTML file that the build writes. `pageMetadata` lists the routes; this lists the files. */
 interface PageFile {
   htmlPath: string;
@@ -35,18 +30,59 @@ interface PageFile {
   Content: () => JSX.Element;
 }
 
-function SearchListingTags({ title, listing }: { title: string; listing: SearchListing }) {
-  return (
-    <>
-      <meta name="description" content={listing.description} />
-      <link rel="canonical" href={listing.url} />
-      <meta property="og:type" content="website" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={listing.description} />
-      <meta property="og:url" content={listing.url} />
-      <meta name="twitter:card" content="summary" />
-    </>
+interface SearchListing {
+  description: string;
+  url: string;
+}
+
+/**
+ * Every page's whole HTML, by its file path in dist/.
+ *
+ * @example
+ * { "work/index.html": "<!doctype html>…</html>", "404.html": "<!doctype html>…</html>" }
+ */
+export function prerenderPages(): Record<string, string> {
+  const files = [...pageMetadata.map(fileFor), notFoundFile];
+  return Object.fromEntries(files.map((file) => [file.htmlPath, renderPageFile(file)]));
+}
+
+function fileFor(page: PageMetadata): PageFile {
+  return {
+    htmlPath: htmlPathOf(page.path),
+    pageId: page.route,
+    title: page.title,
+    searchListing: { description: page.description, url: SITE_URL + page.path },
+    Content: pageComponents[page.route],
+  };
+}
+
+const notFoundFile: PageFile = {
+  htmlPath: "404.html",
+  pageId: notFoundPage.id,
+  title: notFoundPage.title,
+  searchListing: null,
+  Content: NotFoundPage,
+};
+
+// "/work/" -> "work/index.html"
+function htmlPathOf(urlPath: string): string {
+  return `${urlPath.slice(1)}index.html`;
+}
+
+const pageComponents: Readonly<Record<RouteName, () => JSX.Element>> = {
+  home: HomePage,
+  work: WorkPage,
+  personal: PersonalPage,
+};
+
+function renderPageFile(file: PageFile): string {
+  const page = (
+    <html lang="en" data-page={file.pageId}>
+      <PageHead file={file} />
+      <PageBody file={file} />
+    </html>
   );
+  return `<!doctype html>\n${renderToString(page)}\n`;
 }
 
 function PageHead({ file }: { file: PageFile }) {
@@ -82,6 +118,20 @@ function PageHead({ file }: { file: PageFile }) {
   );
 }
 
+function SearchListingTags({ title, listing }: { title: string; listing: SearchListing }) {
+  return (
+    <>
+      <meta name="description" content={listing.description} />
+      <link rel="canonical" href={listing.url} />
+      <meta property="og:type" content="website" />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={listing.description} />
+      <meta property="og:url" content={listing.url} />
+      <meta name="twitter:card" content="summary" />
+    </>
+  );
+}
+
 function PageBody({ file }: { file: PageFile }) {
   return (
     <body>
@@ -100,50 +150,4 @@ function PageBody({ file }: { file: PageFile }) {
       <script type="module" src={`/${BROWSER_ENTRY}`}></script>
     </body>
   );
-}
-
-function renderPageFile(file: PageFile): string {
-  const page = (
-    <html lang="en" data-page={file.pageId}>
-      <PageHead file={file} />
-      <PageBody file={file} />
-    </html>
-  );
-  return `<!doctype html>\n${renderToString(page)}\n`;
-}
-
-const pageComponents: Readonly<Record<RouteName, () => JSX.Element>> = {
-  home: HomePage,
-  work: WorkPage,
-  personal: PersonalPage,
-};
-
-// "/work/" -> "work/index.html"
-const htmlPathOf = (urlPath: string): string => `${urlPath.slice(1)}index.html`;
-
-const fileFor = (page: PageMetadata): PageFile => ({
-  htmlPath: htmlPathOf(page.path),
-  pageId: page.route,
-  title: page.title,
-  searchListing: { description: page.description, url: SITE_URL + page.path },
-  Content: pageComponents[page.route],
-});
-
-const notFoundFile: PageFile = {
-  htmlPath: "404.html",
-  pageId: notFoundPage.id,
-  title: notFoundPage.title,
-  searchListing: null,
-  Content: NotFoundPage,
-};
-
-/**
- * Every page's whole HTML, by its file path in dist/.
- *
- * @example
- * { "work/index.html": "<!doctype html>…</html>", "404.html": "<!doctype html>…</html>" }
- */
-export function prerenderPages(): Record<string, string> {
-  const files = [...pageMetadata.map(fileFor), notFoundFile];
-  return Object.fromEntries(files.map((file) => [file.htmlPath, renderPageFile(file)]));
 }
