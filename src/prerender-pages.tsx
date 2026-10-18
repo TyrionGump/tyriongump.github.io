@@ -11,6 +11,7 @@ import { WorkPage } from "./pages/work/work-page";
 import {
   notFoundPage,
   pageMetadata,
+  routeHref,
   SITE_URL,
   type PageId,
   type PageMetadata,
@@ -48,11 +49,11 @@ export function prerenderPages(): Record<string, string> {
 
 function fileFor(page: PageMetadata): PageFile {
   return {
-    htmlPath: htmlPathOf(page.path),
-    pageId: page.route,
+    htmlPath: htmlPathOf(routeHref(page.id)),
+    pageId: page.id,
     title: page.title,
-    searchListing: { description: page.description, url: SITE_URL + page.path },
-    Content: pageComponents[page.route],
+    searchListing: { description: page.description, url: SITE_URL + routeHref(page.id) },
+    Content: pageComponents[page.id],
   };
 }
 

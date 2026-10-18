@@ -14,12 +14,12 @@ export function SiteNavigation({ currentPageId }: { currentPageId: PageId }) {
         </a>
         <div class="site-navigation-links">
           {pageMetadata
-            .filter((page) => page.route !== defaultRouteName)
+            .filter((page) => page.id !== defaultRouteName)
             .map((page) => (
               <a
                 class="site-navigation-link"
-                href={routeHref(page.route)}
-                aria-current={page.route === currentPageId ? "page" : "false"}
+                href={routeHref(page.id)}
+                aria-current={page.id === currentPageId ? "page" : "false"}
               >
                 {page.label}
               </a>

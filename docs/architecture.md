@@ -19,8 +19,9 @@ dist/404.html              served by GitHub Pages for any unknown path
 The repository has no HTML files. The build makes them. Each file names its page
 with `<html data-page="…">`, and `main.ts` reads it to add the page's behaviour.
 
-[`src/content/page-metadata.ts`](../src/content/page-metadata.ts) is the list of pages. Each entry has a
-route, a path, a label, a title and a description. These come from that list:
+[`src/content/page-metadata.ts`](../src/content/page-metadata.ts) is the list of pages. Each entry has an
+id, a label, a title and a description. A page's URL follows from its id: `work`
+is at `/work/`, and Home is at `/`. These come from that list:
 
 - the navigation, the footers and the Home menu;
 - the console's page commands and its `help`;

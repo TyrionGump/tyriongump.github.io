@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pageMetadata, SITE_URL } from "./content/page-metadata";
+import { pageMetadata, routeHref, SITE_URL } from "./content/page-metadata";
 import { BROWSER_ENTRY, prerenderPages } from "./prerender-pages";
 
 const files = prerenderPages();
@@ -37,24 +37,24 @@ describe("the page files", () => {
 describe("each page's head", () => {
   it("gives every page its own title, description and canonical URL", () => {
     for (const page of pageMetadata) {
-      const head = headOf(page.route);
+      const head = headOf(page.id);
       expect(head).toContain(`<title>${page.title}</title>`);
-      expect(head).toContain(`<link rel="canonical" href="${SITE_URL}${page.path}"/>`);
-      expect(head).toContain(`<meta property="og:url" content="${SITE_URL}${page.path}"/>`);
+      expect(head).toContain(`<link rel="canonical" href="${SITE_URL}${routeHref(page.id)}"/>`);
+      expect(head).toContain(`<meta property="og:url" content="${SITE_URL}${routeHref(page.id)}"/>`);
     }
     expect(new Set(pageMetadata.map((page) => page.title)).size).toBe(pageMetadata.length);
   });
 
   // Imported from script instead, the dev server paints the page before its styles arrive.
   it("links the stylesheet from every page's head", () => {
-    for (const pageId of [...pageMetadata.map((page) => page.route), "not-found"]) {
+    for (const pageId of [...pageMetadata.map((page) => page.id), "not-found"]) {
       expect(headOf(pageId)).toContain('<link rel="stylesheet" href="/src/styles/index.css"/>');
     }
   });
 
   // Escaped as text, the quotes become &quot; and the script fails, so no page gets the class.
   it("adds the js-enabled class with a script that is not escaped", () => {
-    for (const pageId of [...pageMetadata.map((page) => page.route), "not-found"]) {
+    for (const pageId of [...pageMetadata.map((page) => page.id), "not-found"]) {
       expect(headOf(pageId)).toContain('<script>document.documentElement.classList.add("js-enabled");</script>');
     }
   });
