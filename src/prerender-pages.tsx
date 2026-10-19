@@ -1,9 +1,7 @@
 import { renderToString } from "preact-render-to-string";
 import type { JSX } from "preact";
 
-import { ConsoleOverlay } from "./components/console/console-overlay";
-import { SiteNavigation } from "./components/navigation/site-navigation";
-import { ScrollProgressRing } from "./components/scroll-ring/scroll-progress-ring";
+import { SiteShell } from "./components/site-shell/site-shell";
 import { HomePage } from "./pages/home/home-page";
 import { NotFoundPage } from "./pages/not-found/not-found-page";
 import { PersonalPage } from "./pages/personal/personal-page";
@@ -128,18 +126,9 @@ function PageHead({ title, description, canonicalUrl }: Pick<PageFile, "title" |
 function PageBody({ pageId, Content }: Pick<PageFile, "pageId" | "Content">) {
   return (
     <body>
-      <a class="skip-link" href="#main">
-        Skip to content
-      </a>
-      <div class="site-shell">
-        <SiteNavigation currentPageId={pageId} />
-        <main class="site-page" id="main" tabindex={-1}>
-          <Content />
-        </main>
-      </div>
-      {/* Outside .site-shell: its overflow clip can also clip fixed descendants. */}
-      <ConsoleOverlay />
-      <ScrollProgressRing />
+      <SiteShell currentPageId={pageId}>
+        <Content />
+      </SiteShell>
       <script type="module" src={`/${BROWSER_ENTRY}`}></script>
     </body>
   );

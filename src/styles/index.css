@@ -13,6 +13,7 @@
 @import "./terminal-primitives.css";
 
 /* Components in the page flow. */
+@import "../components/site-shell/site-shell.css";
 @import "../components/navigation/site-navigation.css";
 @import "../components/footer/site-footer.css";
 

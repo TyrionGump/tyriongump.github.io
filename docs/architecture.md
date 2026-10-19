@@ -155,8 +155,8 @@ src/
   lib/          DOM helpers, CleanupScope, session store, navigate-to, and
                 motion/. Knows nothing about this site.
   content/      the site's text and data, including the page list
-  components/   pieces of UI that the site reuses: navigation, footer,
-                console, scroll ring
+  components/   pieces of UI that the site reuses: the site shell around every
+                page, navigation, footer, console, scroll ring
   pages/        one folder per page: home/, work/, personal/, not-found/
   styles/       tokens, reset, keyframes, layout, and the cascade list
 tests/e2e/      Playwright tests, run against the production build
