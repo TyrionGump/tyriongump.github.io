@@ -26,14 +26,10 @@ interface PageFile {
   htmlPath: string;
   pageId: PageId;
   title: string;
-  /** null keeps the page out of search results. */
-  searchListing: SearchListing | null;
-  Content: () => JSX.Element;
-}
-
-interface SearchListing {
   description: string;
-  url: string;
+  /** The page's one official address. null keeps the page out of search results and link previews. */
+  canonicalUrl: string | null;
+  Content: () => JSX.Element;
 }
 
 /**
@@ -52,7 +48,8 @@ function fileFor(page: PageMetadata): PageFile {
     htmlPath: htmlPathOf(routeHref(page.id)),
     pageId: page.id,
     title: page.title,
-    searchListing: { description: page.description, url: SITE_URL + routeHref(page.id) },
+    description: page.description,
+    canonicalUrl: SITE_URL + routeHref(page.id),
     Content: pageComponents[page.id],
   };
 }
@@ -61,7 +58,8 @@ const notFoundFile: PageFile = {
   htmlPath: "404.html",
   pageId: notFoundPage.id,
   title: notFoundPage.title,
-  searchListing: null,
+  description: notFoundPage.description,
+  canonicalUrl: null,
   Content: NotFoundPage,
 };
 
@@ -79,21 +77,29 @@ const pageComponents: Readonly<Record<RouteName, () => JSX.Element>> = {
 function renderPageFile(file: PageFile): string {
   const page = (
     <html lang="en" data-page={file.pageId}>
-      <PageHead file={file} />
-      <PageBody file={file} />
+      <PageHead title={file.title} description={file.description} canonicalUrl={file.canonicalUrl} />
+      <PageBody pageId={file.pageId} Content={file.Content} />
     </html>
   );
   return `<!doctype html>\n${renderToString(page)}\n`;
 }
 
-function PageHead({ file }: { file: PageFile }) {
+function PageHead({ title, description, canonicalUrl }: Pick<PageFile, "title" | "description" | "canonicalUrl">) {
   return (
     <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>{file.title}</title>
-      {file.searchListing ? (
-        <SearchListingTags title={file.title} listing={file.searchListing} />
+      <title>{title}</title>
+      <meta name="description" content={description} />
+      {canonicalUrl ? (
+        <>
+          <link rel="canonical" href={canonicalUrl} />
+          <meta property="og:type" content="website" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonicalUrl} />
+          <meta name="twitter:card" content="summary" />
+        </>
       ) : (
         <meta name="robots" content="noindex" />
       )}
@@ -119,30 +125,16 @@ function PageHead({ file }: { file: PageFile }) {
   );
 }
 
-function SearchListingTags({ title, listing }: { title: string; listing: SearchListing }) {
-  return (
-    <>
-      <meta name="description" content={listing.description} />
-      <link rel="canonical" href={listing.url} />
-      <meta property="og:type" content="website" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={listing.description} />
-      <meta property="og:url" content={listing.url} />
-      <meta name="twitter:card" content="summary" />
-    </>
-  );
-}
-
-function PageBody({ file }: { file: PageFile }) {
+function PageBody({ pageId, Content }: Pick<PageFile, "pageId" | "Content">) {
   return (
     <body>
       <a class="skip-link" href="#main">
         Skip to content
       </a>
       <div class="site-shell">
-        <SiteNavigation currentPageId={file.pageId} />
+        <SiteNavigation currentPageId={pageId} />
         <main class="site-page" id="main" tabindex={-1}>
-          <file.Content />
+          <Content />
         </main>
       </div>
       {/* Outside .site-shell: its overflow clip can also clip fixed descendants. */}
