@@ -1,6 +1,6 @@
-import { CleanupScope } from "../../lib/cleanup-scope";
-import { findAllElements, findElement } from "../../lib/dom-queries";
-import { animateStyle } from "../../lib/motion/animate-style";
+import { CleanupScope } from "#lib/cleanup-scope";
+import { findAllElements, findElement } from "#lib/dom-queries";
+import { animateStyle } from "#lib/motion/animate-style";
 import { BRANCH_CURVE_START_Y, graphGeometry as geometry, strokeDurationMs } from "./graph-geometry";
 
 const DELAY_AFTER_HEAD_NODE_MS = 120;
@@ -14,7 +14,7 @@ const TRUNK_UNDRAWN = "scaleY(0)";
 const TRUNK_DRAWN = "scaleY(1)";
 
 export interface GraphDrawController {
-  /** Does nothing after the first call or after a snap. */
+  /** Draws the graph row by row. Does nothing after the first call or after `snapToFinalState()`. */
   play(): void;
   snapToFinalState(): void;
   /** Call after a row's height changes: the trunk is a fixed-length dash and does not follow. */
@@ -94,6 +94,7 @@ export function createGraphDrawSequence(graphRoot: HTMLElement, parentScope: Cle
   }
 
   async function drawEveryRow(): Promise<void> {
+    // A sum of fixed durations would run ahead of the stroke, or need padding that shows as a pause.
     /* oxlint-disable no-await-in-loop -- each row starts when the stroke above it ends */
     for (const row of rows) {
       const kind = row.dataset["graphRow"];

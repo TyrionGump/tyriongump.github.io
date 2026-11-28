@@ -1,8 +1,8 @@
-import type { CleanupScope } from "../../lib/cleanup-scope";
-import { typeTextIntoElement, type TypingSpeed } from "../../lib/motion/type-into-element";
-import { homeIntroCommand, homeMenuCommand } from "../../content/home-page-content";
-import { requireElement } from "../../lib/dom-queries";
-import { appendElement, forceStyleReflow } from "../../lib/dom-rendering";
+import type { CleanupScope } from "#lib/cleanup-scope";
+import { typeTextIntoElement, type TypingSpeed } from "#lib/motion/type-into-element";
+import { homeIntroCommand, homeMenuCommand } from "#content/home-page-content";
+import { requireElement } from "#lib/dom-queries";
+import { appendElement, forceStyleReflow } from "#lib/dom-rendering";
 import { HomeCommandLine, HomeIntroOutput, HomeNavigationMenu } from "./home-page";
 
 const INTRO_COMMAND_TYPING_SPEED: TypingSpeed = { minimumDelayMs: 36, maximumDelayMs: 70 };
@@ -15,8 +15,8 @@ const DELAY_BEFORE_FOLLOW_UP_COMMAND_MS = 220;
 const DELAY_BEFORE_MENU_APPEARS_MS = 260;
 
 /**
- * Resolves with the live menu. Every wait goes through `scope`, so disposing it
- * leaves the promise pending and the rest of the sequence never runs.
+ * Types the Home intro into `stage` and resolves with the menu that the visitor can use. If `scope` is disposed
+ * first, the promise never resolves and the rest of the sequence never runs.
  */
 export async function playHomeIntroSequence(stage: HTMLElement, scope: CleanupScope): Promise<HTMLElement> {
   const introCommandLine = appendElement(stage, <HomeCommandLine command={homeIntroCommand} />);

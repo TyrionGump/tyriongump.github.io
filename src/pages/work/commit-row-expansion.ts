@@ -1,12 +1,12 @@
-import { CleanupScope } from "../../lib/cleanup-scope";
-import { holdElementInPlace, type ScrollAnchor } from "../../lib/motion/hold-element-in-place";
-import type { ProjectId } from "../../content/projects";
-import { findAllElements, findElement, requireElement } from "../../lib/dom-queries";
-import { forceStyleReflow } from "../../lib/dom-rendering";
+import { CleanupScope } from "#lib/cleanup-scope";
+import { holdElementInPlace, type ScrollAnchor } from "#lib/motion/hold-element-in-place";
+import type { ProjectId } from "#content/projects";
+import { findAllElements, findElement, requireElement } from "#lib/dom-queries";
+import { forceStyleReflow } from "#lib/dom-rendering";
 import { playCommitDetailSequence, showCommitDetail } from "./commit-detail-sequence";
 import type { GraphDrawController } from "./graph-draw-sequence";
 
-/** Slack so a late reflow cannot clip the content. */
+/** Extra height added to the measured content, so a small later layout change does not cut off its bottom. */
 const BODY_HEIGHT_SLACK_PX = 48;
 const ANCHOR_DURATION_MS = 1500;
 
@@ -28,8 +28,9 @@ export function mountCommitExpansion(
   scope.onDispose(() => detailScope?.dispose());
 
   /**
-   * Returns false when the body cannot be measured. A body that is not laid out
-   * reports 0, and writing that would collapse an open commit.
+   * Sets an open row's body `max-height` to fit its content. Returns false and changes nothing when the row
+   * is not open or the body cannot be measured. A body that is not laid out reports 0, and writing that would
+   * collapse an open commit.
    */
   const fitBody = (body: HTMLElement): boolean => {
     if (!body.offsetParent) return false;
@@ -45,11 +46,6 @@ export function mountCommitExpansion(
 
     body.style.maxHeight = `${contentHeight + BODY_HEIGHT_SLACK_PX}px`;
     return true;
-  };
-
-  const collapseBody = (body: HTMLElement, animated: boolean): void => {
-    if (animated) body.classList.add("is-collapsing");
-    body.style.maxHeight = "0px";
   };
 
   const setOpen = (nextId: ProjectId | null, animate: boolean): void => {
@@ -98,11 +94,7 @@ export function mountCommitExpansion(
         inner.classList.remove("is-entering");
       }
 
-      playCommitDetailSequence({
-        row,
-        scope: detailScope,
-        onContentGrew: () => fitBody(body),
-      });
+      playCommitDetailSequence({ row, scope: detailScope, onContentGrew: () => fitBody(body) });
     }
   };
 
@@ -123,8 +115,8 @@ export function mountCommitExpansion(
       options.onOpenCommitChange(nextId);
 
       if (previousId !== null && previousId !== id) {
-        // Switching: the old body collapsed at once and moved this row. Correct for
-        // it now, so the anchor starts from a still target.
+        // Another commit was open. Its body collapsed at once and moved this row. Correct for
+        // that now, so the anchor starts from a still target.
         const maximumScrollY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
         const corrected = window.scrollY + head.getBoundingClientRect().top - holdTop;
         window.scrollTo(0, Math.max(0, Math.min(maximumScrollY, corrected)));
@@ -134,7 +126,7 @@ export function mountCommitExpansion(
     });
   }
 
-  // Any scroll input from the reader stops the anchor.
+  // Any scroll input from the visitor stops the anchor.
   for (const eventName of ["wheel", "touchstart", "keydown"]) {
     scope.addEventListener(window, eventName, () => scrollAnchor?.abort(), { passive: true });
   }
@@ -154,10 +146,15 @@ export function mountCommitExpansion(
 
   scope.addEventListener(window, "resize", refitOpenCommit);
 
-  // The markup ships expanded so it reads without JavaScript. Collapse it now.
+  // The prerendered HTML shows every commit expanded, so it reads without JavaScript. Collapse it now.
   setOpen(options.initialOpenCommitId, false);
 }
 
 function commitIdOf(row: HTMLElement): ProjectId {
   return row.dataset["commit"] as ProjectId;
+}
+
+function collapseBody(body: HTMLElement, animated: boolean): void {
+  if (animated) body.classList.add("is-collapsing");
+  body.style.maxHeight = "0px";
 }

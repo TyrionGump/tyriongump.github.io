@@ -1,17 +1,22 @@
-// Corrects every frame because layout keeps moving after the first one. Reads the real
-// `scrollY` each frame because the browser clamps scroll when the page shrinks.
+// The hold corrects the scroll every frame, because the layout keeps moving after the first frame.
+// It reads the real `scrollY` each frame, because the browser clamps the scroll when the page gets shorter.
 
-import type { CleanupScope } from "../cleanup-scope";
+import type { CleanupScope } from "#lib/cleanup-scope";
 import { prefersReducedMotion } from "./motion-preference";
 
+/** The share of the remaining distance that each frame scrolls. */
 const FOLLOW_FACTOR = 0.28;
-/** Below this, snap, or it creeps forever. */
+/** When the remaining distance is below this, jump to the target. Otherwise the steps shrink and never arrive. */
 const SNAP_THRESHOLD_PX = 0.4;
 
 export interface ScrollAnchor {
   abort(): void;
 }
 
+/**
+ * Keeps `element` at `viewportOffsetPx` below the top of the window for `durationMs`, while the content
+ * above it changes height. Call `abort()` on the result to stop early.
+ */
 export function holdElementInPlace(
   element: HTMLElement,
   viewportOffsetPx: number,
@@ -21,7 +26,7 @@ export function holdElementInPlace(
   let aborted = false;
   let frameHandle: number | null = null;
   const startedAt = performance.now();
-  // Reduced motion still needs the hold; it just arrives at once.
+  // Reduced motion still needs the hold, but each correction applies in full at once.
   const followFactor = prefersReducedMotion() ? 1 : FOLLOW_FACTOR;
 
   const release = (): void => {

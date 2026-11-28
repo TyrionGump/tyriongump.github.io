@@ -1,9 +1,9 @@
-import { siteIdentity } from "../../content/site-identity";
-import { defaultRouteName, routeHref, pageMetadata, type PageId } from "../../content/page-metadata";
+import { siteIdentity } from "#content/site-identity";
+import { defaultRouteName, routeHref, pageMetadata, type PageId } from "#content/page-metadata";
 
 export const SITE_NAVIGATION_SELECTOR = "[data-site-navigation]";
 
-/** Marks the link to the current page. The 404 page has no link, so nothing is marked there. */
+/** Marks the link to the current page. Home's only link is the logo, which is never marked. The 404 page has no link. */
 export function SiteNavigation({ currentPageId }: { currentPageId: PageId }) {
   return (
     <header class="site-navigation" data-site-navigation>

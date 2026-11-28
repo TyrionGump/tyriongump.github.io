@@ -6,11 +6,11 @@ import {
   personalByline,
   personalHero,
   type ProseSegment,
-} from "../../content/personal-page-content";
-import { projectsNewestFirst } from "../../content/projects";
-import { siteIdentity } from "../../content/site-identity";
-import { routeHref } from "../../content/page-metadata";
-import { SiteFooter } from "../../components/footer/site-footer";
+} from "#content/personal-page-content";
+import { projectsNewestFirst } from "#content/projects";
+import { siteIdentity } from "#content/site-identity";
+import { routeHref } from "#content/page-metadata";
+import { SiteFooter } from "#components/footer/site-footer";
 
 export function PersonalPage() {
   return (

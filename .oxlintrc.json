@@ -1,12 +1,11 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["import"],
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
     "perf": "error"
   },
-  "ignorePatterns": ["dist", "public"],
   "rules": {
     "import/no-cycle": [
       "error",
@@ -14,9 +13,42 @@
         "ignoreTypes": false
       }
     ],
-    "import/no-unassigned-import": "error"
+    "import/no-unassigned-import": "error",
+    "import/no-relative-parent-imports": "error",
+    "typescript/consistent-type-imports": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "regex": "/\\.\\./",
+            "message": "No \"..\" in import paths, such as \"./x/../../y\"."
+          }
+        ]
+      }
+    ]
   },
   "overrides": [
+    {
+      "files": ["src/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\./.*/",
+                "message": "Files directly in src/ do not import \"./folder/…\". Use the file's # name from package.json."
+              },
+              {
+                "regex": "/\\.\\./",
+                "message": "No \"..\" in import paths, such as \"#lib/../pages/x\". Use the file's # name."
+              }
+            ]
+          }
+        ]
+      }
+    },
     {
       "files": ["src/lib/**"],
       "rules": {
@@ -25,12 +57,12 @@
           {
             "patterns": [
               {
-                "regex": "(\\.\\./)+(src/)?(content|components|pages|styles)/",
-                "message": "lib/ is the floor: it knows nothing about this site."
+                "regex": "^#(content|components|pages)/",
+                "message": "lib/ does not import #content/, #components/ or #pages/. Pass the value in as an argument."
               },
               {
-                "regex": "(\\.\\./)+(src/)?(main|prerender-pages|mount-page-transitions)$",
-                "message": "lib/ is the floor: it knows nothing about this site."
+                "regex": "/\\.\\./",
+                "message": "No \"..\" in import paths, such as \"#lib/../pages/x\". Use the file's # name."
               }
             ]
           }
@@ -45,8 +77,12 @@
           {
             "patterns": [
               {
-                "regex": "^\\.\\./",
-                "message": "content/ is data: it imports nothing outside content/."
+                "regex": "^#",
+                "message": "content/ holds only data and imports no # name. Do the work in the page that uses the data."
+              },
+              {
+                "regex": "/\\.\\./",
+                "message": "No \"..\" in import paths, such as \"./x/../../y\"."
               }
             ]
           }
@@ -54,63 +90,23 @@
       }
     },
     {
-      "files": ["src/components/**"],
+      "files": ["src/components/**", "src/pages/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "regex": "(\\.\\./)+(src/)?pages/",
-                "message": "A component may not depend on a page."
+                "regex": "^#pages/",
+                "message": "Components and pages do not import a page. Move shared parts into components/."
               },
               {
-                "regex": "(\\.\\./)+(src/)?(main|prerender-pages|mount-page-transitions)$",
-                "message": "Components sit below the files that put the site together."
+                "regex": "^#.*/mount-",
+                "message": "Components and pages do not import mount-* files. Only the files directly in src/ start them."
               },
               {
-                "regex": "(\\.\\./)+([^/.]+/)+mount-",
-                "message": "mount-* are wired only in main.ts. Components may be composed freely."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["src/pages/**"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "regex": "^\\.\\./[^./][^/]*/",
-                "message": "A page may not import another page."
-              },
-              {
-                "regex": "(\\.\\./)+(src/)?(main|prerender-pages|mount-page-transitions)$",
-                "message": "Pages sit below the files that put the site together."
-              },
-              {
-                "regex": "(\\.\\./)+([^/.]+/)+mount-",
-                "message": "mount-* are wired only in main.ts. Components may be composed freely."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["src/prerender-*.tsx", "src/mount-*.ts"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "regex": "^\\./([^/.]+/)*mount-",
-                "message": "mount-* are wired only in main.ts. Components may be composed freely."
+                "regex": "/\\.\\./",
+                "message": "No \"..\" in import paths, such as \"#lib/../pages/x\". Use the file's # name."
               }
             ]
           }
@@ -125,8 +121,12 @@
           {
             "patterns": [
               {
-                "regex": "(\\.\\./)*src/",
+                "regex": "^#",
                 "message": "vite-plugins/ imports nothing from src/. vite.config.ts passes in what a plugin needs."
+              },
+              {
+                "regex": "/\\.\\./",
+                "message": "No \"..\" in import paths, such as \"./x/../../y\"."
               }
             ]
           }

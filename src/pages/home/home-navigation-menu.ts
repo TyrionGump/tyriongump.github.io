@@ -1,6 +1,6 @@
-import type { CleanupScope } from "../../lib/cleanup-scope";
-import { findAllElements } from "../../lib/dom-queries";
-import { navigateTo } from "../../lib/navigate-to";
+import type { CleanupScope } from "#lib/cleanup-scope";
+import { findAllElements } from "#lib/dom-queries";
+import { navigateTo } from "#lib/navigate-to";
 
 const INTERACTIVE_ELEMENTS =
   'a[href], button, input, select, textarea, [contenteditable]:not([contenteditable="false"])';
@@ -22,7 +22,7 @@ export function activateHomeNavigationMenu(menu: HTMLElement, scope: CleanupScop
       selectedIndex = index;
       paintSelection();
     });
-    // Keep the highlight on the focused option when someone tabs through.
+    // Keep the highlight on the focused option when the visitor tabs through.
     scope.addEventListener(option, "focus", () => {
       selectedIndex = index;
       paintSelection();

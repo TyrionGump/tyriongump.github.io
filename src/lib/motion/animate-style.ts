@@ -1,4 +1,4 @@
-import type { CleanupScope } from "../cleanup-scope";
+import type { CleanupScope } from "#lib/cleanup-scope";
 
 export type AnimatedProperty = "transform" | "strokeDashoffset";
 
@@ -24,7 +24,7 @@ export function animateStyle(
       () => {
         if (!scope.isDisposed) resolve();
       },
-      // Rejects only on cancel, which only a disposed scope does.
+      // `finished` rejects only when the animation is cancelled, and only a disposed scope cancels it.
       () => {},
     );
   });

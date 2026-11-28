@@ -1,10 +1,11 @@
-import { CleanupScope, type CleanupFunction } from "../../lib/cleanup-scope";
-import { prefersReducedMotion } from "../../lib/motion/motion-preference";
-import { findElement, requireElement } from "../../lib/dom-queries";
+import { CleanupScope, type CleanupFunction } from "#lib/cleanup-scope";
+import { prefersReducedMotion } from "#lib/motion/motion-preference";
+import { findElement, requireElement } from "#lib/dom-queries";
 import { SCROLL_RING_CIRCUMFERENCE } from "./scroll-progress-ring";
 
+/** The ring shows only on pages that can scroll further than this share of the window height. */
 const MINIMUM_TRAVEL_RATIO = 0.6;
-/** Ignore the first few pixels so the ring does not flicker at rest. */
+/** The ring stays hidden until the page has scrolled this far, so it does not flicker near the top. */
 const MINIMUM_SCROLL_PX = 12;
 
 export function mountScrollProgressRing(): CleanupFunction {

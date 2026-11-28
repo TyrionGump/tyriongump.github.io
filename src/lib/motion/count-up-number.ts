@@ -1,6 +1,4 @@
-// Pair with `font-variant-numeric: tabular-nums`, or the digits jitter as they change width.
-
-import type { CleanupScope } from "../cleanup-scope";
+import type { CleanupScope } from "#lib/cleanup-scope";
 import { prefersReducedMotion } from "./motion-preference";
 
 export interface CountUpOptions {
@@ -11,6 +9,10 @@ export interface CountUpOptions {
   readonly scope: CleanupScope;
 }
 
+/**
+ * Counts the element's text up from 0 to `targetValue` over `durationMs`. Pair it with
+ * `font-variant-numeric: tabular-nums`, or the digits jitter as they change width.
+ */
 export function countUpNumber(options: CountUpOptions): void {
   const { element, targetValue, durationMs, formatValue, scope } = options;
 

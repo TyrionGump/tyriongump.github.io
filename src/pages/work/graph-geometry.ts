@@ -1,4 +1,5 @@
-// Used by the build-time markup and by the browser draw code, so no DOM.
+// The build code that writes the prerendered HTML and the browser's draw code both use this file, so it does
+// not touch the DOM.
 
 export const graphGeometry = {
   trunkX: 12,
@@ -11,6 +12,7 @@ export const graphGeometry = {
   rowBottomPadding: 56,
   nodeSize: 11,
 
+  /** Every stroke, the curve included, is timed from its length at this speed, so the pen moves at one steady speed. */
   penSpeedPxPerMs: 0.46,
 
   /** The trunk is a dash re-cut to each row's height, so this must exceed any row height. */

@@ -1,6 +1,6 @@
 // Use `textContent`, never `innerHTML`: a partly typed string could open a tag it never closes.
 
-import type { CleanupScope } from "../cleanup-scope";
+import type { CleanupScope } from "#lib/cleanup-scope";
 import { prefersReducedMotion } from "./motion-preference";
 
 export interface TypingSpeed {
@@ -14,7 +14,10 @@ export interface TypeTextOptions {
   readonly startDelayMs?: number;
 }
 
-/** Never settles if the scope is disposed mid-flight, which abandons the awaiting sequence. */
+/**
+ * Types `text` into the element one character at a time. If the scope is disposed first, the promise never
+ * resolves, so the code that awaits it stops there.
+ */
 export async function typeTextIntoElement(element: HTMLElement, text: string, options: TypeTextOptions): Promise<void> {
   if (prefersReducedMotion()) {
     element.textContent = text;

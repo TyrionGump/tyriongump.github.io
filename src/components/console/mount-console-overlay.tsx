@@ -1,11 +1,11 @@
 import type { JSX } from "preact";
 
-import { CleanupScope, type CleanupFunction } from "../../lib/cleanup-scope";
-import { navigateTo } from "../../lib/navigate-to";
-import { routeHref, type RouteName } from "../../content/page-metadata";
-import { findAllElements, requireElement } from "../../lib/dom-queries";
-import { appendElement } from "../../lib/dom-rendering";
-import { readSessionValue, writeSessionValue } from "../../lib/session-store";
+import { CleanupScope, type CleanupFunction } from "#lib/cleanup-scope";
+import { navigateTo } from "#lib/navigate-to";
+import { routeHref, type RouteName } from "#content/page-metadata";
+import { findAllElements, requireElement } from "#lib/dom-queries";
+import { appendElement } from "#lib/dom-rendering";
+import { readSessionValue, writeSessionValue } from "#lib/session-store";
 import { runConsoleCommand, type ConsoleCommandContext } from "./console-commands";
 import { createConsoleVitals } from "./console-vitals";
 
@@ -13,7 +13,7 @@ const HISTORY_SESSION_KEY = "console-history";
 const MAXIMUM_HISTORY_LENGTH = 50;
 
 export interface ConsoleOverlayController {
-  /** Call after new markup arrives, so its triggers show whether the console is open. */
+  /** Call after swup swaps in new page markup, so its console triggers show whether the console is open. */
   syncTriggers(): void;
   dispose: CleanupFunction;
 }
@@ -138,6 +138,7 @@ export function mountConsoleOverlay(): ConsoleOverlayController {
         <span class="console-echo-text">{trimmed}</span>
       </div>,
     );
+    // The whole reply appears in one step, as a real shell prints its output.
     appendLines(runConsoleCommand(trimmed, context));
     appendElement(output, <div class="console-gap"></div>);
     setStatus(`exec ${trimmed}`);

@@ -1,11 +1,8 @@
-// The code cascade waits until the source viewer is visible: it sits below the
-// fold, and a cascade that ran off-screen would never be seen.
-
-import { CleanupScope } from "../../lib/cleanup-scope";
-import { countUpNumber } from "../../lib/motion/count-up-number";
-import { prefersReducedMotion } from "../../lib/motion/motion-preference";
-import { runWhenVisible } from "../../lib/motion/run-when-visible";
-import { findAllElements, findElement } from "../../lib/dom-queries";
+import type { CleanupScope } from "#lib/cleanup-scope";
+import { countUpNumber } from "#lib/motion/count-up-number";
+import { prefersReducedMotion } from "#lib/motion/motion-preference";
+import { runWhenVisible } from "#lib/motion/run-when-visible";
+import { findAllElements, findElement } from "#lib/dom-queries";
 import { formatMetricValue } from "./commit-formatting";
 
 const COUNT_UP_DURATION_MS = 1100;
@@ -14,13 +11,13 @@ const CODE_CASCADE_STEP_MS = 40;
 const CONSOLE_START_MS = 130;
 const CONSOLE_STEP_MS = 150;
 
-/** Used while the viewer is not laid out and reports a height of 0. */
+/** The height of one code line, used while the viewer is not laid out and reports 0. */
 const FALLBACK_LINE_HEIGHT_PX = 21;
 
 export interface CommitDetailOptions {
   readonly row: HTMLElement;
   readonly scope: CleanupScope;
-  /** Called when the sequence adds height the row's `max-height` does not cover yet. */
+  /** Called when the sequence adds height that the row's `max-height` does not cover yet. */
   readonly onContentGrew: () => void;
 }
 
@@ -42,7 +39,7 @@ export function playCommitDetailSequence(options: CommitDetailOptions): void {
     return;
   }
 
-  // Reset here, not in the markup, so the baked HTML reads fine without JavaScript.
+  // Reset here, not in the markup, so the prerendered HTML reads fine without JavaScript.
   for (const line of [...codeLines, ...consoleLines]) line.classList.remove("is-revealed");
   if (lineHighlight) lineHighlight.classList.remove("is-active");
 
@@ -74,6 +71,8 @@ export function playCommitDetailSequence(options: CommitDetailOptions): void {
     });
   };
 
+  // The code viewer starts below the visible part of the page, so its lines appear one by one only once it
+  // scrolls into view. Otherwise the animation would play unseen.
   runWhenVisible(codeBlock, { threshold: 0.15, fallbackAfterMs: 1200 }, scope, play);
 }
 

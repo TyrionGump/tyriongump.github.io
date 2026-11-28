@@ -1,6 +1,6 @@
-import { projects, workGraphProjectIds, type Project } from "../../content/projects";
-import { workCommandText, workHeadlineLines, workIntro } from "../../content/work-page-content";
-import { SiteFooter } from "../../components/footer/site-footer";
+import { projects, workGraphProjectIds, type Project } from "#content/projects";
+import { workCommandText, workHeadlineLines, workIntro } from "#content/work-page-content";
+import { SiteFooter } from "#components/footer/site-footer";
 import { buildStatBars, formatLineCount, formatMetricValue } from "./commit-formatting";
 import { buildBranchCurvePath, buildTrunkPath, graphGeometry as geometry } from "./graph-geometry";
 import { highlightTypeScript } from "./typescript-highlighter";

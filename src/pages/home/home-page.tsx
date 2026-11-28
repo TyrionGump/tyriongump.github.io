@@ -5,8 +5,8 @@ import {
   homeMenuDescriptions,
   homeMenuPrompt,
   type TerminalOutputLine,
-} from "../../content/home-page-content";
-import { routeHref, routeNames } from "../../content/page-metadata";
+} from "#content/home-page-content";
+import { routeHref, routeNames } from "#content/page-metadata";
 
 export function HomePage() {
   return (
@@ -69,7 +69,7 @@ function OutputLine({ line }: { line: TerminalOutputLine }) {
   if (line.kind === "blank-line") {
     return <div class="home-terminal-blank-line" aria-hidden="true"></div>;
   }
-  // The greeting is Home's only h1, so assistive tech gets a page title.
+  // The greeting is Home's only h1, so screen readers get a main heading.
   if (line.role === "greeting") {
     return <h1 class="home-terminal-line home-terminal-line-greeting">{line.text}</h1>;
   }

@@ -1,4 +1,4 @@
-import type { CleanupScope } from "../../lib/cleanup-scope";
+import type { CleanupScope } from "#lib/cleanup-scope";
 
 const SLOW_SAMPLE_INTERVAL_MS = 1000;
 

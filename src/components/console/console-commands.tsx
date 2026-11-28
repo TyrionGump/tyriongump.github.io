@@ -1,9 +1,9 @@
 import type { ComponentChildren, JSX } from "preact";
 
-import { nowEntries } from "../../content/personal-page-content";
-import { projectIds, projects, type ProjectId } from "../../content/projects";
-import { siteIdentity, technologies } from "../../content/site-identity";
-import { routeNames, type RouteName } from "../../content/page-metadata";
+import { nowEntries } from "#content/personal-page-content";
+import { projectIds, projects, type ProjectId } from "#content/projects";
+import { siteIdentity, technologies } from "#content/site-identity";
+import { routeNames, type RouteName } from "#content/page-metadata";
 
 export interface ConsoleCommandContext {
   clearOutput(): void;

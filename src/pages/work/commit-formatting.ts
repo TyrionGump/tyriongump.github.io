@@ -1,9 +1,9 @@
-// Used by the build-time markup and by the browser count-up, which must end on
-// the same string. No DOM.
+// The build code that writes the prerendered HTML and the browser's count-up both use these functions, and
+// both must end on the same string. This file does not touch the DOM, because it also runs in Node.
 
-import type { ProjectMetric } from "../../content/projects";
+import type { ProjectMetric } from "#content/projects";
 
-/** Pinned so Node (the markup) and the browser (the count-up) format alike. */
+/** The locale for number formatting, fixed because Node and the browser can default to different locales. */
 const NUMBER_LOCALE = "en-US";
 
 export function formatMetricValue(value: number, suffix: ProjectMetric["suffix"]): string {
@@ -25,7 +25,10 @@ export interface StatBars {
   readonly removed: string;
 }
 
-/** Always shows at least one added block, so a removal-only commit still reads as a ratio. */
+/**
+ * The added and removed blocks of a commit's stat bar. At least one block is added, so a commit that only
+ * removes lines still reads as a ratio.
+ */
 export function buildStatBars(linesAdded: number, linesRemoved: number): StatBars {
   const total = linesAdded + linesRemoved;
   const addedBlocks = total === 0 ? 1 : Math.max(1, Math.round((STAT_BAR_WIDTH * linesAdded) / total));

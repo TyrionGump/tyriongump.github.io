@@ -1,10 +1,10 @@
-import { projectIds, type ProjectId } from "../../content/projects";
-import { workCommandText } from "../../content/work-page-content";
-import { CleanupScope, type CleanupFunction } from "../../lib/cleanup-scope";
-import { requireElement } from "../../lib/dom-queries";
-import { prefersReducedMotion } from "../../lib/motion/motion-preference";
-import { typeTextIntoElement, type TypingSpeed } from "../../lib/motion/type-into-element";
-import { readSessionValue, writeSessionValue } from "../../lib/session-store";
+import { projectIds, type ProjectId } from "#content/projects";
+import { workCommandText } from "#content/work-page-content";
+import { CleanupScope, type CleanupFunction } from "#lib/cleanup-scope";
+import { requireElement } from "#lib/dom-queries";
+import { prefersReducedMotion } from "#lib/motion/motion-preference";
+import { typeTextIntoElement, type TypingSpeed } from "#lib/motion/type-into-element";
+import { readSessionValue, writeSessionValue } from "#lib/session-store";
 import { mountCommitExpansion } from "./commit-row-expansion";
 import { createGraphDrawSequence } from "./graph-draw-sequence";
 

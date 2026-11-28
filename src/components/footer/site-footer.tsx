@@ -1,4 +1,4 @@
-import { findPageMetadata, routeHref, type RouteName } from "../../content/page-metadata";
+import { findPageMetadata, routeHref, type RouteName } from "#content/page-metadata";
 
 export function SiteFooter({ destination }: { destination: RouteName }) {
   return (

@@ -1,7 +1,7 @@
-import { CleanupScope, type CleanupFunction } from "../../lib/cleanup-scope";
-import { prefersReducedMotion } from "../../lib/motion/motion-preference";
-import { siteIdentity } from "../../content/site-identity";
-import { findElement, requireElement } from "../../lib/dom-queries";
+import { CleanupScope, type CleanupFunction } from "#lib/cleanup-scope";
+import { prefersReducedMotion } from "#lib/motion/motion-preference";
+import { siteIdentity } from "#content/site-identity";
+import { findElement, requireElement } from "#lib/dom-queries";
 import { playHomeIntroSequence } from "./home-intro-sequence";
 import { activateHomeNavigationMenu } from "./home-navigation-menu";
 
@@ -15,18 +15,18 @@ export function mountHomePage(main: HTMLElement): CleanupFunction {
   startPanelClock(panel, scope);
   startPanelFocusDimming(panel, scope);
 
-  const bakedTranscript = requireElement(panel, "[data-home-terminal-transcript]");
+  const prerenderedTranscript = requireElement(panel, "[data-home-terminal-transcript]");
 
   if (prefersReducedMotion()) {
-    activateHomeNavigationMenu(requireElement(bakedTranscript, "[data-home-terminal-menu]"), scope);
+    activateHomeNavigationMenu(requireElement(prerenderedTranscript, "[data-home-terminal-menu]"), scope);
     return dispose;
   }
 
-  // The baked copy stays in the layout to size the panel under the animated copy.
-  // Hide it from assistive tech and the tab order.
-  bakedTranscript.classList.add("is-sizing-replica");
-  bakedTranscript.setAttribute("aria-hidden", "true");
-  bakedTranscript.setAttribute("inert", "");
+  // The prerendered copy stays in the layout to size the panel under the animated copy.
+  // Hide it from screen readers and from the tab order.
+  prerenderedTranscript.classList.add("is-sizing-replica");
+  prerenderedTranscript.setAttribute("aria-hidden", "true");
+  prerenderedTranscript.setAttribute("inert", "");
 
   const stage = document.createElement("div");
   stage.className = "home-terminal-transcript home-terminal-transcript-stage";
@@ -67,7 +67,7 @@ function startPanelFocusDimming(panel: HTMLElement, scope: CleanupScope): void {
   scope.addEventListener(window, "blur", () => setWindowFocused(false));
   scope.addEventListener(document, "visibilitychange", () => setWindowFocused(document.visibilityState !== "hidden"));
 
-  // Start bright: `document.hasFocus()` often reports false while the visitor is
-  // looking at the page.
+  // Start in the focused state, because `document.hasFocus()` often reports false while the visitor
+  // is looking at the page.
   setWindowFocused(true);
 }
