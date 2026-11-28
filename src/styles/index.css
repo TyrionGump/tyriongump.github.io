@@ -9,11 +9,11 @@
 @import "./keyframes.css";
 
 /* Shared structure. */
-@import "./site-layout.css";
+@import "./site-columns.css";
 @import "./terminal-primitives.css";
 
 /* Components in the page flow. */
-@import "../components/site-shell/site-shell.css";
+@import "../components/site-layout/site-layout.css";
 @import "../components/navigation/site-navigation.css";
 @import "../components/footer/site-footer.css";
 

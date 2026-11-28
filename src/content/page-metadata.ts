@@ -1,5 +1,4 @@
-export const SITE_URL = "https://tyriongump.github.io";
-
+/** Every page that has a URL, in the order that the navigation, the console and the Home menu list them. */
 export const pageMetadata = [
   {
     id: "home",
@@ -40,6 +39,7 @@ export type PageId = RouteName | (typeof notFoundPage)["id"];
 
 export const routeNames: readonly RouteName[] = pageMetadata.map((page) => page.id);
 
+/** The page at the site root, "/". */
 export const defaultRouteName: RouteName = "home";
 
 export function isRouteName(value: string): value is RouteName {

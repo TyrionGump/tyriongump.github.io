@@ -1,6 +1,6 @@
 import type { Plugin } from "vite";
 
-export interface PrerenderPagesOptions {
+export interface GeneratedHtmlOptions {
   /**
    * Each page's whole HTML, by the path of the file to make.
    *
@@ -12,18 +12,17 @@ export interface PrerenderPagesOptions {
   markupByHtmlPath: Readonly<Record<string, string>>;
 
   /**
-   * The script that every page loads, relative to the project root.
-   *
-   * Each page's HTML must load it. The dev server pre-bundles the packages that it imports.
+   * The path of the script that every page loads, relative to the project root. The plugin checks that each page
+   * loads it, and the dev server pre-bundles the packages that it imports.
    *
    * @example
-   * "src/main.ts"
+   * "src/entry-browser.ts"
    */
   browserEntry: string;
 }
 
 /** Lets Vite build and serve pages that have no HTML file on disk. */
-export function prerenderPagesPlugin(options: PrerenderPagesOptions): Plugin {
+export function generatedHtmlPlugin(options: GeneratedHtmlOptions): Plugin {
   checkOptions(options);
   const { markupByHtmlPath, browserEntry } = options;
   const pages = new Map(Object.entries(markupByHtmlPath));
@@ -32,9 +31,9 @@ export function prerenderPagesPlugin(options: PrerenderPagesOptions): Plugin {
 
   // How Vite gets a page. Every other file and request goes on to Vite.
   // - build: input work/index.html -> resolveId -> <root>/work/index.html -> load -> HTML
-  // - dev: GET /work/ -> middleware -> work/index.html -> transformIndexHtml -> response
+  // - dev server: GET /work/ -> middleware -> work/index.html -> transformIndexHtml -> response
   return {
-    name: "prerender-pages",
+    name: "generated-html",
 
     config: () => ({
       build: { rollupOptions: { input: Object.keys(markupByHtmlPath) } },
@@ -58,26 +57,28 @@ export function prerenderPagesPlugin(options: PrerenderPagesOptions): Plugin {
 
     // Vite's dev server serves only HTML files that are on disk.
     configureServer(server) {
-      server.middlewares.use(async (request, response, next) => {
+      // The handler is not async, because the server ignores a returned promise, so a rejection would never
+      // reach next().
+      server.middlewares.use((request, response, next) => {
         const htmlPath = htmlPathOfRequest(request.originalUrl ?? "/");
         const markup = pages.get(htmlPath);
         if (markup === undefined) return next();
 
-        try {
-          // Vite changes each HTML page before the dev server sends it. This asks for that change:
-          // it runs every plugin's HTML hook and adds a script for hot updates and on-page errors.
-          const devMarkup = await server.transformIndexHtml(`/${htmlPath}`, markup, request.originalUrl);
-          response.setHeader("Content-Type", "text/html");
-          response.end(devMarkup);
-        } catch (error) {
-          next(error);
-        }
+        // Vite changes each HTML page before the dev server sends it. transformIndexHtml makes those changes:
+        // it runs every plugin's HTML hook and adds a script for hot updates and on-page errors.
+        server
+          .transformIndexHtml(`/${htmlPath}`, markup, request.originalUrl)
+          .then((devMarkup) => {
+            response.setHeader("Content-Type", "text/html");
+            response.end(devMarkup);
+          })
+          .catch(next);
       });
     },
   };
 }
 
-function checkOptions({ markupByHtmlPath, browserEntry }: PrerenderPagesOptions): void {
+function checkOptions({ markupByHtmlPath, browserEntry }: GeneratedHtmlOptions): void {
   checkRelativeToRoot(browserEntry);
   const pages = Object.entries(markupByHtmlPath);
   if (pages.length === 0) fail("markupByHtmlPath has no pages.");
@@ -98,12 +99,12 @@ function checkRelativeToRoot(path: string): void {
 }
 
 function fail(problem: string): never {
-  throw new Error(`prerender-pages: ${problem}`);
+  throw new Error(`generated-html: ${problem}`);
 }
 
 const PLACEHOLDER_ORIGIN = "http://localhost";
 
-// "/work/?a=1" -> "work/index.html"
+/** The HTML file for a request URL: "/work/?a=1" -> "work/index.html". */
 function htmlPathOfRequest(url: string): string {
   const { pathname } = new URL(url, PLACEHOLDER_ORIGIN);
   return (pathname.endsWith("/") ? `${pathname}index.html` : pathname).slice(1);

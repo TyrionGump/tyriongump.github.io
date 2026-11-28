@@ -1,4 +1,4 @@
-.site-shell {
+.site-frame {
   min-height: 100vh;
   background: var(--palette-background);
   color: var(--text-primary-soft);
@@ -11,7 +11,7 @@
 
 .site-page {
   display: block;
-  /* The skip link targets this, so keep it clear of the sticky nav. */
+  /* The skip link targets this, so keep it clear of the sticky navigation bar. */
   scroll-margin-top: var(--site-navigation-height);
   animation: rise-in 0.6s var(--easing-movement) both;
 }
@@ -36,11 +36,13 @@
   outline-offset: -3px;
 }
 
-/* The skip target needs `tabindex="-1"` to take focus. Without this, focus rings the whole page. */
+/* <main> has `tabindex="-1"` so the skip link can focus it. Without this rule, that focus draws an outline around
+   the whole page. */
 main:focus {
   outline: none;
 }
 
+/* When a link loads another page of this site in full, the browser cross-fades between the two. */
 @view-transition {
   navigation: auto;
 }

@@ -1,0 +1,35 @@
+import type { ComponentChildren } from "preact";
+
+import { ConsoleOverlay } from "#components/console/console-overlay";
+import { SiteNavigation } from "#components/navigation/site-navigation";
+import { ScrollProgressRing } from "#components/scroll-ring/scroll-progress-ring";
+import type { PageId } from "#content/page-metadata";
+
+interface SiteLayoutProps {
+  /** The id of the page inside this layout. The navigation marks that page's link, if it has one. */
+  currentPageId: PageId;
+  /** The page's own content, placed in <main>. */
+  children: ComponentChildren;
+}
+
+/** What every page shows around its own content: the skip link, the navigation, <main> and the overlays. */
+export function SiteLayout({ currentPageId, children }: SiteLayoutProps) {
+  return (
+    <>
+      <a class="skip-link" href="#main">
+        Skip to content
+      </a>
+      <div class="site-frame">
+        <SiteNavigation currentPageId={currentPageId} />
+        {/* tabindex -1 lets the skip link put keyboard focus here, so the next Tab starts in the content. */}
+        <main class="site-page" id="main" tabindex={-1}>
+          {children}
+        </main>
+      </div>
+      {/* These overlays sit outside .site-frame. A transform or filter on the frame would make fixed elements
+          inside it position and clip against the frame instead of the window. */}
+      <ConsoleOverlay />
+      <ScrollProgressRing />
+    </>
+  );
+}

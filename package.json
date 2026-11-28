@@ -3,6 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*.ts",
+    "#content/*": "./src/content/*.ts",
+    "#components/console/console-overlay": "./src/components/console/console-overlay.tsx",
+    "#components/console/mount-console-overlay": "./src/components/console/mount-console-overlay.tsx",
+    "#components/footer/site-footer": "./src/components/footer/site-footer.tsx",
+    "#components/navigation/site-navigation": "./src/components/navigation/site-navigation.tsx",
+    "#components/scroll-ring/scroll-progress-ring": "./src/components/scroll-ring/scroll-progress-ring.tsx",
+    "#components/scroll-ring/mount-scroll-progress-ring": "./src/components/scroll-ring/mount-scroll-progress-ring.ts",
+    "#components/site-layout/site-layout": "./src/components/site-layout/site-layout.tsx",
+    "#pages/home/home-page": "./src/pages/home/home-page.tsx",
+    "#pages/home/mount-home-page": "./src/pages/home/mount-home-page.ts",
+    "#pages/not-found/not-found-page": "./src/pages/not-found/not-found-page.tsx",
+    "#pages/personal/personal-page": "./src/pages/personal/personal-page.tsx",
+    "#pages/work/work-page": "./src/pages/work/work-page.tsx",
+    "#pages/work/mount-work-page": "./src/pages/work/mount-work-page.ts"
+  },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
     "dev": "vite",
