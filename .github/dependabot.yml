@@ -9,7 +9,7 @@ updates:
     commit-message:
       prefix: ci
 
-  # Only swup ships to visitors. The dev tools are not watched: the PR noise would bury this.
+  # Only swup and Preact ship to visitors. The dev tools are not watched: the PR noise would bury these.
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -17,6 +17,7 @@ updates:
     allow:
       - dependency-name: "swup"
       - dependency-name: "@swup/*"
+      - dependency-name: "preact"
     groups:
       swup:
         patterns: ["swup", "@swup/*"]
