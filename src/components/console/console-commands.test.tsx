@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { projectIds } from "../../content/projects";
+import { projectIds } from "#content/projects";
 import { renderToString } from "preact-render-to-string";
-import { routeNames } from "../../content/page-metadata";
+import { routeNames } from "#content/page-metadata";
 import { runConsoleCommand, type ConsoleCommandContext } from "./console-commands";
 
 function run(input: string) {
@@ -29,11 +29,16 @@ describe("runConsoleCommand", () => {
     for (const route of routeNames) expect(output).toContain(route);
   });
 
-  it("lists every project with ls, and describes one with open", () => {
-    const { output: list } = run("ls");
-    for (const id of projectIds) expect(list).toContain(id);
+  it("lists every project with ls", () => {
+    const { output } = run("ls");
+    for (const id of projectIds) expect(output).toContain(id);
+  });
 
+  it("describes a project with open", () => {
     expect(run("open sift").output).toContain("forty terabytes");
+  });
+
+  it("says so when open gets an unknown project or none", () => {
     expect(run("open nothing").output).toContain("no such project: nothing");
     expect(run("open").output).toContain("(none given)");
   });
@@ -46,15 +51,16 @@ describe("runConsoleCommand", () => {
 
   it("ignores case and surrounding space", () => {
     expect(run("  WORK  ").context.navigateTo).toHaveBeenCalledWith("work");
-    expect(run("Open LEDGER").output).toContain("ledger");
+    expect(run("Open LEDGER").output).toBe(run("open ledger").output);
   });
 
   it("prints nothing for empty input", () => {
     expect(run("   ").output).toBe("");
   });
 
-  it("answers an unknown command in the shell's voice, escaped", () => {
+  it("prints an unknown command as text, not as markup", () => {
     const { output } = run("<b>");
+    // The "<" must be escaped. Whether ">" is escaped does not matter.
     expect(output).toContain("command not found: &lt;b");
     expect(output).not.toContain("<b>");
   });

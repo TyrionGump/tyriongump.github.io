@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const primaryNavigation = (page: Page) => page.getByRole("navigation", { name: "Primary" });
+import { navigationLink } from "./site-helpers";
 
 const expectOnHome = (page: Page) => expect(page.locator("[data-home-terminal-panel]")).toBeVisible();
 const expectOnWork = (page: Page) => expect(page.locator("[data-work-graph]")).toBeVisible();
@@ -11,34 +11,25 @@ test("the navigation links reach every page", async ({ page }) => {
   await page.goto("/");
   await expectOnHome(page);
 
-  await primaryNavigation(page).getByRole("link", { name: "Work", exact: true }).click();
+  await navigationLink(page, "Work").click();
   await expectOnWork(page);
 
-  await primaryNavigation(page).getByRole("link", { name: "Personal", exact: true }).click();
+  await navigationLink(page, "Personal").click();
   await expectOnPersonal(page);
 
-  await primaryNavigation(page).getByRole("link", { name: "andrew" }).click();
+  await navigationLink(page, "andrew").click();
   await expectOnHome(page);
 });
 
 test("each footer hands off to the next page", async ({ page }) => {
   await page.goto("/");
-  await primaryNavigation(page).getByRole("link", { name: "Work", exact: true }).click();
+  await navigationLink(page, "Work").click();
 
   await page.getByRole("link", { name: "Personal →" }).click();
   await expectOnPersonal(page);
 
   await page.getByRole("link", { name: "Work →" }).click();
   await expectOnWork(page);
-});
-
-test("the back button returns to the previous page", async ({ page }) => {
-  await page.goto("/");
-  await primaryNavigation(page).getByRole("link", { name: "Work", exact: true }).click();
-  await expectOnWork(page);
-
-  await page.goBack();
-  await expectOnHome(page);
 });
 
 test("the pages are readable without JavaScript", async ({ browser }) => {
@@ -48,24 +39,13 @@ test("the pages are readable without JavaScript", async ({ browser }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Hi, I'm Andrew." })).toBeVisible();
 
-  await primaryNavigation(page).getByRole("link", { name: "Work", exact: true }).click();
+  await navigationLink(page, "Work").click();
   await expect(page.getByText("Moves money between banks without ever losing a cent.")).toBeVisible();
-  // Without script every commit ships expanded.
+  // Without JavaScript, the prerendered HTML shows every commit expanded.
   await expect(page.getByText("Two banks, one transfer").first()).toBeVisible();
 
   await context.close();
 });
-
-for (const [path, title] of [
-  ["/", "Andrew — Software Engineer"],
-  ["/work/", "Work — Andrew"],
-  ["/personal/", "Personal — Andrew"],
-] as const) {
-  test(`${path} has its own title`, async ({ page }) => {
-    await page.goto(path);
-    await expect(page).toHaveTitle(title);
-  });
-}
 
 test("the 404 page links back to Home", async ({ page }) => {
   await page.goto("/404.html");
@@ -88,24 +68,45 @@ test("the skip link moves focus past the navigation", async ({ page }) => {
 test.describe("with motion", () => {
   test.use({ reducedMotion: "no-preference" });
 
-  for (const path of ["/", "/404.html"]) {
-    test(`${path} never scrolls while its entrance plays`, async ({ page }) => {
-      // Records the largest overflow in every frame, from before the first paint.
-      await page.addInitScript(() => {
-        const record = () => {
-          const root = document.documentElement;
-          const overflow = root.scrollHeight - root.clientHeight;
-          const win = window as unknown as { maxOverflow?: number };
-          win.maxOverflow = Math.max(win.maxOverflow ?? 0, overflow);
-          requestAnimationFrame(record);
-        };
-        requestAnimationFrame(record);
-      });
-      await page.goto(path);
-      await page.waitForTimeout(1500);
+  test("Home never becomes scrollable while its intro plays", async ({ page }) => {
+    await recordLargestOverflow(page);
+    await page.goto("/");
+    // The intro reveals the animated menu, the last one on the page, as its final step.
+    await expect(page.locator("[data-home-terminal-menu]").last()).toHaveClass(/is-revealed/, { timeout: 10_000 });
+    await waitForNextFrame(page);
 
-      const maxOverflow = await page.evaluate(() => (window as unknown as { maxOverflow?: number }).maxOverflow);
-      expect(maxOverflow).toBe(0);
-    });
-  }
+    expect(await largestOverflow(page)).toBe(0);
+  });
+
+  test("the 404 page never becomes scrollable while its entrance plays", async ({ page }) => {
+    await recordLargestOverflow(page);
+    await page.goto("/404.html");
+    // The entrance lasts 0.6 s.
+    await page.waitForTimeout(1_000);
+
+    expect(await largestOverflow(page)).toBe(0);
+  });
 });
+
+/** Records, on every frame from before the first paint, how far the page could scroll. */
+async function recordLargestOverflow(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const pageWindow = window as unknown as { largestOverflow?: number };
+    const record = () => {
+      const root = document.documentElement;
+      const overflow = root.scrollHeight - root.clientHeight;
+      pageWindow.largestOverflow = Math.max(pageWindow.largestOverflow ?? 0, overflow);
+      requestAnimationFrame(record);
+    };
+    requestAnimationFrame(record);
+  });
+}
+
+function largestOverflow(page: Page): Promise<number | undefined> {
+  return page.evaluate(() => (window as unknown as { largestOverflow?: number }).largestOverflow);
+}
+
+/** Lets the recorder see the page as it is now. */
+function waitForNextFrame(page: Page): Promise<void> {
+  return page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+}

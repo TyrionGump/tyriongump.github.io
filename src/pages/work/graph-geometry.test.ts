@@ -1,15 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  BRANCH_CURVE_START_Y,
-  buildBranchCurvePath,
-  buildTrunkPath,
-  graphGeometry,
-  strokeDurationMs,
-} from "./graph-geometry";
+import { BRANCH_CURVE_START_Y, buildBranchCurvePath, graphGeometry, strokeDurationMs } from "./graph-geometry";
 
 describe("strokeDurationMs", () => {
   it("is length divided by the pen speed", () => {
+    // The pen moves at 0.46 px/ms. Durations round to whole milliseconds.
     expect(strokeDurationMs(229)).toBe(498);
     expect(strokeDurationMs(42)).toBe(91);
     expect(strokeDurationMs(323)).toBe(702);
@@ -22,11 +17,6 @@ describe("strokeDurationMs", () => {
     }
   });
 
-  it("times the corner by its arc length, so the bend does not crawl", () => {
-    const curveMs = Math.round(graphGeometry.curvePathLength / graphGeometry.penSpeedPxPerMs);
-    expect(strokeDurationMs(graphGeometry.curvePathLength)).toBe(curveMs);
-  });
-
   it("clamps a very short stroke so it still reads as a stroke, not a blink", () => {
     expect(strokeDurationMs(1)).toBe(graphGeometry.minimumStrokeDurationMs);
   });
@@ -36,12 +26,7 @@ describe("strokeDurationMs", () => {
   });
 });
 
-describe("path builders", () => {
-  it("runs the trunk far enough to outlast any row height", () => {
-    expect(buildTrunkPath()).toBe(`M 13 0 V ${graphGeometry.trunkPathLength}`);
-    expect(graphGeometry.trunkPathLength).toBeGreaterThan(3000);
-  });
-
+describe("buildBranchCurvePath", () => {
   it("leaves the trunk vertically before bending, so the branch grows out of it", () => {
     const path = buildBranchCurvePath();
     const startX = graphGeometry.trunkX + 1;

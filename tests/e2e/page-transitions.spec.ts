@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { consoleInput, expectToStayOn, navigationLink, openConsole, runCommand } from "./site-helpers";
+
 // A page load would wipe this flag, so it proves the page changed in place.
 const markDocument = (page: Page) =>
   page.evaluate(() => {
@@ -7,9 +9,6 @@ const markDocument = (page: Page) =>
   });
 const isSameDocument = (page: Page) =>
   page.evaluate(() => (window as unknown as { sameDocument?: boolean }).sameDocument === true);
-
-const primaryNavigation = (page: Page) => page.getByRole("navigation", { name: "Primary" });
-const navigationLink = (page: Page, name: string) => primaryNavigation(page).getByRole("link", { name, exact: true });
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -52,32 +51,29 @@ test("Home's keys stop working once you leave Home", async ({ page }) => {
 
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
-  await page.waitForTimeout(500);
-  await expect(page).toHaveURL(/\/work\/$/);
+  await expectToStayOn(page, "/work/");
 });
 
 test("the console buttons still work after a page change", async ({ page }) => {
   await navigationLink(page, "Personal").click();
   await expect(page).toHaveTitle("Personal — Andrew");
-  const prompt = page.getByRole("textbox", { name: "Console command" });
+  const input = consoleInput(page);
 
   await page.getByRole("button", { name: "terminal" }).click();
-  await expect(prompt).toBeFocused();
-  await prompt.press("Escape");
+  await expect(input).toBeFocused();
+  await input.press("Escape");
 
   await page.getByRole("button", { name: "Open console" }).click();
-  await expect(prompt).toBeFocused();
+  await expect(input).toBeFocused();
 });
 
-test("script navigation changes page in place", async ({ page }) => {
+test("the Home menu and the console change page in place", async ({ page }) => {
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page).toHaveTitle("Personal — Andrew");
 
-  await page.keyboard.press("`");
-  const prompt = page.getByRole("textbox", { name: "Console command" });
-  await prompt.fill("work");
-  await prompt.press("Enter");
+  await openConsole(page);
+  await runCommand(page, "work");
   await expect(page).toHaveTitle("Work — Andrew");
 
   expect(await isSameDocument(page)).toBe(true);
@@ -90,7 +86,7 @@ test.describe("with motion", () => {
     await navigationLink(page, "Work").click();
     await expect(page).toHaveTitle("Work — Andrew");
 
-    await primaryNavigation(page).getByRole("link", { name: "andrew" }).click();
+    await navigationLink(page, "andrew").click();
     const announcer = page.locator("[aria-live]", { hasText: "Navigated to:" });
     await expect(announcer).toContainText("Andrew — Software Engineer");
     await expect(announcer).not.toContainText("whoami");

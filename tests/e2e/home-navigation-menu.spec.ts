@@ -1,17 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const openConsole = async (page: Page) => {
-  await page.keyboard.press("`");
-  const prompt = page.getByRole("textbox", { name: "Console command" });
-  await expect(prompt).toBeFocused();
-  return prompt;
-};
+import { consoleOutput, consoleInput, expectToStayOn, navigationLink, openConsole, runCommand } from "./site-helpers";
 
-const menuOption = (page: Page, route: string) => page.locator(`[data-home-menu-option="${route}"]`);
+// With motion, the intro appends an animated copy of the menu after the prerendered one, so take the last.
+const menuOption = (page: Page, route: string) => page.locator(`[data-home-menu-option="${route}"]`).last();
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await expect(menuOption(page, "work")).toHaveClass(/is-selected/);
+  // The menu marks its first option once it takes the keyboard. With motion, that is when the intro ends.
+  await expect(menuOption(page, "work")).toHaveClass(/is-selected/, { timeout: 10_000 });
 });
 
 test("with nothing focused, ↓ then Enter follows the menu", async ({ page }) => {
@@ -19,7 +16,7 @@ test("with nothing focused, ↓ then Enter follows the menu", async ({ page }) =
   await expect(menuOption(page, "personal")).toHaveClass(/is-selected/);
 
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/personal/);
+  await expect(page).toHaveURL(/\/personal\/$/);
 });
 
 test("with a menu option focused, ↓ still moves the selection", async ({ page }) => {
@@ -30,34 +27,43 @@ test("with a menu option focused, ↓ still moves the selection", async ({ page 
 });
 
 test("Enter in the console runs the command and does not follow the menu", async ({ page }) => {
-  const prompt = await openConsole(page);
-  await prompt.fill("help");
-  await prompt.press("Enter");
+  await openConsole(page);
+  await runCommand(page, "help");
 
-  await expect(page.locator("[data-console-output]")).toContainText("clear");
-  await expect(page).not.toHaveURL(/work/);
+  await expect(consoleOutput(page)).toContainText("clear");
+  await expectToStayOn(page, "/");
 });
 
-test("↑/↓ in the console do not move the menu selection", async ({ page }) => {
-  const prompt = await openConsole(page);
-  await prompt.press("ArrowDown");
+test("↓ in the console does not move the menu selection", async ({ page }) => {
+  const input = await openConsole(page);
+  await input.press("ArrowDown");
 
   await expect(menuOption(page, "work")).toHaveClass(/is-selected/);
   await expect(menuOption(page, "personal")).not.toHaveClass(/is-selected/);
 });
 
 test("Enter on the navigation's console button opens the console", async ({ page }) => {
-  const trigger = page.getByRole("button", { name: "Open console" });
-  await trigger.focus();
+  await page.getByRole("button", { name: "Open console" }).focus();
   await page.keyboard.press("Enter");
 
-  await expect(page.getByRole("textbox", { name: "Console command" })).toBeFocused();
-  await expect(page).not.toHaveURL(/work/);
+  await expect(consoleInput(page)).toBeFocused();
+  await expectToStayOn(page, "/");
 });
 
 test("Enter on a navigation link follows that link, not the menu", async ({ page }) => {
-  await page.getByRole("link", { name: "Personal" }).first().focus();
+  await navigationLink(page, "Personal").focus();
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/personal/);
+  await expect(page).toHaveURL(/\/personal\/$/);
+});
+
+test.describe("with motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("the intro ends with the menu shown and taking the keyboard", async ({ page }) => {
+    await expect(page.locator("[data-home-terminal-menu]").last()).toHaveClass(/is-revealed/);
+
+    await page.keyboard.press("ArrowDown");
+    await expect(menuOption(page, "personal")).toHaveClass(/is-selected/);
+  });
 });

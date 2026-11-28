@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 describe("disposal", () => {
-  it("runs every registered cleanup", () => {
+  it("runs every registered cleanup, in registration order", () => {
     const scope = new CleanupScope();
     const order: string[] = [];
     scope.onDispose(() => order.push("first"));
@@ -23,7 +23,7 @@ describe("disposal", () => {
     expect(scope.isDisposed).toBe(true);
   });
 
-  it("is idempotent — a second dispose does not re-run cleanups", () => {
+  it("runs each cleanup once, even if disposed twice", () => {
     const scope = new CleanupScope();
     const cleanup = vi.fn();
     scope.onDispose(cleanup);
@@ -44,7 +44,7 @@ describe("disposal", () => {
     expect(cleanup).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps releasing after one cleanup throws", () => {
+  it("still runs the other cleanups when one throws, and logs the error", () => {
     const scope = new CleanupScope();
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     const survivor = vi.fn();
@@ -61,7 +61,7 @@ describe("disposal", () => {
 });
 
 describe("timers", () => {
-  it("runs a timeout that outlives nothing", () => {
+  it("runs a timeout while the scope is live", () => {
     const scope = new CleanupScope();
     const callback = vi.fn();
     scope.setTimeout(callback, 10);
@@ -71,8 +71,8 @@ describe("timers", () => {
     expect(callback).toHaveBeenCalledTimes(1);
   });
 
-  // Check the timer count, not just the callback: the guard alone would pass
-  // while the handle stayed live.
+  // The scope also skips a callback after dispose, so a silent callback does not prove that the timer was cleared.
+  // The timer count does.
   it("clears a pending timeout on dispose rather than only swallowing it", () => {
     const scope = new CleanupScope();
     const callback = vi.fn();
@@ -117,9 +117,13 @@ describe("timers", () => {
 });
 
 describe("listeners", () => {
+  // The scope also skips a listener after dispose, so a silent listener does not prove that it was removed.
+  // The removal must use the same arguments as the attach, or the listener stays attached.
   it("attaches a listener and removes it on dispose", () => {
     const scope = new CleanupScope();
     const target = new EventTarget();
+    const addEventListener = vi.spyOn(target, "addEventListener");
+    const removeEventListener = vi.spyOn(target, "removeEventListener");
     const listener = vi.fn();
     scope.addEventListener(target, "ping", listener);
 
@@ -127,22 +131,9 @@ describe("listeners", () => {
     expect(listener).toHaveBeenCalledTimes(1);
 
     scope.dispose();
+    expect(removeEventListener.mock.calls).toEqual(addEventListener.mock.calls);
     target.dispatchEvent(new Event("ping"));
     expect(listener).toHaveBeenCalledTimes(1);
-  });
-
-  // This stays green without the `#disposed` guard: the DOM already skips a
-  // listener removed mid-dispatch. No test here can catch that guard's removal.
-  it("does not run a listener for an event dispatched as the scope was disposed", () => {
-    const scope = new CleanupScope();
-    const target = new EventTarget();
-    const second = vi.fn();
-    scope.addEventListener(target, "ping", () => scope.dispose());
-    scope.addEventListener(target, "ping", second);
-
-    target.dispatchEvent(new Event("ping"));
-
-    expect(second).not.toHaveBeenCalled();
   });
 
   it("ignores an attach on an already disposed scope", () => {
@@ -174,8 +165,6 @@ describe("delay", () => {
   it("never resolves once the scope is disposed", async () => {
     const scope = new CleanupScope();
     const pending = Symbol("pending");
-    // The race tells pending from rejected; a `.then()` flag cannot. A rejecting
-    // delay would run the abandoned sequence's `catch` and `finally` blocks.
     const outcome = scope
       .delay(10)
       .then(() => "resolved" as const)
@@ -184,6 +173,8 @@ describe("delay", () => {
     scope.dispose();
     await vi.advanceTimersByTimeAsync(10_000);
 
+    // A race against a value that is already resolved tells "still pending" apart from "rejected".
+    // A rejection would be wrong too, because it would run the abandoned sequence's catch and finally blocks.
     expect(await Promise.race([outcome, Promise.resolve(pending)])).toBe(pending);
   });
 
@@ -191,7 +182,7 @@ describe("delay", () => {
     const scope = new CleanupScope();
     const steps: string[] = [];
 
-    const sequence = (async () => {
+    void (async () => {
       steps.push("start");
       await scope.delay(10);
       steps.push("after first delay");
@@ -206,6 +197,5 @@ describe("delay", () => {
     await vi.advanceTimersByTimeAsync(10_000);
 
     expect(steps).toEqual(["start", "after first delay"]);
-    void sequence;
   });
 });

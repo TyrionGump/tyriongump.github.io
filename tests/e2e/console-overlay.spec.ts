@@ -1,78 +1,58 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-const openConsole = async (page: Page) => {
-  await page.keyboard.press("`");
-  const prompt = page.getByRole("textbox", { name: "Console command" });
-  await expect(prompt).toBeFocused();
-  return prompt;
-};
-
-const run = async (page: Page, command: string) => {
-  const prompt = page.getByRole("textbox", { name: "Console command" });
-  await prompt.fill(command);
-  await prompt.press("Enter");
-};
-
-const output = (page: Page) => page.locator("[data-console-output]");
+import { consoleOutput, expectToStayOn, openConsole, runCommand } from "./site-helpers";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Personal", exact: true }).click();
-  await page.waitForURL("**/personal/");
+  await page.goto("/personal/");
 });
 
 test("the backtick key opens the console, and `help` lists the commands", async ({ page }) => {
   await openConsole(page);
-  await run(page, "help");
+  await runCommand(page, "help");
 
-  await expect(output(page)).toContainText("clear");
-});
-
-test("`ls` lists every project, and `open` describes one", async ({ page }) => {
-  await openConsole(page);
-  await run(page, "ls");
-  await expect(output(page)).toContainText(/ledger[\s\S]*harbor[\s\S]*prism[\s\S]*sift/);
-
-  await run(page, "open sift");
-  await expect(output(page)).toContainText("forty terabytes of logs");
-
-  await run(page, "open nothing");
-  await expect(output(page)).toContainText("no such project: nothing");
-});
-
-test("an unknown command answers in the shell's voice", async ({ page }) => {
-  await openConsole(page);
-  await run(page, "rm -rf /");
-
-  await expect(output(page)).toContainText("command not found: rm");
+  await expect(consoleOutput(page)).toContainText("clear");
 });
 
 test("`clear` empties the output and `exit` closes the console", async ({ page }) => {
-  const prompt = await openConsole(page);
-  await run(page, "whoami");
-  await expect(output(page)).toContainText("software engineer");
+  const input = await openConsole(page);
+  await runCommand(page, "whoami");
+  await expect(consoleOutput(page)).toContainText("software engineer");
 
-  await run(page, "clear");
-  await expect(output(page)).toBeEmpty();
+  await runCommand(page, "clear");
+  await expect(consoleOutput(page)).toBeEmpty();
 
-  await run(page, "exit");
-  await expect(prompt).toBeHidden();
+  await runCommand(page, "exit");
+  await expect(input).toBeHidden();
 });
 
 test("a route command goes to that page and closes the console", async ({ page }) => {
-  const prompt = await openConsole(page);
-  await run(page, "work");
+  const input = await openConsole(page);
+  await runCommand(page, "work");
 
   await expect(page.locator("[data-work-graph]")).toBeVisible();
-  await expect(prompt).toBeHidden();
+  await expect(input).toBeHidden();
 });
 
 test("the transcript is still there after a route command", async ({ page }) => {
   await openConsole(page);
-  await run(page, "whoami");
-  await run(page, "work");
+  await runCommand(page, "whoami");
+  await runCommand(page, "work");
   await page.waitForURL("**/work/");
 
   await openConsole(page);
-  await expect(output(page)).toContainText("software engineer");
+  await expect(consoleOutput(page)).toContainText("software engineer");
+});
+
+// A page load starts a new console. It shows the earlier commands again from the tab's session storage.
+test("after a page load, the transcript comes back without running its commands again", async ({ page }) => {
+  await openConsole(page);
+  await runCommand(page, "whoami");
+  await runCommand(page, "work");
+  await page.waitForURL("**/work/");
+
+  await page.goto("/personal/");
+  await openConsole(page);
+  await expect(consoleOutput(page)).toContainText("software engineer");
+  // Running "work" again would leave this page.
+  await expectToStayOn(page, "/personal/");
 });

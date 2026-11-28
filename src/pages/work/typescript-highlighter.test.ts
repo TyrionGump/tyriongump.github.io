@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { projects } from "../../content/projects";
+import { projects } from "#content/projects";
 import { renderToString } from "preact-render-to-string";
 import { highlightTypeScript } from "./typescript-highlighter";
 
@@ -40,6 +40,7 @@ describe("highlightTypeScript", () => {
     const [comment = ""] = highlight("// const x");
     expect(comment).not.toContain("--code-token-keyword");
 
+    // The first const is a real keyword. The quoted one must stay part of the string.
     const [text = ""] = highlight('const s = "const";');
     expect(colorOf(text, "const")).toBe("keyword");
     expect(text).toContain('<span style="color:var(--code-token-string)">&quot;const&quot;</span>');

@@ -2,21 +2,21 @@ import { describe, expect, it } from "vitest";
 
 import { renderToString } from "preact-render-to-string";
 
-import { ConsoleOverlay } from "./components/console/console-overlay";
-import { HomePage } from "./pages/home/home-page";
-import { PersonalPage } from "./pages/personal/personal-page";
-import { ScrollProgressRing } from "./components/scroll-ring/scroll-progress-ring";
-import { SiteNavigation } from "./components/navigation/site-navigation";
-import { WorkPage } from "./pages/work/work-page";
-import { homeMenuDescriptions } from "./content/home-page-content";
-import { projects, workGraphProjectIds } from "./content/projects";
-import { workHeadlineLines } from "./content/work-page-content";
+import { HomePage } from "#pages/home/home-page";
+import { PersonalPage } from "#pages/personal/personal-page";
+import { ScrollProgressRing } from "#components/scroll-ring/scroll-progress-ring";
+import { SiteNavigation } from "#components/navigation/site-navigation";
+import { WorkPage } from "#pages/work/work-page";
+import { homeMenuDescriptions } from "#content/home-page-content";
+import { projectIds, projects, workGraphProjectIds } from "#content/projects";
+import { workHeadlineLines } from "#content/work-page-content";
 
 const home = renderToString(<HomePage />);
 const work = renderToString(<WorkPage />);
 const personal = renderToString(<PersonalPage />);
 const navigation = renderToString(<SiteNavigation currentPageId="work" />);
 const everything = [home, work, personal, navigation].join("\n");
+const codeLines = [...work.matchAll(/data-source-line="true">([\s\S]*?)<\/div>/g)].map((match) => match[1]);
 
 describe("Home", () => {
   it("ships the finished session, not an empty panel", () => {
@@ -27,7 +27,7 @@ describe("Home", () => {
 });
 
 describe("Work", () => {
-  it("ships every graph commit’s prose", () => {
+  it("ships every graph commit's prose", () => {
     for (const id of workGraphProjectIds) {
       const project = projects[id];
       expect(work).toContain(project.name);
@@ -40,39 +40,26 @@ describe("Work", () => {
 
   it("ships each source file highlighted rather than as a blank viewer", () => {
     expect(work).toContain("code-token-keyword");
-    // 13 lines each for the two graph projects.
-    const lineCount = work.split('class="source-viewer-line"').length - 1;
-    expect(lineCount).toBe(26);
+    const sourceLines = workGraphProjectIds.reduce((sum, id) => sum + projects[id].sourceCode.split("\n").length, 0);
+    expect(codeLines).toHaveLength(sourceLines);
   });
 
   // Code lines keep whitespace, and a line of code never holds a line break. So a
   // line break inside one is template formatting that would show on screen.
   it("puts nothing but the code inside each code line", () => {
-    const lines = [...work.matchAll(/data-source-line(?:="true")?>([\s\S]*?)<\/div>/g)].map((match) => match[1]);
-    expect(lines.length).toBeGreaterThan(0);
-    for (const line of lines) expect(line).not.toContain("\n");
+    expect(codeLines.length).toBeGreaterThan(0);
+    for (const line of codeLines) expect(line).not.toContain("\n");
   });
 
-  it("shows only the two most recent commits in the graph", () => {
-    expect(work).toContain('data-commit="ledger"');
-    expect(work).toContain('data-commit="harbor"');
-    expect(work).not.toContain('data-commit="prism"');
-    expect(work).not.toContain('data-commit="sift"');
+  it("shows exactly the commits in workGraphProjectIds, in order", () => {
+    const shown = [...work.matchAll(/data-commit="([^"]+)"/g)].map((match) => match[1]);
+    expect(shown).toEqual(workGraphProjectIds);
   });
 
   it("gives every commit toggle a target that exists", () => {
     const controlled = [...work.matchAll(/aria-controls="([^"]+)"/g)].map((match) => match[1]);
     expect(controlled.length).toBe(workGraphProjectIds.length);
     for (const id of controlled) expect(work).toContain(`id="${id}"`);
-  });
-});
-
-describe("the copy", () => {
-  it("counts the systems that the Work graph actually shows", () => {
-    const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
-    const count = words[workGraphProjectIds.length];
-    expect(homeMenuDescriptions.work.toLowerCase()).toContain(`${count} systems`);
-    expect(workHeadlineLines.join(" ").toLowerCase()).toContain(`${count} systems`);
   });
 });
 
@@ -83,8 +70,8 @@ describe("Personal", () => {
     expect(personal).toContain("Distributed clocks");
   });
 
-  it("ships all four projects, including the two the Work graph omits", () => {
-    for (const id of ["ledger", "harbor", "prism", "sift"] as const) {
+  it("ships every project, including the ones the Work graph leaves out", () => {
+    for (const id of projectIds) {
       expect(personal).toContain(projects[id].shortDescription);
     }
   });
@@ -95,36 +82,33 @@ describe("Personal", () => {
   });
 });
 
+describe("page text", () => {
+  it("counts the systems that the Work graph actually shows", () => {
+    const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+    const count = words[workGraphProjectIds.length];
+    expect(homeMenuDescriptions.work.toLowerCase()).toContain(`${count} systems`);
+    expect(workHeadlineLines.join(" ").toLowerCase()).toContain(`${count} systems`);
+  });
+});
+
 describe("every prerendered fragment", () => {
-  it("leaves no unresolved template interpolation", () => {
+  it("never prints undefined, NaN or [object Object]", () => {
     expect(everything).not.toContain("[object Object]");
     expect(everything).not.toContain("undefined");
     expect(everything).not.toContain("NaN");
   });
 
-  it("opens external links safely", () => {
+  it('gives every new-tab link rel="noreferrer noopener"', () => {
     const externalLinks = [...everything.matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)];
     expect(externalLinks.length).toBeGreaterThan(0);
     for (const [tag] of externalLinks) expect(tag).toContain('rel="noreferrer noopener"');
   });
+});
 
-  it("gives the site-wide overlays the hooks their mount code requires", () => {
-    const overlay = renderToString(<ConsoleOverlay />);
-    for (const hook of [
-      "data-console-overlay",
-      "data-console-body",
-      "data-console-output",
-      "data-console-typed",
-      "data-console-input",
-    ]) {
-      expect(overlay).toContain(hook);
-    }
+describe("the scroll ring", () => {
+  // Its mount code skips a missing arc without an error, so no other test would notice one.
+  it("has the arc that shows the progress", () => {
     expect(renderToString(<ScrollProgressRing />)).toContain("data-scroll-ring-arc");
-  });
-
-  it("gives each page mount the hook `main.ts` looks up", () => {
-    expect(home).toContain("data-home-terminal-panel");
-    expect(work).toContain("data-work-graph");
   });
 });
 
