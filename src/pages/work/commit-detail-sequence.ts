@@ -17,12 +17,10 @@ const FALLBACK_LINE_HEIGHT_PX = 21;
 export interface CommitDetailOptions {
   readonly row: HTMLElement;
   readonly scope: CleanupScope;
-  /** Called when the sequence adds height that the row's `max-height` does not cover yet. */
-  readonly onContentGrew: () => void;
 }
 
 export function playCommitDetailSequence(options: CommitDetailOptions): void {
-  const { row, scope, onContentGrew } = options;
+  const { row, scope } = options;
 
   countUpMetrics(row, scope);
 
@@ -58,7 +56,6 @@ export function playCommitDetailSequence(options: CommitDetailOptions): void {
 
           if (index !== codeLines.length - 1) return;
 
-          onContentGrew();
           consoleLines.forEach((consoleLine, consoleIndex) => {
             scope.setTimeout(
               () => consoleLine.classList.add("is-revealed"),

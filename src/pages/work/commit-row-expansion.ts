@@ -81,7 +81,6 @@ export function mountCommitExpansion(
       // Claim the full height in one frame, so the page height changes once as the
       // anchor starts. The reveal comes from the inner content rising, not the height.
       fitBody(body);
-      requestAnimationFrame(() => fitBody(body));
       if (!animate) {
         showCommitDetail(row);
         continue;
@@ -94,7 +93,7 @@ export function mountCommitExpansion(
         inner.classList.remove("is-entering");
       }
 
-      playCommitDetailSequence({ row, scope: detailScope, onContentGrew: () => fitBody(body) });
+      playCommitDetailSequence({ row, scope: detailScope });
     }
   };
 
