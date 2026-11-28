@@ -40,7 +40,7 @@
     "@swup/head-plugin": "^2.3.1",
     "@swup/preload-plugin": "^3.2.12",
     "@swup/scroll-plugin": "^4.0.0",
-    "preact": "^11.0.1",
+    "preact": "^11.2.0",
     "swup": "^4.10.0"
   },
   "devDependencies": {
