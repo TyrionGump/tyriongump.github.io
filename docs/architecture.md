@@ -1,13 +1,20 @@
 # Architecture
 
-How the site is built. For why a choice was made, see
-[decisions.md](decisions.md).
+How the site works. For why each choice was made, see [decisions.md](decisions.md).
 
----
+## The big picture
 
-## Pages
+The site is two programs:
 
-Each page is a real HTML file in the build:
+- **At build time,** [`src/entry-prerender.tsx`](../src/entry-prerender.tsx) runs in Node. It renders each page's Preact
+  components into a complete HTML file. Code comments call this the prerendered HTML.
+- **In the browser,** [`src/entry-browser.ts`](../src/entry-browser.ts) adds behaviour to that HTML: the animations, the
+  console and the page changes in place.
+
+The page content comes from the build, not from script. Script only animates it and adds the console's replies. So the
+site reads fine with JavaScript off, link previews get real text, and reduced motion only means "skip the animation".
+
+The build writes one HTML file for each page. The repository has no HTML files.
 
 ```
 dist/index.html            Home, at /
@@ -16,215 +23,158 @@ dist/personal/index.html   Personal, at /personal/
 dist/404.html              served by GitHub Pages for any unknown path
 ```
 
-The repository has no HTML files. The build makes them. Each file names its page
-with `<html data-page="…">`, and `main.ts` reads it to add the page's behaviour.
+[`src/content/page-metadata.ts`](../src/content/page-metadata.ts) is the list of pages. A page's URL follows from its
+id: `work` is at `/work/`, and Home is at `/`. The navigation, the Home menu, the console's commands, each page's
+`<title>` and the HTML files all come from this list.
 
-[`src/content/page-metadata.ts`](../src/content/page-metadata.ts) is the list of pages. Each entry has an
-id, a label, a title and a description. A page's URL follows from its id: `work`
-is at `/work/`, and Home is at `/`. These come from that list:
+How the HTML reaches Vite: `vite.config.ts` calls `prerenderPages()`, and
+[`vite-plugins/generated-html-plugin.ts`](../vite-plugins/generated-html-plugin.ts) gives the files to the build and
+serves them in the dev server. [`src/html-document.tsx`](../src/html-document.tsx) takes the place of the `index.html`
+that a plain Vite project has: it writes each page's `<head>`, links the stylesheet and loads `entry-browser.ts`. Each
+page names itself with `<html data-page-id="…">`, and `entry-browser.ts` reads it to start that page's behaviour.
 
-- the navigation, the footers and the Home menu;
-- the console's page commands and its `help`;
-- each page's `<title>`, description, canonical URL and share tags;
-- the HTML files that the build makes.
+## Where things are
 
----
+```
+src/
+  entry-prerender.tsx         build time: every page's HTML
+  html-document.tsx           build time: the <html>, <head> and <body> of every page
+  entry-browser.ts            browser: starts the shared behaviour, then the current page's
+  mount-page-transitions.ts   browser: the page changes in place, with swup
+  lib/          general helpers: DOM, CleanupScope, session store, motion. Knows nothing about this site.
+  content/      the site's text and data
+  components/   UI that every page shares: site layout, navigation, footer, console, scroll ring
+  pages/        one folder per page: home/, work/, personal/, not-found/
+  styles/       tokens, reset, fonts, keyframes, shared pieces, and index.css, the list of all stylesheets
+vite-plugins/   the Vite plugin that serves and builds the generated HTML
+tests/e2e/      browser tests, run against the production build
+```
 
-## The prerender step
+**To change the text,** edit `src/content/`:
 
-Script does not draw the page content. The build puts it into the HTML first.
+| File                       | Holds                                                 |
+| -------------------------- | ----------------------------------------------------- |
+| `page-metadata.ts`         | each page's id, link label, `<title>` and description |
+| `site-identity.ts`         | the name, role, location, links and email             |
+| `home-page-content.ts`     | Home's intro and its menu descriptions                |
+| `work-page-content.ts`     | Work's headline and intro                             |
+| `projects.ts`              | the projects that Work shows as commits               |
+| `personal-page-content.ts` | Personal's text                                       |
 
-When Vite loads `vite.config.ts`, the config calls `prerenderPages` from
-[`src/prerender-pages.tsx`](../src/prerender-pages.tsx). It returns every
-page's whole HTML, by its file path: one for each entry in `page-metadata.ts`,
-plus `404.html`. The config passes the files to
-[`vite-plugins/prerender-pages-plugin.ts`](../vite-plugins/prerender-pages-plugin.ts).
-
-The plugin gives that HTML to the build as if it were a file on disk. Vite's dev
-server serves only HTML files that are on disk, so the plugin also serves the
-pages itself in dev. Dev and build use the same HTML.
-
-The result:
-
-- The site is readable with JavaScript off.
-- Crawlers and link previews get real text.
-- Reduced motion only means "skip the animation". There is no second render path.
-
----
+The dev server restarts after an edit to any file that the pages come from: content, components and pages.
+`vite.config.ts` renders the pages, so Vite treats those files as part of its config.
 
 ## Four conventions
 
-Preact renders the HTML, but no UI framework runs the pages. These four rules do
-the rest.
+Preact renders the HTML, but no UI framework runs the pages. These four rules do that job.
 
-### 1. Components are pure, `mount-*` touches the DOM
+**1. Components are pure, `mount-*` files touch the DOM.** `work-page.tsx` is a component: data in, markup out, with no
+DOM and no state. `mount-work-page.ts` adds behaviour to markup that already exists. The unit tests and the build render
+every component in Node, so a DOM call in a component fails. A few components also render in the browser, through
+`appendElement` in [`lib/dom-rendering.ts`](../src/lib/dom-rendering.ts): the Home intro and the console replies.
 
+**2. A `CleanupScope` owns every timer and listener.** A [`CleanupScope`](../src/lib/cleanup-scope.ts) holds what a
+piece of behaviour starts: timers, listeners and observers. `dispose()` stops all of them. `scope.delay()` never
+resolves on a disposed scope, so an `async` sequence stops at its next `await`, with no check after each step.
+
+**3. Classes are for CSS, `data-*` attributes are for script.** Script finds elements only through `data-*` attributes,
+so a class can change for styling without breaking behaviour.
+
+**4. `src/styles/index.css` lists every stylesheet, in cascade order.** To see which rule wins, read down one list.
+
+## Imports between folders
+
+The `"imports"` field in `package.json` gives each public file a name that starts with `#`. A file in `src/` reaches
+another folder only through these names. Inside its own folder, it uses `./`.
+
+```ts
+import { SiteFooter } from "#components/footer/site-footer";
+import { CleanupScope } from "#lib/cleanup-scope";
+import { formatMetricValue } from "./commit-formatting";
 ```
-work-page.tsx         a component: data in, markup out. No DOM, no state.
-mount-work-page.ts    adds behaviour to markup that already exists.
-```
 
-`vitest run` and `vite build` both render every component in Node. So a DOM call
-in a component fails CI.
+The public files are every `.ts` file in `lib/` and `content/`, and in each component or page folder, its main file and
+its `mount-*` file. The other files in a folder are its own helpers.
 
-A few components also render in the browser. The Home intro and the console
-replies pass them to `appendElement` in
-[`lib/dom-rendering.ts`](../src/lib/dom-rendering.ts), which renders them with
-Preact and appends the result.
+When an import fails:
 
-`commit-formatting.ts` and `graph-geometry.ts` are not components. Components
-and mount code both use them, so they must stay free of the DOM too.
+- **`Cannot find module '#…'` from `tsc`, or `Missing "#…" specifier` from Vite:** the file has no line in `"imports"`.
+  Copy a line there and change both paths. `#lib/…` and `#content/…` names come from one wildcard line each, which
+  matches only `.ts` files, so for those, check the path instead.
+- **`no-relative-parent-imports` from lint:** the import uses `../`. Use the file's `#` name.
+- **Another `no-restricted-imports` message:** one folder may not use the other. The message says what to do.
 
-`typescript-highlighter.tsx` runs only at build time. It uses Shiki, which must
-never reach the browser. A browser test fails if the shipped JavaScript contains
-Shiki or Preact's string renderer, or grows past 100 KB.
+`.oxlintrc.json` holds the folder rules. In short: `lib/` imports nothing from the site's folders, `content/` imports
+nothing outside itself, only the files directly in `src/` put pages together and start `mount-*` files, and
+`vite-plugins/` imports nothing from `src/`. Because `../` is not allowed, keep component and page folders flat.
 
-### 2. A `CleanupScope` owns every timer and listener
+No check sees `import.meta.glob`, `import()` with a template string, `new URL(…)` or CSS `@import`, so imports written
+these ways can break the folder rules unnoticed.
 
-A [`CleanupScope`](../src/lib/cleanup-scope.ts) holds the timers, intervals,
-listeners and observers that a piece of behaviour creates. `dispose()` releases
-all of them. It also stops callbacks that fire after that.
+**Before you edit `.oxlintrc.json`,** know these traps. None of them gives a warning:
 
-`scope.delay()` never resolves on a disposed scope. So an `async` sequence stops
-at its next `await`, with no check after each step. For example, a click during
-the Work graph's draw disposes the draw's scope, and the draw stops.
+- When several `overrides` blocks match a file, only the last block's `no-restricted-imports` applies, and it replaces
+  the top-level one. So a pattern for several folders must be in each folder's block.
+- Each `regex` is a JSON string, so every backslash is doubled: `"\\."` means a real dot.
+- Use `regex`, not `group`. In `group`, `*` stops at `/`, so `#pages/*` misses `#pages/home/home-page`.
+- oxlint ignores a regex that it cannot parse, such as one with a lookahead.
+- A folder in `src/` with no block, such as `styles/`, gets only the top-level checks.
 
-### 3. Classes are for CSS, `data-*` attributes are for script
+After a change, add a bad import on purpose and check that lint reports it.
 
-Script finds elements only through `data-*` attributes. So you can rename a class
-for styling and no behaviour breaks.
-[`src/script-hooks.test.ts`](../src/script-hooks.test.ts) fails if a script finds
-or tests an element by class.
+## Page changes and state
 
-### 4. `src/styles/index.css` is the cascade, in order
+[swup](https://swup.js.org) changes pages without a page load. It fetches the next page, replaces the navigation and
+`<main>`, and updates the `<head>`. Its plugins announce the new page to screen readers, reset the focus, restore the
+scroll position, and fetch a page early when the visitor points at its link.
 
-Every stylesheet is `@import`ed from this one file, in cascade order. To find out
-which rule wins, read down one list. A test fails if a stylesheet on disk is
-missing from the list, or if the list names a file that does not exist.
+- Only [`mount-page-transitions.ts`](../src/mount-page-transitions.ts) imports swup. Without it, every page change is a
+  normal page load.
+- Each page's mount function returns a cleanup function. `entry-browser.ts` calls it before swup replaces the page.
+- The console sits outside the replaced markup, so it stays open and keeps its transcript.
 
----
+A refresh or a new tab is still a real page load. [`lib/session-store.ts`](../src/lib/session-store.ts) keeps two things
+in `sessionStorage` across it:
 
-## Page changes in place
-
-[swup](https://swup.js.org) changes pages without a page load. On a click, it
-fetches the next page and replaces the navigation and `<main>`. Its plugins
-update the `<head>` and `<html data-page>`, announce the new page to screen
-readers, reset the focus as a page load would, restore the scroll position, and
-fetch pages when the visitor points at a link.
-
-- Only [`mount-page-transitions.ts`](../src/mount-page-transitions.ts)
-  imports swup. Delete it and its call in `main.ts`, and every page change is a
-  normal page load again.
-- Script starts a page change with `navigateTo()` from
-  [`lib/navigate-to.ts`](../src/lib/navigate-to.ts). swup takes it over when it
-  runs.
-- Each page mount returns a cleanup function. `main.ts` calls it before swup
-  replaces the page, and mounts the new page after.
-- The console is outside the replaced markup, so it stays open and keeps its
-  transcript.
-
-Links opened in a new tab, a refresh, and visits without JavaScript still load
-real pages.
-
----
-
-## State across page loads
-
-A refresh or a new tab is a real page load. Two things must survive it, so they
-are kept in `sessionStorage` through
-[`lib/session-store.ts`](../src/lib/session-store.ts):
-
-- **Work.** The graph draws once in each session. A return visit shows it
-  finished, and the commit that was open is open again.
-- **The console.** The page keeps the command history, not the HTML. A new page
-  runs the history again, with a context that has no side effects. So the
-  transcript comes back, but no command navigates or opens a tab a second time.
+- **Work:** the graph draws once in each session, and the commit that was open opens again.
+- **The console:** the command history. A new page replays it with no side effects, so no command navigates twice.
+- **Home:** nothing. Its intro plays on every visit.
 
 If storage is full or blocked, nothing is kept and the pages still work.
 
----
+## Motion
 
-## Layout
+Reduced motion stops movement but keeps one-time fades. Scripts skip to the final state. In CSS, each component's file
+stops its own movement in a `prefers-reduced-motion` block, because a shared rule in an earlier file would lose to the
+component files.
 
-```
-vite-plugins/   the prerender Vite plugin. Runs in Node, never ships.
-src/
-  main.ts                   the browser entry: mounts the components, then the current page
-  prerender-pages.tsx       every page's whole HTML, by its file path
-  mount-page-transitions.ts the in-place page changes, with swup
-  lib/          DOM helpers, CleanupScope, session store, navigate-to, and
-                motion/. Knows nothing about this site.
-  content/      the site's text and data, including the page list
-  components/   pieces of UI that the site reuses: the site shell around every
-                page, navigation, footer, console, scroll ring
-  pages/        one folder per page: home/, work/, personal/, not-found/
-  styles/       tokens, reset, keyframes, layout, and the cascade list
-tests/e2e/      Playwright tests, run against the production build
-```
+## Tests
 
-**Imports go one way:** `lib` → `content` → `components` → `pages` → the files
-at the top of `src/`. `.oxlintrc.json` enforces this:
+- **`pnpm test`** runs Vitest in Node:
+  - the unit tests, next to the files that they test;
+  - the HTML of every page (`entry-prerender.test.ts`, `prerendered-output.test.tsx`);
+  - no script finds an element by class (`script-hooks.test.ts`);
+  - `index.css` lists every stylesheet (`styles/cascade.test.ts`).
+- **`pnpm test:e2e`** runs Playwright in a real browser: keyboard, focus, page changes and reduced motion. It also fails
+  if the shipped JavaScript holds build-time code or is larger than 100 KB before compression.
 
-- `lib/` imports nothing else from `src/`.
-- `content/` imports nothing outside `content/`.
-- A component imports no page, and a page imports no other page.
-- Components and pages import none of the files at the top of `src/`.
-- Only `main.ts` imports `mount-*` modules.
-- `vite-plugins/` imports nothing from `src/`. `vite.config.ts` passes in what a
-  plugin needs.
+The browser tests run against the production build, with reduced motion on unless a test turns it off. `pnpm check` runs
+everything, as CI does.
 
-`import/no-cycle` rejects any cycle, including one made of type imports.
+## Comments
 
-Components compose freely. For example, Work and Personal both use `SiteFooter`.
-
----
+- `/** … */` documents the declaration below it: what it is, or how to use it. The editor shows it on hover. Use it on
+  exports, props fields, and constants whose meaning matters where they are used.
+- `//` explains why the code below works the way it does.
+- A note about the whole file is a `//` at the top. Inside JSX, use `{/* … */}`.
 
 ## Adding a page
 
 1. Add an entry to `pageMetadata` in `src/content/page-metadata.ts`.
-2. Add the page's component to `pageComponents` in `src/prerender-pages.tsx`.
-3. Add a line to `homeMenuDescriptions` in `src/content/home-page-content.ts`.
-4. If the page has behaviour, add it to `pageMounters` in `src/main.ts`.
-5. Run `pnpm check`.
-
-**Note:** You cannot skip steps 2 or 3. The compiler rejects a missing component
-or menu line.
-
----
-
-## Behaviour that looks like detail but is not
-
-**The git graph draws at one constant speed** (0.46 px/ms). The corner is timed by
-its own arc length, so the bend moves at the same speed as a straight line. Each
-row starts when the animation of the stroke above it finishes, not after a sum of
-durations. A sum either runs ahead of the stroke or needs padding that shows as a
-pause. In a hidden tab the browser pauses the draw, and it continues when the tab
-is shown.
-
-**Command output appears all at once**, not line by line. A real shell returns its
-output in one step.
-
-**Opening a commit holds the clicked row still.** When you switch commits, the old
-body closes at once. When you close a commit, it shrinks over time. If a lot of
-height goes in one step, the browser clamps the scroll position, and the old
-position cannot come back. See
-[`commit-row-expansion.ts`](../src/pages/work/commit-row-expansion.ts).
-
-**Home plays its intro on each visit.** Work draws its graph once in each session.
-
-**Reduced motion stops movement, but keeps one-time fades.** Scripts skip to the
-end state. In CSS, each component file stops its own movement in a
-`prefers-reduced-motion` block. A shared rule in an earlier file would lose to the
-component files. The `rise-in` keyframes become a fade.
-[`reduced-motion.spec.ts`](../tests/e2e/reduced-motion.spec.ts) fails if anything
-moves or repeats forever with reduced motion on.
-
----
-
-## Deployment
-
-This is a GitHub Pages **user site** at the domain root, so Vite's default
-`base` of `/` is correct.
-
-- GitHub Pages serves `/work/` from `dist/work/index.html`.
-- It serves `404.html` for any path that does not exist.
+2. Create `src/pages/<id>/<id>-page.tsx`, and add it to `"imports"` in `package.json`. If the page has behaviour, also
+   create and add `mount-<id>-page.ts`.
+3. Add the component to `pageComponents` in `src/entry-prerender.tsx`.
+4. Add a line to `homeMenuDescriptions` in `src/content/home-page-content.ts`.
+5. If the page has behaviour, add it to `pageMounters` in `src/entry-browser.ts`.
+6. If the page has its own CSS, add an `@import` line to `src/styles/index.css`.
+7. Run `pnpm check`. It fails if you skip steps 2, 3, 4 or 6.

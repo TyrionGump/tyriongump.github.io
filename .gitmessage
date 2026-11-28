@@ -3,6 +3,7 @@
 # Commit message rules:
 # - Describe the business-level outcome achieved by bullet points.
 # - Mention notable behavior or workflow impact.
+# - Put code in backticks: paths, identifiers, attributes, config values, commands and literal text. Write tool names and concepts as plain words.
 #
 # Keep the body concise in bullet points.
 # Avoid low-level implementation details unless they matter.
