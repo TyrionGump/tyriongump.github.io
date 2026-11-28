@@ -18,8 +18,12 @@ updates:
       - dependency-name: "swup"
       - dependency-name: "@swup/*"
       - dependency-name: "preact"
+      - dependency-name: "preact-render-to-string"
     groups:
       swup:
         patterns: ["swup", "@swup/*"]
+      # The build-time renderer must match Preact, so both update in one pull request.
+      preact:
+        patterns: ["preact", "preact-render-to-string"]
     commit-message:
       prefix: deps
