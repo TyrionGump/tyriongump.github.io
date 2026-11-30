@@ -1,7 +1,6 @@
 version: 2
 
 updates:
-  # GitHub retires old action majors; this catches it before a publish fails.
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -9,7 +8,7 @@ updates:
     commit-message:
       prefix: ci
 
-  # Only swup and Preact ship to visitors. The dev tools are not watched: the PR noise would bury these.
+  # Keep monthly update PRs focused on page navigation (swup) and rendering (Preact).
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -22,7 +21,6 @@ updates:
     groups:
       swup:
         patterns: ["swup", "@swup/*"]
-      # The build-time renderer must match Preact, so both update in one pull request.
       preact:
         patterns: ["preact", "preact-render-to-string"]
     commit-message:

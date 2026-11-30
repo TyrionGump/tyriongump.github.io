@@ -50,11 +50,11 @@
     "preact-render-to-string": "^6.8.3",
     "shiki": "^4.4.3",
     "typescript": "^7.0.2",
-    "vite": "^7.1.12",
-    "vitest": "^4.1.10"
+    "vite": "7.3.7",
+    "vitest": "4.1.11"
   },
   "engines": {
-    "node": ">=20.19"
+    "node": "24.x"
   },
-  "packageManager": "pnpm@10.17.1"
+  "packageManager": "pnpm@12.23.0"
 }

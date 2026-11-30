@@ -1,0 +1,5 @@
+allowBuilds:
+  # Vite uses esbuild to turn TypeScript into JavaScript.
+  # pnpm already installs the esbuild program Vite needs, so we skip
+  # esbuild's postinstall script.
+  esbuild: false
