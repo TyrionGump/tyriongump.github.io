@@ -1,12 +1,9 @@
-import {
-  homeIntroCommand,
-  homeIntroOutput,
-  homeMenuCommand,
-  homeMenuDescriptions,
-  homeMenuPrompt,
-  type TerminalOutputLine,
-} from "#content/home-page-content";
-import { routeHref, routeNames } from "#content/page-metadata";
+import { routeHref, routeNames, type RouteName } from "#content/page-metadata";
+import { siteIdentity } from "#content/site-identity";
+
+// The intro animation types these commands out letter by letter.
+export const homeIntroCommand = "whoami";
+export const homeMenuCommand = "open";
 
 export function HomePage() {
   return (
@@ -58,27 +55,32 @@ export function HomeCommandLine({ command, isFollowUp = false }: { command: stri
 export function HomeIntroOutput() {
   return (
     <div class="home-terminal-output">
-      {homeIntroOutput.map((line) => (
-        <OutputLine line={line} />
-      ))}
+      <div class="home-terminal-blank-line" aria-hidden="true"></div>
+      {/* The greeting is Home's only h1, so screen readers get a main heading. */}
+      <h1 class="home-terminal-line home-terminal-line-greeting">Hi, I'm {siteIdentity.displayName}.</h1>
+      <div class="home-terminal-line home-terminal-line-body">
+        I build software end to end — the database underneath,
+      </div>
+      <div class="home-terminal-line home-terminal-line-body">
+        the API in the middle, and the screen you actually use.
+      </div>
+      <div class="home-terminal-blank-line" aria-hidden="true"></div>
+      <div class="home-terminal-line home-terminal-line-status">
+        {siteIdentity.location} · {siteIdentity.availability}
+      </div>
     </div>
   );
 }
 
-function OutputLine({ line }: { line: TerminalOutputLine }) {
-  if (line.kind === "blank-line") {
-    return <div class="home-terminal-blank-line" aria-hidden="true"></div>;
-  }
-  // The greeting is Home's only h1, so screen readers get a main heading.
-  if (line.role === "greeting") {
-    return <h1 class="home-terminal-line home-terminal-line-greeting">{line.text}</h1>;
-  }
-  return <div class={`home-terminal-line home-terminal-line-${line.role}`}>{line.text}</div>;
-}
+// Every page except Home needs a description, so `pnpm check` fails if a new page has none.
+const menuDescriptions: Readonly<Record<Exclude<RouteName, "home">, string>> = {
+  work: "two systems, both still running",
+  personal: "notes, experiments, a live shell",
+};
 
-type MenuRoute = keyof typeof homeMenuDescriptions;
+type MenuRoute = keyof typeof menuDescriptions;
 
-const menuRoutes = routeNames.filter((route): route is MenuRoute => route in homeMenuDescriptions);
+const menuRoutes = routeNames.filter((route): route is MenuRoute => route in menuDescriptions);
 
 export function HomeNavigationMenu() {
   return (
@@ -89,7 +91,7 @@ export function HomeNavigationMenu() {
             └
           </span>{" "}
           <span class="terminal-prompt-glyph">?</span>{" "}
-          <span class="home-terminal-menu-question-text">{homeMenuPrompt}</span>
+          <span class="home-terminal-menu-question-text">where to next</span>
         </span>
         <span class="home-terminal-menu-hint">↑↓ · enter</span>
       </div>
@@ -99,7 +101,7 @@ export function HomeNavigationMenu() {
             <a class="home-terminal-menu-option" href={routeHref(route)} data-home-menu-option={route}>
               <span class="home-terminal-menu-marker" aria-hidden="true"></span>
               <span class="home-terminal-menu-label">{route}</span>
-              <span class="home-terminal-menu-description">{homeMenuDescriptions[route]}</span>
+              <span class="home-terminal-menu-description">{menuDescriptions[route]}</span>
             </a>
           </li>
         ))}

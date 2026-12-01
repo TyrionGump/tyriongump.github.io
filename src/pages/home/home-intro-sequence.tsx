@@ -1,9 +1,8 @@
 import type { CleanupScope } from "#lib/cleanup-scope";
 import { typeTextIntoElement, type TypingSpeed } from "#lib/motion/type-into-element";
-import { homeIntroCommand, homeMenuCommand } from "#content/home-page-content";
 import { requireElement } from "#lib/dom-queries";
 import { appendElement, forceStyleReflow } from "#lib/dom-rendering";
-import { HomeCommandLine, HomeIntroOutput, HomeNavigationMenu } from "./home-page";
+import { HomeCommandLine, HomeIntroOutput, HomeNavigationMenu, homeIntroCommand, homeMenuCommand } from "./home-page";
 
 const INTRO_COMMAND_TYPING_SPEED: TypingSpeed = { minimumDelayMs: 36, maximumDelayMs: 70 };
 const MENU_COMMAND_TYPING_SPEED: TypingSpeed = { minimumDelayMs: 52, maximumDelayMs: 92 };

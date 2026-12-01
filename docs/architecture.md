@@ -42,7 +42,7 @@ src/
   entry-browser.ts            browser: starts the shared behaviour, then the current page's
   mount-page-transitions.ts   browser: the page changes in place, with swup
   lib/          general helpers: DOM, CleanupScope, session store, motion. Knows nothing about this site.
-  content/      the site's text and data
+  content/      text and data that more than one file uses
   components/   UI that every page shares: site layout, navigation, footer, console, scroll ring
   pages/        one folder per page: home/, work/, personal/, not-found/
   styles/       tokens, reset, fonts, keyframes, shared pieces, and index.css, the list of all stylesheets
@@ -50,13 +50,13 @@ vite-plugins/   the Vite plugin that serves and builds the generated HTML
 tests/e2e/      browser tests, run against the production build
 ```
 
-**To change the text,** edit `src/content/`:
+**To change the text,** look in the page's own `.tsx` file first. Text that more than one file uses is in
+`src/content/`:
 
 | File                       | Holds                                                 |
 | -------------------------- | ----------------------------------------------------- |
 | `page-metadata.ts`         | each page's id, link label, `<title>` and description |
 | `site-identity.ts`         | the name, role, location, links and email             |
-| `home-page-content.ts`     | Home's intro and its menu descriptions                |
 | `work-page-content.ts`     | Work's headline and intro                             |
 | `projects.ts`              | the projects that Work shows as commits               |
 | `personal-page-content.ts` | Personal's text                                       |
@@ -174,7 +174,7 @@ everything, as CI does.
 2. Create `src/pages/<id>/<id>-page.tsx`, and add it to `"imports"` in `package.json`. If the page has behaviour, also
    create and add `mount-<id>-page.ts`.
 3. Add the component to `pageComponents` in `src/entry-prerender.tsx`.
-4. Add a line to `homeMenuDescriptions` in `src/content/home-page-content.ts`.
+4. Add a line to `menuDescriptions` in `src/pages/home/home-page.tsx`.
 5. If the page has behaviour, add it to `pageMounters` in `src/entry-browser.ts`.
 6. If the page has its own CSS, add an `@import` line to `src/styles/index.css`.
 7. Run `pnpm check`. It fails if you skip steps 2, 3, 4 or 6.

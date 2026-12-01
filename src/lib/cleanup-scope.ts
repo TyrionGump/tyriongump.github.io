@@ -3,6 +3,7 @@
 
 export type CleanupFunction = () => void;
 
+/** Holds the timers and listeners that one page or component starts. `dispose()` stops all of them. */
 export class CleanupScope {
   #cleanups: CleanupFunction[] = [];
   #disposed = false;
@@ -11,7 +12,7 @@ export class CleanupScope {
     return this.#disposed;
   }
 
-  /** Runs `cleanup` at once if the scope is already disposed. */
+  /** Runs `cleanup` at once if `dispose()` already ran. */
   onDispose(cleanup: CleanupFunction): void {
     if (this.#disposed) {
       cleanup();

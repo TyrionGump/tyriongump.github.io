@@ -7,7 +7,6 @@ import { PersonalPage } from "#pages/personal/personal-page";
 import { ScrollProgressRing } from "#components/scroll-ring/scroll-progress-ring";
 import { SiteNavigation } from "#components/navigation/site-navigation";
 import { WorkPage } from "#pages/work/work-page";
-import { homeMenuDescriptions } from "#content/home-page-content";
 import { projectIds, projects, workGraphProjectIds } from "#content/projects";
 import { workHeadlineLines } from "#content/work-page-content";
 
@@ -86,7 +85,7 @@ describe("page text", () => {
   it("counts the systems that the Work graph actually shows", () => {
     const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
     const count = words[workGraphProjectIds.length];
-    expect(homeMenuDescriptions.work.toLowerCase()).toContain(`${count} systems`);
+    expect(home.toLowerCase()).toContain(`${count} systems`);
     expect(workHeadlineLines.join(" ").toLowerCase()).toContain(`${count} systems`);
   });
 });
