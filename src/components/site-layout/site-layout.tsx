@@ -4,10 +4,7 @@ import { ConsoleOverlay } from "#components/console-overlay/console-overlay";
 import { SiteNavigation } from "#components/site-navigation/site-navigation";
 import { ScrollProgressRing } from "#components/scroll-progress-ring/scroll-progress-ring";
 import type { PageId } from "#content/page-metadata";
-import { strictClassNames } from "#lib/strict-class-names";
-import classNames from "./site-layout.module.css";
-
-const styles = strictClassNames(classNames);
+import styles from "./site-layout.module.css";
 
 interface SiteLayoutProps {
   /** The id of the page inside this layout. The navigation marks that page's link, if it has one. */

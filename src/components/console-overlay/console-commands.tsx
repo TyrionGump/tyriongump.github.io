@@ -4,10 +4,7 @@ import { nowEntries } from "#content/personal-page-content";
 import { projectIds, projects, type ProjectId } from "#content/projects";
 import { siteIdentity, technologies } from "#content/site-identity";
 import { routeNames, type RouteName } from "#content/page-metadata";
-import { strictClassNames } from "#lib/strict-class-names";
-import classNames from "./console-overlay.module.css";
-
-const styles = strictClassNames(classNames);
+import styles from "./console-overlay.module.css";
 
 export interface ConsoleCommandContext {
   clearOutput(): void;

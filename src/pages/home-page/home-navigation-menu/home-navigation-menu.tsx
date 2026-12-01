@@ -1,8 +1,5 @@
 import { routeHref, routeNames, type RouteName } from "#content/page-metadata";
-import { strictClassNames } from "#lib/strict-class-names";
-import classNames from "./home-navigation-menu.module.css";
-
-const styles = strictClassNames(classNames);
+import styles from "./home-navigation-menu.module.css";
 
 // Every page except Home needs a description, so `pnpm check` fails if a new page has none.
 const menuDescriptions: Readonly<Record<Exclude<RouteName, "home">, string>> = {

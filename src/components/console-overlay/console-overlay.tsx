@@ -1,7 +1,4 @@
-import { strictClassNames } from "#lib/strict-class-names";
-import classNames from "./console-overlay.module.css";
-
-const styles = strictClassNames(classNames);
+import styles from "./console-overlay.module.css";
 
 export function ConsoleOverlay() {
   // The prompt is a real <input> behind a fake caret, so paste, IME and phone keyboards work.

@@ -1,9 +1,6 @@
 import { siteIdentity } from "#content/site-identity";
 import { defaultRouteName, routeHref, pageMetadata, type PageId } from "#content/page-metadata";
-import { strictClassNames } from "#lib/strict-class-names";
-import classNames from "./site-navigation.module.css";
-
-const styles = strictClassNames(classNames);
+import styles from "./site-navigation.module.css";
 
 export const SITE_NAVIGATION_SELECTOR = "[data-site-navigation]";
 

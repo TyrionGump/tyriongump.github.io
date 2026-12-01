@@ -1,8 +1,5 @@
 import { SiteFooter } from "#components/site-footer/site-footer";
-import { strictClassNames } from "#lib/strict-class-names";
-import classNames from "./not-found-page.module.css";
-
-const styles = strictClassNames(classNames);
+import styles from "./not-found-page.module.css";
 
 export function NotFoundPage() {
   return (

@@ -1,8 +1,5 @@
 import { findPageMetadata, routeHref, type RouteName } from "#content/page-metadata";
-import { strictClassNames } from "#lib/strict-class-names";
-import classNames from "./site-footer.module.css";
-
-const styles = strictClassNames(classNames);
+import styles from "./site-footer.module.css";
 
 export function SiteFooter({ destination }: { destination: RouteName }) {
   return (

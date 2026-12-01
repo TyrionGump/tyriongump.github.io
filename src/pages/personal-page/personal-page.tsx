@@ -11,10 +11,7 @@ import { projectsNewestFirst } from "#content/projects";
 import { siteIdentity } from "#content/site-identity";
 import { routeHref } from "#content/page-metadata";
 import { SiteFooter } from "#components/site-footer/site-footer";
-import { strictClassNames } from "#lib/strict-class-names";
-import classNames from "./personal-page.module.css";
-
-const styles = strictClassNames(classNames);
+import styles from "./personal-page.module.css";
 
 export function PersonalPage() {
   return (

@@ -225,6 +225,13 @@ Rejected:
   someone new to TypeScript.
 - Generated type files for each CSS Module: they need a build step before `tsc`. A typo already fails the render.
 
+(2026-12) `strictClassNames`, a wrapper that threw on an unknown class name, is gone. It checked only markup that
+renders, so a typo in a console command that no test runs would ship, and it could not find dead CSS. A test now
+compares each module's classes with the `styles.x` uses in the files that import it, in both directions. It needs the
+import to be named `styles`. Generated type files would catch the same typos and give editor autocomplete. But they
+cannot find dead CSS, and they need a step after each class change. TypeScript 7.1 adds content mappers, and
+`css-modules-content-mapper` uses them to type CSS Modules with no generated files. Look at it again when 7.1 is stable.
+
 ## Left out of the design (2026-08 and 2026-09)
 
 The original design had more than the site uses. These parts are left out on purpose:

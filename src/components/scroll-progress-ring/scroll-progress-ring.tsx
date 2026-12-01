@@ -1,7 +1,4 @@
-import { strictClassNames } from "#lib/strict-class-names";
-import classNames from "./scroll-progress-ring.module.css";
-
-const styles = strictClassNames(classNames);
+import styles from "./scroll-progress-ring.module.css";
 
 /** 2π × 16. Change it with the circles' `r` below. */
 export const SCROLL_RING_CIRCUMFERENCE = 100.53;

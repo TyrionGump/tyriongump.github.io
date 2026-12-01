@@ -87,12 +87,14 @@ list. CSS Modules load after this list, in the order of their paths. Their class
 matters.
 
 **5. A module's own styles are a CSS Module.** A file named `*.module.css` sits next to its component, and the component
-imports it. Vite gives each class a unique name, so no other module can use or override it by accident. Wrap the import
-in [`strictClassNames`](../src/lib/strict-class-names.ts), so that a typo in a class name throws when the page renders.
-Every page links every CSS Module, which [`css-modules.spec.ts`](../tests/e2e/css-modules.spec.ts) checks. A CSS Module
-renames the animation names in it, so write a shared keyframe name as `global(fade-in)`.
-[`keyframes.test.ts`](../src/styles/keyframes.test.ts) checks this. Every page and component works this way, except the
-Work page, which still uses `work-page.css` in `index.css`.
+imports it. Vite gives each class a unique name, so no other module can use or override it by accident. Import it as
+`styles` and read each class as `styles.name`, so name each class in camelCase.
+[`css-module-classes.test.ts`](../src/css-module-classes.test.ts) checks two things: each `styles.name` names a class in
+the CSS Module, and each class has a use. A typo or an unused class makes the test fail. Every page links every CSS
+Module, which [`css-modules.spec.ts`](../tests/e2e/css-modules.spec.ts) checks. A CSS Module renames the animation names
+in it, so write a shared keyframe name as `global(fade-in)`. [`keyframes.test.ts`](../src/styles/keyframes.test.ts)
+checks this. Every page and component works this way, except the Work page, which still uses `work-page.css` in
+`index.css`.
 
 ## Modules and imports
 
@@ -216,6 +218,7 @@ component files.
   - the unit tests, next to the files that they test;
   - the HTML of every page (`entry-prerender.test.ts`, `prerendered-output.test.tsx`);
   - every import follows the module rules (`module-boundaries.test.ts`);
+  - each CSS Module class is used, and each use names a real class (`css-module-classes.test.ts`);
   - no script finds an element by class (`script-hooks.test.ts`);
   - `index.css` lists every shared stylesheet, and no CSS Module (`styles/cascade.test.ts`).
 - **`pnpm test:e2e`** runs Playwright in a real browser: keyboard, focus, page changes and reduced motion. It also fails
@@ -240,6 +243,6 @@ everything, as CI does.
 3. Add the component to `pageComponents` in `src/entry-prerender.tsx`.
 4. Add a line to `menuDescriptions` in `src/pages/home-page/home-navigation-menu/home-navigation-menu.tsx`.
 5. If the page has behaviour, add it to `pageMounters` in `src/entry-browser.ts`.
-6. Put the page's own styles in `<id>-page.module.css` next to the page, and wrap its import in `strictClassNames`. Add
-   an `@import` line to `src/styles/index.css` only for a shared stylesheet.
+6. Put the page's own styles in `<id>-page.module.css` next to the page, and import it as `styles`. Add an `@import`
+   line to `src/styles/index.css` only for a shared stylesheet.
 7. Run `pnpm check`. It fails if you skip step 2, 3 or 4, or the `@import` of a shared stylesheet.

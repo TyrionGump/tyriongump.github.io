@@ -1,9 +1,6 @@
 import { siteIdentity } from "#content/site-identity";
 import { HomeNavigationMenu } from "./home-navigation-menu/home-navigation-menu";
-import { strictClassNames } from "#lib/strict-class-names";
-import classNames from "./home-page.module.css";
-
-const styles = strictClassNames(classNames);
+import styles from "./home-page.module.css";
 
 // The intro animation types these commands out letter by letter.
 export const homeIntroCommand = "whoami";
