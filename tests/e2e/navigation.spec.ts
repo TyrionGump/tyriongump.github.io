@@ -72,7 +72,9 @@ test.describe("with motion", () => {
     await recordLargestOverflow(page);
     await page.goto("/");
     // The intro reveals the animated menu, the last one on the page, as its final step.
-    await expect(page.locator("[data-home-terminal-menu]").last()).toHaveClass(/is-revealed/, { timeout: 10_000 });
+    await expect(page.locator("[data-home-terminal-menu]").last()).toHaveAttribute("data-revealed", {
+      timeout: 10_000,
+    });
     await waitForNextFrame(page);
 
     expect(await largestOverflow(page)).toBe(0);

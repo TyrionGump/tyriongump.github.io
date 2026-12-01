@@ -5,7 +5,7 @@ import { navigateTo } from "#lib/navigate-to";
 const INTERACTIVE_ELEMENTS =
   'a[href], button, input, select, textarea, [contenteditable]:not([contenteditable="false"])';
 
-export function activateHomeNavigationMenu(menu: HTMLElement, scope: CleanupScope): void {
+export function mountHomeNavigationMenu(menu: HTMLElement, scope: CleanupScope): void {
   const options = findAllElements<HTMLAnchorElement>(menu, "[data-home-menu-option]");
   if (options.length === 0) return;
 
@@ -13,7 +13,7 @@ export function activateHomeNavigationMenu(menu: HTMLElement, scope: CleanupScop
 
   const paintSelection = (): void => {
     options.forEach((option, index) => {
-      option.classList.toggle("is-selected", index === selectedIndex);
+      option.toggleAttribute("data-selected", index === selectedIndex);
     });
   };
 

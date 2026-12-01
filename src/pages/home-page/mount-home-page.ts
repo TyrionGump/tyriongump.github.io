@@ -3,7 +3,7 @@ import { prefersReducedMotion } from "#lib/motion/motion-preference";
 import { siteIdentity } from "#content/site-identity";
 import { findElement, requireElement } from "#lib/dom-queries";
 import { playHomeIntroSequence } from "./home-intro-sequence";
-import { activateHomeNavigationMenu } from "./home-navigation-menu";
+import { mountHomeNavigationMenu } from "./home-navigation-menu/mount-home-navigation-menu";
 
 const CLOCK_TICK_INTERVAL_MS = 15_000;
 
@@ -18,7 +18,7 @@ export function mountHomePage(main: HTMLElement): CleanupFunction {
   const prerenderedTranscript = requireElement(panel, "[data-home-terminal-transcript]");
 
   if (prefersReducedMotion()) {
-    activateHomeNavigationMenu(requireElement(prerenderedTranscript, "[data-home-terminal-menu]"), scope);
+    mountHomeNavigationMenu(requireElement(prerenderedTranscript, "[data-home-terminal-menu]"), scope);
     return dispose;
   }
 
@@ -33,7 +33,7 @@ export function mountHomePage(main: HTMLElement): CleanupFunction {
   requireElement(panel, "[data-home-terminal-body]").appendChild(stage);
 
   void playHomeIntroSequence(stage, scope).then((menu) => {
-    activateHomeNavigationMenu(menu, scope);
+    mountHomeNavigationMenu(menu, scope);
   });
 
   return dispose;

@@ -33,7 +33,10 @@ says why it is that way. Read both before you change the structure or undo a dec
 - Components are pure. `mount-*` files touch the DOM.
 - Script finds elements only through `data-*` attributes, never by class.
 - Every timer and listener goes through a `CleanupScope`.
-- `src/styles/index.css` lists every stylesheet, in cascade order.
+- `src/styles/index.css` lists every shared stylesheet, in cascade order.
+- A module's own styles are a `*.module.css` file next to its component. The component wraps the import in
+  `strictClassNames`. Only the Home menu works this way so far. Do not move the other pages unless the owner asks.
+- Script sets state as `data-*` attributes, not as classes. The Work page still uses an `is-revealed` class.
 - Write a comment only for a reason that the code cannot show, in one or two full sentences.
 
 ## Commits

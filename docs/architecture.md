@@ -27,11 +27,12 @@ dist/404.html              served by GitHub Pages for any unknown path
 id: `work` is at `/work/`, and Home is at `/`. The navigation, the Home menu, the console's commands, each page's
 `<title>` and the HTML files all come from this list.
 
-How the HTML reaches Vite: `vite.config.ts` calls `prerenderPages()`, and
-[`vite-plugins/generated-html-plugin.ts`](../vite-plugins/generated-html-plugin.ts) gives the files to the build and
-serves them in the dev server. [`src/html-document.tsx`](../src/html-document.tsx) takes the place of the `index.html`
-that a plain Vite project has: it writes each page's `<head>`, links the stylesheet and loads `entry-browser.ts`. Each
-page names itself with `<html data-page-id="…">`, and `entry-browser.ts` reads it to start that page's behaviour.
+How the HTML reaches Vite: [`vite-plugins/generated-html-plugin.ts`](../vite-plugins/generated-html-plugin.ts) runs
+`prerenderPages()` through Vite's own pipeline, so page markup can import CSS Modules. In the build, it first builds the
+renderer for Node, runs it, and then builds the browser code with each page as an input. In the dev server, it renders
+each page on request. [`src/html-document.tsx`](../src/html-document.tsx) takes the place of the `index.html` that a
+plain Vite project has: it writes each page's `<head>`, links the stylesheets and loads `entry-browser.ts`. Each page
+names itself with `<html data-page-id="…">`, and `entry-browser.ts` reads it to start that page's behaviour.
 
 ## Where things are
 
@@ -61,12 +62,11 @@ tests/e2e/      browser tests, run against the production build
 | `projects.ts`              | the projects that Work shows as commits               |
 | `personal-page-content.ts` | Personal's text                                       |
 
-The dev server restarts after an edit to any file that the pages come from: content, components and pages.
-`vite.config.ts` renders the pages, so Vite treats those files as part of its config.
+After an edit to a file that only the pages use, such as a page's markup, the dev server reloads the browser.
 
-## Four conventions
+## Five conventions
 
-Preact renders the HTML, but no UI framework runs the pages. These four rules do that job.
+Preact renders the HTML, but no UI framework runs the pages. These five rules do that job.
 
 **1. Components are pure, `mount-*` files touch the DOM.** `work-page.tsx` is a component: data in, markup out, with no
 DOM and no state. `mount-work-page.ts` adds behaviour to markup that already exists. The unit tests and the build render
@@ -78,9 +78,18 @@ piece of behaviour starts: timers, listeners and observers. `dispose()` stops al
 resolves on a disposed scope, so an `async` sequence stops at its next `await`, with no check after each step.
 
 **3. Classes are for CSS, `data-*` attributes are for script.** Script finds elements only through `data-*` attributes,
-so a class can change for styling without breaking behaviour.
+so a class can change for styling without breaking behaviour. State that script sets, such as a selected menu option, is
+a `data-*` attribute too, such as `data-selected`, and CSS styles it with `[data-selected]`. The Work page still sets
+its `is-revealed` class. New code uses `data-*` attributes.
 
-**4. `src/styles/index.css` lists every stylesheet, in cascade order.** To see which rule wins, read down one list.
+**4. `src/styles/index.css` lists every shared stylesheet, in cascade order.** To see which rule wins, read down one
+list.
+
+**5. A module's own styles are a CSS Module.** A file named `*.module.css` sits next to its component, and the component
+imports it. Vite gives each class a unique name, so no other module can use or override it by accident. Wrap the import
+in [`strictClassNames`](../src/lib/strict-class-names.ts), so that a typo in a class name throws when the page renders.
+Every page links every CSS Module, which [`css-modules.spec.ts`](../tests/e2e/css-modules.spec.ts) checks. The Home menu
+is the first module that works this way. The older pages still use shared stylesheets in `index.css`.
 
 ## Modules and imports
 
@@ -94,7 +103,8 @@ What a module shows depends on its kind:
 - `lib/` and `content/` show every file, including their subfolders, because outside code uses each small tool or data
   set on its own.
 - `components/` and `pages/` only group modules. Every module in them is public to the site.
-- `styles/` shows `index.css`, which lists every stylesheet in the site, also the ones inside other modules.
+- `styles/` shows `index.css`, which lists every shared stylesheet, also the ones inside other modules. A CSS Module is
+  not in it, because its component imports it.
 - `src/` itself is the site. The files directly in it put the pages together.
 
 A **top-level module** is `lib/`, `content/`, `styles/`, or one folder in `components/` or `pages/`. The files directly
@@ -103,25 +113,26 @@ in `src/` form one more, and `vite-plugins/` is one outside `src/`.
 A module can hold smaller modules in its own folders. A smaller module's main file and `mount-*` files are public only
 inside its parent: the parent and the other smaller modules there can use them, and the rest of the site cannot.
 
-For example, if the Home menu moved into its own folder, its files would be public at different levels. `home-menu/` is
-only an example. Today, the menu is part of `home-page/` itself.
+For example, the Home menu is a smaller module inside `home-page/`. Its files are public at different levels:
 
 ```text
-src/                          the site
-  pages/                      only groups the page modules
-    home-page/                a top-level module
-      home-page.tsx           public to the site
-      mount-home-page.ts      public to the site
-      home-intro-sequence.tsx private to home-page/
-      home-menu/              a smaller module
-        home-menu.tsx         public inside home-page/
-        home-menu-keys.ts     private to home-menu/
+src/                                     the site
+  pages/                                 only groups the page modules
+    home-page/                           a top-level module
+      home-page.tsx                      public to the site
+      mount-home-page.ts                 public to the site
+      home-intro-sequence.tsx            private to home-page/
+      home-navigation-menu/              a smaller module
+        home-navigation-menu.tsx         public inside home-page/
+        mount-home-navigation-menu.ts    public inside home-page/
+        home-navigation-menu.module.css  private to home-navigation-menu/
 ```
 
 The rest of the site reaches only the files that are public to the site: `package.json` has no `#` name for anything in
-`home-menu/`, and the boundary test rejects a relative path into `home-page/` from another top-level module. Inside
-`home-page/`, review keeps the smaller module private: `home-page.tsx` uses `./home-menu/home-menu`, not
-`./home-menu/home-menu-keys`.
+`home-navigation-menu/`, and the boundary test rejects a relative path into `home-page/` from another top-level module.
+Inside `home-page/`, review keeps the smaller module private: `home-page.tsx` imports only
+`./home-navigation-menu/home-navigation-menu`, and `mount-home-page.ts` imports only
+`./home-navigation-menu/mount-home-navigation-menu`.
 
 **Where a file goes** is a judgement, so no check enforces it:
 
@@ -203,9 +214,10 @@ component files.
   - the HTML of every page (`entry-prerender.test.ts`, `prerendered-output.test.tsx`);
   - every import follows the module rules (`module-boundaries.test.ts`);
   - no script finds an element by class (`script-hooks.test.ts`);
-  - `index.css` lists every stylesheet (`styles/cascade.test.ts`).
+  - `index.css` lists every shared stylesheet, and no CSS Module (`styles/cascade.test.ts`).
 - **`pnpm test:e2e`** runs Playwright in a real browser: keyboard, focus, page changes and reduced motion. It also fails
-  if the shipped JavaScript holds build-time code or is larger than 100 KB before compression.
+  if the shipped JavaScript holds build-time code or is larger than 100 KB before compression. It also checks that every
+  CSS Module class on a page has a rule in the page's CSS.
 
 The browser tests run against the production build, with reduced motion on unless a test turns it off. `pnpm check` runs
 everything, as CI does.
@@ -223,7 +235,8 @@ everything, as CI does.
 2. Create `src/pages/<id>-page/<id>-page.tsx`, and add it to `"imports"` in `package.json`. If the page has behaviour,
    also create and add `mount-<id>-page.ts`.
 3. Add the component to `pageComponents` in `src/entry-prerender.tsx`.
-4. Add a line to `menuDescriptions` in `src/pages/home-page/home-page.tsx`.
+4. Add a line to `menuDescriptions` in `src/pages/home-page/home-navigation-menu/home-navigation-menu.tsx`.
 5. If the page has behaviour, add it to `pageMounters` in `src/entry-browser.ts`.
-6. If the page has its own CSS, add an `@import` line to `src/styles/index.css`.
-7. Run `pnpm check`. It fails if you skip steps 2, 3, 4 or 6.
+6. Put the page's own styles in `<id>-page.module.css` next to the page, and wrap its import in `strictClassNames`. Add
+   an `@import` line to `src/styles/index.css` only for a shared stylesheet.
+7. Run `pnpm check`. It fails if you skip step 2, 3 or 4, or the `@import` of a shared stylesheet.

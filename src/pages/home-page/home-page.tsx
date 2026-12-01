@@ -1,5 +1,5 @@
-import { routeHref, routeNames, type RouteName } from "#content/page-metadata";
 import { siteIdentity } from "#content/site-identity";
+import { HomeNavigationMenu } from "./home-navigation-menu/home-navigation-menu";
 
 // The intro animation types these commands out letter by letter.
 export const homeIntroCommand = "whoami";
@@ -68,44 +68,6 @@ export function HomeIntroOutput() {
       <div class="home-terminal-line home-terminal-line-status">
         {siteIdentity.location} · {siteIdentity.availability}
       </div>
-    </div>
-  );
-}
-
-// Every page except Home needs a description, so `pnpm check` fails if a new page has none.
-const menuDescriptions: Readonly<Record<Exclude<RouteName, "home">, string>> = {
-  work: "two systems, both still running",
-  personal: "notes, experiments, a live shell",
-};
-
-type MenuRoute = keyof typeof menuDescriptions;
-
-const menuRoutes = routeNames.filter((route): route is MenuRoute => route in menuDescriptions);
-
-export function HomeNavigationMenu() {
-  return (
-    <div class="home-terminal-menu" data-home-terminal-menu>
-      <div class="home-terminal-menu-question">
-        <span>
-          <span class="home-terminal-menu-connector" aria-hidden="true">
-            └
-          </span>{" "}
-          <span class="terminal-prompt-glyph">?</span>{" "}
-          <span class="home-terminal-menu-question-text">where to next</span>
-        </span>
-        <span class="home-terminal-menu-hint">↑↓ · enter</span>
-      </div>
-      <ul class="home-terminal-menu-options">
-        {menuRoutes.map((route) => (
-          <li>
-            <a class="home-terminal-menu-option" href={routeHref(route)} data-home-menu-option={route}>
-              <span class="home-terminal-menu-marker" aria-hidden="true"></span>
-              <span class="home-terminal-menu-label">{route}</span>
-              <span class="home-terminal-menu-description">{menuDescriptions[route]}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

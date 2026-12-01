@@ -2,7 +2,8 @@ import type { CleanupScope } from "#lib/cleanup-scope";
 import { typeTextIntoElement, type TypingSpeed } from "#lib/motion/type-into-element";
 import { requireElement } from "#lib/dom-queries";
 import { appendElement, forceStyleReflow } from "#lib/dom-rendering";
-import { HomeCommandLine, HomeIntroOutput, HomeNavigationMenu, homeIntroCommand, homeMenuCommand } from "./home-page";
+import { HomeCommandLine, HomeIntroOutput, homeIntroCommand, homeMenuCommand } from "./home-page";
+import { HomeNavigationMenu } from "./home-navigation-menu/home-navigation-menu";
 
 const INTRO_COMMAND_TYPING_SPEED: TypingSpeed = { minimumDelayMs: 36, maximumDelayMs: 70 };
 const MENU_COMMAND_TYPING_SPEED: TypingSpeed = { minimumDelayMs: 52, maximumDelayMs: 92 };
@@ -49,7 +50,7 @@ export async function playHomeIntroSequence(stage: HTMLElement, scope: CleanupSc
 
   menuCaret.remove();
   forceStyleReflow(menu);
-  menu.classList.add("is-revealed");
+  menu.toggleAttribute("data-revealed", true);
 
   return menu;
 }

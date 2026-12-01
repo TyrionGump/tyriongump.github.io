@@ -1,0 +1,98 @@
+/* Only the animated copy fades in, so the hidden sizing copy never animates. */
+:global(.home-terminal-transcript-stage) .menu {
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+:global(.home-terminal-transcript-stage) .menu[data-revealed] {
+  opacity: 1;
+}
+
+.question {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 7px;
+}
+
+.connector {
+  color: #5a625c;
+  padding-right: 9px;
+}
+
+.questionText {
+  color: #c4cbc5;
+}
+
+.hint {
+  color: #6b756f;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.options {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 16px;
+}
+
+.option {
+  display: flex;
+  align-items: baseline;
+  gap: 11px;
+  cursor: pointer;
+  padding: 6px 11px 6px 5px;
+  margin-left: -5px;
+  transition: background 0.16s ease;
+}
+
+.option[data-selected] {
+  background: color-mix(in srgb, var(--palette-accent) 10%, transparent);
+}
+
+.marker {
+  display: inline-block;
+  width: 11px;
+  font-size: 11px;
+  color: #68716a;
+  transition: color 0.25s ease;
+}
+
+.marker::before {
+  content: "○";
+}
+
+.option[data-selected] .marker {
+  color: var(--palette-status);
+}
+
+.option[data-selected] .marker::before {
+  content: "◉";
+}
+
+.label {
+  min-width: 92px;
+  color: #c4cbc5;
+  transition: color 0.25s ease;
+}
+
+.option[data-selected] .label {
+  color: var(--text-display);
+  font-weight: 500;
+}
+
+.description {
+  font-size: 12.5px;
+  color: #79817b;
+  transition: color 0.25s ease;
+}
+
+.option[data-selected] .description {
+  color: #a7afa8;
+}
+
+/* Cancels the global white link hover; the selection highlight already marks the option. */
+.option:hover {
+  color: inherit;
+}

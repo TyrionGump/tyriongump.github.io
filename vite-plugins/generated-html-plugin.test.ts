@@ -1,135 +1,110 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { createServer, type ViteDevServer } from "vite";
 
-import { generatedHtmlPlugin, type GeneratedHtmlOptions } from "./generated-html-plugin";
-
-const page = (pageId: string): string =>
-  `<!doctype html><html data-page-id="${pageId}"><script type="module" src="/src/entry-browser.ts"></script></html>`;
-
-const validOptions: GeneratedHtmlOptions = {
-  markupByHtmlPath: { "index.html": page("home"), "work/index.html": page("work") },
-  browserEntry: "src/entry-browser.ts",
-};
-
-// The hooks here are plain functions that do not use `this`.
-const callHook = (hook: unknown, ...args: unknown[]): unknown => (hook as (...hookArgs: unknown[]) => unknown)(...args);
-
-function startPlugin(options: GeneratedHtmlOptions) {
-  const plugin = generatedHtmlPlugin(options);
-  callHook(plugin.configResolved, { root: "/project" });
-  return {
-    resolveId: (source: string) => callHook(plugin.resolveId, source),
-    load: (id: string) => callHook(plugin.load, id),
-  };
-}
+import { generatedHtmlPlugin } from "./generated-html-plugin";
 
 describe("generatedHtmlPlugin's options", () => {
   it("accepts paths relative to the project root", () => {
-    expect(() => generatedHtmlPlugin(validOptions)).not.toThrow();
+    const options = { prerenderEntry: "src/entry-prerender.tsx", browserEntry: "src/entry-browser.ts" };
+    expect(() => generatedHtmlPlugin(options)).not.toThrow();
   });
 
-  it.each(["/work/index.html", "./work/index.html"])("rejects the page path %s", (htmlPath) => {
-    const options = { ...validOptions, markupByHtmlPath: { [htmlPath]: page("work") } };
+  it.each([
+    { prerenderEntry: "/src/entry-prerender.tsx", browserEntry: "src/entry-browser.ts" },
+    { prerenderEntry: "src/entry-prerender.tsx", browserEntry: "./src/entry-browser.ts" },
+  ])("rejects %o", (options) => {
     expect(() => generatedHtmlPlugin(options)).toThrow(/relative to the project root/);
-  });
-
-  it("rejects a page path that is not an HTML file", () => {
-    const options = { ...validOptions, markupByHtmlPath: { "work/": page("work") } };
-    expect(() => generatedHtmlPlugin(options)).toThrow(/must end in "\.html"/);
-  });
-
-  it("rejects an empty page list", () => {
-    const options = { ...validOptions, markupByHtmlPath: {} };
-    expect(() => generatedHtmlPlugin(options)).toThrow(/no pages/);
-  });
-
-  it("rejects a browser entry with a leading slash", () => {
-    const options = { ...validOptions, browserEntry: "/src/entry-browser.ts" };
-    expect(() => generatedHtmlPlugin(options)).toThrow(/relative to the project root/);
-  });
-
-  it("rejects a page that does not load the browser entry", () => {
-    const options = { ...validOptions, browserEntry: "src/app.ts" };
-    expect(() => generatedHtmlPlugin(options)).toThrow(/"index.html" does not load "\/src\/app\.ts"/);
   });
 });
 
-describe("generatedHtmlPlugin's pages", () => {
-  it("gives Vite the HTML for each page path", () => {
-    const plugin = startPlugin(validOptions);
-    expect(plugin.resolveId("work/index.html")).toBe("/project/work/index.html");
-    expect(plugin.load("/project/work/index.html")).toContain('data-page-id="work"');
-  });
-
-  it("leaves every other file to Vite", () => {
-    const plugin = startPlugin(validOptions);
-    expect(plugin.resolveId("src/entry-browser.ts")).toBeNull();
-    expect(plugin.load("/project/src/entry-browser.ts")).toBeNull();
-  });
-});
-
-type Middleware = (
-  request: { originalUrl: string },
-  response: { setHeader(name: string, value: string): void; end(body: string): void },
-  next: (error?: unknown) => void,
-) => void;
-
-/**
- * Captures the dev middleware with a fake server.
- * Returns a function that sends the middleware a request and waits until it ends the response or calls next().
- */
-function startDevServer(
-  options: GeneratedHtmlOptions,
-  transformIndexHtml = async (_url: string, markup: string) => `${markup}<!-- dev -->`,
-) {
-  let middleware: Middleware | undefined;
-  const server = {
-    middlewares: { use: (fn: Middleware) => (middleware = fn) },
-    transformIndexHtml,
-  };
-  callHook(generatedHtmlPlugin(options).configureServer, server);
-
-  if (!middleware) throw new Error("The plugin added no dev middleware.");
-  const handle = middleware;
-
-  return (url: string) =>
-    new Promise<{ body?: string; contentType?: string | undefined; passedOn?: { error: unknown } }>((resolve) => {
-      const headers: Record<string, string> = {};
-      handle(
-        { originalUrl: url },
-        {
-          setHeader: (name, value) => (headers[name] = value),
-          end: (body) => resolve({ body, contentType: headers["Content-Type"] }),
-        },
-        (error) => resolve({ passedOn: { error } }),
-      );
-    });
-}
-
+// The real project's dev server, so the pages go through the same ssr module runner as in `pnpm dev`.
 describe("generatedHtmlPlugin's dev server", () => {
+  let server: ViteDevServer;
+  let origin = "";
+
+  beforeAll(async () => {
+    server = await createServer({ logLevel: "silent", server: { port: 0, strictPort: false } });
+    await server.listen();
+    origin = server.resolvedUrls?.local[0]?.replace(/\/$/, "") ?? "";
+  });
+
+  afterAll(async () => {
+    await server.close();
+  });
+
   it.each([
     ["/", "home"],
     ["/work/", "work"],
     ["/work/index.html", "work"],
     ["/work/?from=home", "work"],
   ])("serves %s as the %s page, through Vite's HTML step", async (url, pageId) => {
-    const { body, contentType, passedOn } = await startDevServer(validOptions)(url);
+    const response = await fetch(`${origin}${url}`);
+    const body = await response.text();
+    expect(response.headers.get("content-type")).toBe("text/html");
     expect(body).toContain(`data-page-id="${pageId}"`);
-    expect(body).toContain("<!-- dev -->");
-    expect(contentType).toBe("text/html");
-    expect(passedOn).toBeUndefined();
+    expect(body).toContain("/@vite/client");
   });
 
-  it.each(["/src/entry-browser.ts", "/work", "/nope/", "/constructor"])("passes %s on", async (url) => {
-    const { body, passedOn } = await startDevServer(validOptions)(url);
-    expect(body).toBeUndefined();
-    expect(passedOn).toEqual({ error: undefined });
+  // The browser code never imports work-page.tsx, so without the plugin, an edit to it would change nothing on screen.
+  it("reloads the browser after an edit to a file that only the pages import", async () => {
+    await fetch(`${origin}/work/`);
+    const send = vi.spyOn(server.environments.client.hot, "send");
+    try {
+      // The project has no Node type definitions, so the watcher's EventEmitter methods are not typed.
+      const watcher = server.watcher as unknown as { emit(event: "change", path: string): void };
+      watcher.emit("change", `${server.config.root}/src/pages/work-page/work-page.tsx`);
+      await expect.poll(() => send.mock.calls.some(([payload]) => isFullReload(payload))).toBe(true);
+    } finally {
+      send.mockRestore();
+    }
   });
 
-  it("passes an error on to Vite's error page", async () => {
-    const failure = new Error("transform failed");
-    const request = startDevServer(validOptions, async () => {
-      throw failure;
-    });
-    expect((await request("/work/")).passedOn).toEqual({ error: failure });
+  it.each(["/work", "/nope/"])("passes %s on to Vite", async (url) => {
+    expect((await fetch(`${origin}${url}`)).status).toBe(404);
+  });
+
+  it("gives the markup the same CSS Module classes as the stylesheet that the page links", async () => {
+    const page = await (await fetch(`${origin}/`)).text();
+    const menuClass = /class="(_menu_[^"]+)"/.exec(page)?.[1];
+    const stylesheet = /<link rel="stylesheet" href="([^"]+\.module\.css)"/.exec(page)?.[1];
+    expect(menuClass).toBeDefined();
+    expect(stylesheet).toBeDefined();
+
+    const css = await (await fetch(`${origin}${stylesheet}`, { headers: { Accept: "text/css" } })).text();
+    expect(css).toContain(`.${menuClass}`);
   });
 });
+
+// Each fixture is a renderer that breaks one rule. The dev server must refuse the page with the plugin's message.
+// The messages are matched without their quotes, because Vite's error page escapes quotes.
+describe("generatedHtmlPlugin's checks on the pages", () => {
+  const fixtures = new URL("./fixtures", import.meta.url).pathname;
+
+  it.each([
+    ["no-pages.ts", "prerenderPages() returned no pages."],
+    ["not-html.ts", "must end in"],
+    ["leading-slash.ts", "must be relative to the project root"],
+    ["no-browser-entry.ts", "does not load"],
+  ])("rejects the pages of %s", async (prerenderEntry, message) => {
+    const server = await createServer({
+      configFile: false,
+      root: fixtures,
+      logLevel: "silent",
+      server: { port: 0, strictPort: false },
+      plugins: generatedHtmlPlugin({ prerenderEntry, browserEntry: "browser.ts" }),
+    });
+    try {
+      await server.listen();
+      const origin = server.resolvedUrls?.local[0]?.replace(/\/$/, "") ?? "";
+      const response = await fetch(`${origin}/`);
+      expect(response.status).toBe(500);
+      expect(await response.text()).toContain(message);
+    } finally {
+      await server.close();
+    }
+  });
+});
+
+function isFullReload(payload: unknown): boolean {
+  return (payload as { type?: string } | undefined)?.type === "full-reload";
+}

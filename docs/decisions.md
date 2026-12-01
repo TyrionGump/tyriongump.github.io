@@ -58,6 +58,11 @@ and needed four settings that differ from Vite's defaults.
 The cost: Vite's dev server serves only HTML files on disk, so the plugin serves the pages in the dev server itself. A
 change in how Vite's dev server handles HTML can break that part.
 
+(2026-12) The plugin now runs `entry-prerender.tsx` through Vite's own pipeline, because page markup imports CSS
+Modules, and only Vite turns those into class names. The build first builds the renderer for Node with Vite's server
+build, runs it, and then builds the browser code. This uses Vite's `buildApp` hook, which Vite still marks as
+experimental.
+
 ### The dev server restarts after a page edit (2026-10)
 
 `vite.config.ts` renders the pages, so Vite treats every file that the pages come from as part of its config. An edit to
@@ -65,6 +70,9 @@ one of them restarts the dev server, which takes about one second.
 
 Rejected: loading the pages through Vite's module runner, which would give hot updates. It adds a moving part to save
 one second.
+
+(2026-12) The pages now load through Vite's module runner, because of CSS Modules. So an edit no longer restarts the dev
+server. The plugin reloads the browser instead.
 
 ### The page head holds only what each page needs (2026-11)
 
@@ -191,6 +199,27 @@ attributes, `script-hooks.test.ts` fails on a lookup by class, and `requireEleme
 
 `@layer` sets the cascade order, but it imports nothing. Every stylesheet would still need its `@import` in
 `styles/index.css`, so `@layer` would only add a wrapper to every file.
+
+(2026-12) The reason above is wrong: `@import "x.css" layer(pages);` sets the layer from `index.css` alone, with no
+wrapper in the file. CSS Modules now load after `index.css`, in the order of their paths. Their class names are unique,
+so their order matters only when two modules style the same element. Add `@layer` when that happens.
+
+### A module's own styles are a CSS Module (2026-12)
+
+A module keeps its styles in a `*.module.css` file that its component imports. Vite gives each class a unique name, so
+no other module can use or override it, and the stylesheet goes with the module when it moves or is deleted. State that
+script sets is a `data-*` attribute, so script never needs a class name. `strictClassNames` makes a typo in a class name
+throw when the page renders, at build time and in the unit tests.
+
+Rejected:
+
+- `@scope`: class names stay global, so other files can still style a module's insides. A browser without `@scope` drops
+  the whole block, which in 2026-12 would have left about 7% of visitors with an unstyled module.
+- Prefixed global classes with a test that checks who styles what: it keeps one shared namespace, and a test enforces
+  what the tool gives for free.
+- vanilla-extract: styles written in TypeScript need a plugin in both build steps, and they are harder to read for
+  someone new to TypeScript.
+- Generated type files for each CSS Module: they need a build step before `tsc`. A typo already fails the render.
 
 ## Left out of the design (2026-08 and 2026-09)
 

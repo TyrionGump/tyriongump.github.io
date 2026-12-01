@@ -1,4 +1,4 @@
-// Runs in Node when Vite loads vite.config.ts, in dev and in the build.
+// Vite runs this file in Node: the build makes a Node build of it, and the dev server runs it for each page request.
 // It makes every page's HTML. entry-browser.ts then adds behaviour in the browser.
 
 import { renderToString } from "preact-render-to-string";

@@ -52,6 +52,10 @@ function PageHead({ title, description }: Pick<HtmlDocumentProps, "title" | "des
       {/* The stylesheet is linked here, not imported in entry-browser.ts. With an import, the dev server shows
           the page before its styles arrive. */}
       <link rel="stylesheet" href="/src/styles/index.css" />
+      {/* Every CSS Module, on every page. Its classes are hashed, so it styles only the component that imports it. */}
+      {cssModuleUrls().map((href) => (
+        <link rel="stylesheet" href={href} />
+      ))}
       {/* Each preload's href must match its url() in fonts.css, and it needs crossorigin because fonts always load
           in CORS mode. Otherwise, the font downloads twice. */}
       <link
@@ -70,4 +74,9 @@ function PageHead({ title, description }: Pick<HtmlDocumentProps, "title" | "des
       />
     </head>
   );
+}
+
+// A function, not a constant, because vite.config.ts imports this file without Vite's transforms.
+function cssModuleUrls(): string[] {
+  return Object.keys(import.meta.glob("/src/**/*.module.css"));
 }

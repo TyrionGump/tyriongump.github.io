@@ -5,8 +5,8 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}", "vite-plugins/**/*.test.ts"],
 
-    // Without this, `index.css?raw` reads as `''`, and `styles/cascade.test.ts`
-    // fails with a confusing empty-array mismatch.
+    // Without this, `index.css?raw` reads as `''`, and CSS Modules have no class names, so `strictClassNames` throws
+    // for every class.
     css: true,
   },
 });
