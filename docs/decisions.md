@@ -139,15 +139,47 @@ paths, and `./folder/` paths from the files directly in `src/`, because they wou
 standard Node, TypeScript and Vite behaviour, but using it as a list of public files is less common than using it as a
 short alias.
 
+(2026-12) `module-boundaries.test.ts` now rejects these paths, not lint. See "Modules nest, and a small test guards the
+paths that `tsc` cannot see".
+
 Rejected:
 
 - Barrel files (`index.ts`): each import loads the whole folder, which Vite's performance guide advises against. A
-  barrel for `pages/work/` would also put the build-time highlighter next to browser code.
+  barrel for `pages/work-page/` would also put the build-time highlighter next to browser code.
 - Fixed public file names, such as `prerender.tsx` and `browser.ts`: the names say who imports a file, not what it is.
 - Names made from the folder name, such as `"#components/*"` for `./src/components/*/*.tsx`: the editor's "Add import"
   cannot write them. Look at this again if the list grows past about 60 lines.
 - A leading `_` on private files: a new file is public unless someone marks it.
 - An ESLint boundary plugin: oxlint runs ESLint plugins only as an alpha feature.
+
+### Modules nest, and a small test guards the paths that `tsc` cannot see (2026-12)
+
+Every folder is a module, and it shows outside code only what that code needs. A module under `components/` or `pages/`
+shows its main file and its `mount-*` files, and takes its main file's name, such as
+`components/site-footer/site-footer.tsx`. `lib/` and `content/` show every file, including their subfolders. The `#`
+names in `package.json` list each top-level module's public files, and `tsc` rejects any other name.
+`module-boundaries.test.ts` adds three checks: a relative import stays inside its top-level module, some folders must
+not use some `#` names, and a `#` name has no `.` or `..` parts. Where a file goes, and privacy inside a module, are
+written guidance.
+
+Before this, regex rules in `.oxlintrc.json` matched the text of each import. They needed a ban on every `../`, so
+folders had to stay flat. A rule for nested folders had to name the folders and fix their depth, and `./../../x` still
+got past it. The config also needed a list of traps before anyone could edit it safely.
+
+Rejected:
+
+- `import/no-relative-parent-imports` alone: one line, but a smaller module could then never import from its parent, so
+  two smaller modules could not share their parent's helpers. If Work's graph rows and commit rows moved into their own
+  folders, both would need `graph-geometry.ts`.
+- A full test that resolves every import and checks privacy at every depth: it needed about 270 lines with its own
+  resolver, and it failed on harmless cases. The mistakes that it alone caught are cheap to fix in review.
+- Fixed rules for when a group of files gets its own folder, such as "at least two kinds of files". They stand in for
+  the real reason, which is that some of the group's files should stay private.
+- An `index.ts` in each module: in a prototype, one `index.ts` that exported both a page and its mount function pulled
+  the build-time highlighter into the browser bundle, from 87.6 KB to 434 KB.
+- Renaming main files to the folder's name, such as `home.tsx` for `HomePage`: the file name would no longer match its
+  component.
+- dependency-cruiser: its release notes say that it supports TypeScript 7 only from version 7.1. Look at it again then.
 
 ### One rule for script hooks, not a hooks file for each component (2026-09)
 
@@ -180,12 +212,12 @@ The original design had more than the site uses. These parts are left out on pur
   tools.
 - **oxfmt** changes two defaults. `printWidth` is 120 (2026-10), because wide screens are the norm here. `proseWrap` is
   `"always"` (2026-11), so it wraps Markdown text too. Without it, long lines kept slipping into the docs.
-- **oxlint (2026-08)** reports `correctness`, `suspicious` and `perf` rules as errors. By default it reports only
+- **oxlint (2026-08)** reports `correctness`, `suspicious` and `perf` rules as errors. By default, it reports only
   `correctness`, and only as warnings, so a forgotten `debugger` would pass CI. `plugins` names all four plugins
   (2026-11), because the list replaces oxlint's defaults instead of adding to them. `import/no-unassigned-import` stops
-  script from importing CSS. The comment at the stylesheet link in `src/html-document.tsx` says why.
-
-How to edit `.oxlintrc.json` safely is in [architecture.md](architecture.md), under "Imports between folders".
+  script from importing CSS. The comment at the stylesheet link in `src/html-document.tsx` says why. `import/no-cycle`
+  uses its default (2026-12), which ignores a cycle made only of `import type` lines, because those lines disappear when
+  the code runs.
 
 Two loops suppress `no-await-in-loop`, in `type-into-element.ts` and `graph-draw-sequence.ts`. Each loop is serial on
 purpose, and the reason is on the line. Change the code before you add a third suppression.

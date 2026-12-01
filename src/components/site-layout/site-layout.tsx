@@ -1,8 +1,8 @@
 import type { ComponentChildren } from "preact";
 
-import { ConsoleOverlay } from "#components/console/console-overlay";
-import { SiteNavigation } from "#components/navigation/site-navigation";
-import { ScrollProgressRing } from "#components/scroll-ring/scroll-progress-ring";
+import { ConsoleOverlay } from "#components/console-overlay/console-overlay";
+import { SiteNavigation } from "#components/site-navigation/site-navigation";
+import { ScrollProgressRing } from "#components/scroll-progress-ring/scroll-progress-ring";
 import type { PageId } from "#content/page-metadata";
 
 interface SiteLayoutProps {

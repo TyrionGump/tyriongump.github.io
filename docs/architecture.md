@@ -44,7 +44,7 @@ src/
   lib/          general helpers: DOM, CleanupScope, session store, motion. Knows nothing about this site.
   content/      text and data that more than one file uses
   components/   UI that every page shares: site layout, navigation, footer, console, scroll ring
-  pages/        one folder per page: home/, work/, personal/, not-found/
+  pages/        one folder per page: home-page/, work-page/, personal-page/, not-found-page/
   styles/       tokens, reset, fonts, keyframes, shared pieces, and index.css, the list of all stylesheets
 vite-plugins/   the Vite plugin that serves and builds the generated HTML
 tests/e2e/      browser tests, run against the production build
@@ -82,45 +82,93 @@ so a class can change for styling without breaking behaviour.
 
 **4. `src/styles/index.css` lists every stylesheet, in cascade order.** To see which rule wins, read down one list.
 
-## Imports between folders
+## Modules and imports
 
-The `"imports"` field in `package.json` gives each public file a name that starts with `#`. A file in `src/` reaches
-another folder only through these names. Inside its own folder, it uses `./`.
+Every folder is a **module**: a group of files with one purpose, which shows outside code only what that code needs. In
+JavaScript, each file is also a module. In these docs, "module" means a folder, and "file" means one file.
 
-```ts
-import { SiteFooter } from "#components/footer/site-footer";
-import { CleanupScope } from "#lib/cleanup-scope";
-import { formatMetricValue } from "./commit-formatting";
+What a module shows depends on its kind:
+
+- A module under `components/` or `pages/` shows its main file, which has the same name as the folder, such as
+  `pages/work-page/work-page.tsx`. It also shows any `mount-*` file. Its other files are its own helpers.
+- `lib/` and `content/` show every file, including their subfolders, because outside code uses each small tool or data
+  set on its own.
+- `components/` and `pages/` only group modules. Every module in them is public to the site.
+- `styles/` shows `index.css`, which lists every stylesheet in the site, also the ones inside other modules.
+- `src/` itself is the site. The files directly in it put the pages together.
+
+A **top-level module** is `lib/`, `content/`, `styles/`, or one folder in `components/` or `pages/`. The files directly
+in `src/` form one more, and `vite-plugins/` is one outside `src/`.
+
+A module can hold smaller modules in its own folders. A smaller module's main file and `mount-*` files are public only
+inside its parent: the parent and the other smaller modules there can use them, and the rest of the site cannot.
+
+For example, if the Home menu moved into its own folder, its files would be public at different levels. `home-menu/` is
+only an example. Today, the menu is part of `home-page/` itself.
+
+```text
+src/                          the site
+  pages/                      only groups the page modules
+    home-page/                a top-level module
+      home-page.tsx           public to the site
+      mount-home-page.ts      public to the site
+      home-intro-sequence.tsx private to home-page/
+      home-menu/              a smaller module
+        home-menu.tsx         public inside home-page/
+        home-menu-keys.ts     private to home-menu/
 ```
 
-The public files are every `.ts` file in `lib/` and `content/`, and in each component or page folder, its main file and
-its `mount-*` file. The other files in a folder are its own helpers.
+The rest of the site reaches only the files that are public to the site: `package.json` has no `#` name for anything in
+`home-menu/`, and the boundary test rejects a relative path into `home-page/` from another top-level module. Inside
+`home-page/`, review keeps the smaller module private: `home-page.tsx` uses `./home-menu/home-menu`, not
+`./home-menu/home-menu-keys`.
+
+**Where a file goes** is a judgement, so no check enforces it:
+
+- Put each file in the deepest folder that holds everything that uses it.
+- Give a group of files its own folder when they serve one purpose and the rest of the code needs only one or two of
+  them. A single file never needs its own folder.
+- A boundary is in the wrong place when outside code keeps needing a module's helpers, when ordinary changes keep
+  touching two sibling modules, or when the module's purpose needs an "and" to describe it.
+
+**How to import.** The `"imports"` field in `package.json` gives a name that starts with `#` to each file that a
+top-level module shows. Use a `#` name to reach another top-level module, `./` inside a folder, and `../` to go up
+inside your own top-level module. Inside `lib/` and `content/`, a `#` name for a file of the same module also works.
+
+```ts
+// Another top-level module, through its # name:
+import { SiteFooter } from "#components/site-footer/site-footer";
+// A file in the same folder:
+import { formatMetricValue } from "./commit-formatting";
+// A file in the parent folder, from a smaller module such as pages/work-page/graph/:
+import { buildBranchCurvePath } from "../graph-geometry";
+```
+
+**What is checked.** `tsc` rejects a `#` name that `package.json` does not list, so the rest of the site reaches only
+the files that each top-level module shows. [`module-boundaries.test.ts`](../src/module-boundaries.test.ts) checks what
+`tsc` cannot see, and the pre-commit hook runs it:
+
+- A relative import stays inside its own top-level module. Anything further needs a `#` name.
+- Some folders must not use some `#` names: `lib/` uses none from the site, `content/` and `vite-plugins/` use none at
+  all, and no page or component uses a page or a `mount-*` file.
+- A `#` name has no `.` or `..` parts. Without this rule, the `#lib/*` and `#content/*` wildcards could reach any file.
+
+Nothing checks which files a parent takes from its smaller modules, or that each folder under `components/` and `pages/`
+has its main file. Review keeps those. Lint also rejects import cycles, imports with no names (such as an import of a
+CSS file), and types imported without `type`.
 
 When an import fails:
 
 - **`Cannot find module '#…'` from `tsc`, or `Missing "#…" specifier` from Vite:** the file has no line in `"imports"`.
   Copy a line there and change both paths. `#lib/…` and `#content/…` names come from one wildcard line each, which
   matches only `.ts` files, so for those, check the path instead.
-- **`no-relative-parent-imports` from lint:** the import uses `../`. Use the file's `#` name.
-- **Another `no-restricted-imports` message:** one folder may not use the other. The message says what to do.
-
-`.oxlintrc.json` holds the folder rules. In short: `lib/` imports nothing from the site's folders, `content/` imports
-nothing outside itself, only the files directly in `src/` put pages together and start `mount-*` files, and
-`vite-plugins/` imports nothing from `src/`. Because `../` is not allowed, keep component and page folders flat.
+- **`module-boundaries.test.ts` fails:** the message names the import, the rule and what to do instead.
+- **`no-cycle` from lint:** two files import each other, directly or through others. Move the part that both need into a
+  third file. The rule ignores a cycle made only of `import type` lines, because those lines disappear when the code
+  runs.
 
 No check sees `import.meta.glob`, `import()` with a template string, `new URL(…)` or CSS `@import`, so imports written
-these ways can break the folder rules unnoticed.
-
-**Before you edit `.oxlintrc.json`,** know these traps. None of them gives a warning:
-
-- When several `overrides` blocks match a file, only the last block's `no-restricted-imports` applies, and it replaces
-  the top-level one. So a pattern for several folders must be in each folder's block.
-- Each `regex` is a JSON string, so every backslash is doubled: `"\\."` means a real dot.
-- Use `regex`, not `group`. In `group`, `*` stops at `/`, so `#pages/*` misses `#pages/home/home-page`.
-- oxlint ignores a regex that it cannot parse, such as one with a lookahead.
-- A folder in `src/` with no block, such as `styles/`, gets only the top-level checks.
-
-After a change, add a bad import on purpose and check that lint reports it.
+these ways can break the module rules unnoticed.
 
 ## Page changes and state
 
@@ -153,6 +201,7 @@ component files.
 - **`pnpm test`** runs Vitest in Node:
   - the unit tests, next to the files that they test;
   - the HTML of every page (`entry-prerender.test.ts`, `prerendered-output.test.tsx`);
+  - every import follows the module rules (`module-boundaries.test.ts`);
   - no script finds an element by class (`script-hooks.test.ts`);
   - `index.css` lists every stylesheet (`styles/cascade.test.ts`).
 - **`pnpm test:e2e`** runs Playwright in a real browser: keyboard, focus, page changes and reduced motion. It also fails
@@ -171,10 +220,10 @@ everything, as CI does.
 ## Adding a page
 
 1. Add an entry to `pageMetadata` in `src/content/page-metadata.ts`.
-2. Create `src/pages/<id>/<id>-page.tsx`, and add it to `"imports"` in `package.json`. If the page has behaviour, also
-   create and add `mount-<id>-page.ts`.
+2. Create `src/pages/<id>-page/<id>-page.tsx`, and add it to `"imports"` in `package.json`. If the page has behaviour,
+   also create and add `mount-<id>-page.ts`.
 3. Add the component to `pageComponents` in `src/entry-prerender.tsx`.
-4. Add a line to `menuDescriptions` in `src/pages/home/home-page.tsx`.
+4. Add a line to `menuDescriptions` in `src/pages/home-page/home-page.tsx`.
 5. If the page has behaviour, add it to `pageMounters` in `src/entry-browser.ts`.
 6. If the page has its own CSS, add an `@import` line to `src/styles/index.css`.
 7. Run `pnpm check`. It fails if you skip steps 2, 3, 4 or 6.

@@ -14,7 +14,7 @@ pnpm dev # dev server
 pnpm check # typecheck, lint, format, test, build, browser tests — what CI runs
 ```
 
-`pnpm install` also turns on a pre-commit hook that checks formatting and lint.
+`pnpm install` also turns on a pre-commit hook that checks formatting, lint and the module rules.
 
 Node 24, pinned by `.nvmrc`, which is also what CI reads. If you use nvm, editors and scripts may not see it and use an
 older `node` from `PATH` instead. An old Node fails with errors that do not name the cause.

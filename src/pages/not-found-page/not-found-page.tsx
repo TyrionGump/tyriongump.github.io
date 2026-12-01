@@ -1,4 +1,4 @@
-import { SiteFooter } from "#components/footer/site-footer";
+import { SiteFooter } from "#components/site-footer/site-footer";
 
 export function NotFoundPage() {
   return (

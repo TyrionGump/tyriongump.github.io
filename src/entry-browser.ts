@@ -1,11 +1,11 @@
 // Runs in the browser. entry-prerender.tsx has already made the page's HTML, so this file only adds behaviour.
 
-import { mountConsoleOverlay } from "#components/console/mount-console-overlay";
-import { mountScrollProgressRing } from "#components/scroll-ring/mount-scroll-progress-ring";
+import { mountConsoleOverlay } from "#components/console-overlay/mount-console-overlay";
+import { mountScrollProgressRing } from "#components/scroll-progress-ring/mount-scroll-progress-ring";
 import type { CleanupFunction } from "#lib/cleanup-scope";
 import { requireElement } from "#lib/dom-queries";
-import { mountHomePage } from "#pages/home/mount-home-page";
-import { mountWorkPage } from "#pages/work/mount-work-page";
+import { mountHomePage } from "#pages/home-page/mount-home-page";
+import { mountWorkPage } from "#pages/work-page/mount-work-page";
 import { isRouteName, type RouteName } from "#content/page-metadata";
 import { mountPageTransitions } from "./mount-page-transitions";
 

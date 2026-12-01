@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { renderToString } from "preact-render-to-string";
 
-import { HomePage } from "#pages/home/home-page";
-import { PersonalPage } from "#pages/personal/personal-page";
-import { ScrollProgressRing } from "#components/scroll-ring/scroll-progress-ring";
-import { SiteNavigation } from "#components/navigation/site-navigation";
-import { WorkPage } from "#pages/work/work-page";
+import { HomePage } from "#pages/home-page/home-page";
+import { PersonalPage } from "#pages/personal-page/personal-page";
+import { ScrollProgressRing } from "#components/scroll-progress-ring/scroll-progress-ring";
+import { SiteNavigation } from "#components/site-navigation/site-navigation";
+import { WorkPage } from "#pages/work-page/work-page";
 import { projectIds, projects, workGraphProjectIds } from "#content/projects";
 import { workHeadlineLines } from "#content/work-page-content";
 

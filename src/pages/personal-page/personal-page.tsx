@@ -10,7 +10,7 @@ import {
 import { projectsNewestFirst } from "#content/projects";
 import { siteIdentity } from "#content/site-identity";
 import { routeHref } from "#content/page-metadata";
-import { SiteFooter } from "#components/footer/site-footer";
+import { SiteFooter } from "#components/site-footer/site-footer";
 
 export function PersonalPage() {
   return (

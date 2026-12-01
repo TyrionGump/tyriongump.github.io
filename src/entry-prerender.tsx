@@ -5,10 +5,10 @@ import { renderToString } from "preact-render-to-string";
 import type { JSX } from "preact";
 
 import { SiteLayout } from "#components/site-layout/site-layout";
-import { HomePage } from "#pages/home/home-page";
-import { NotFoundPage } from "#pages/not-found/not-found-page";
-import { PersonalPage } from "#pages/personal/personal-page";
-import { WorkPage } from "#pages/work/work-page";
+import { HomePage } from "#pages/home-page/home-page";
+import { NotFoundPage } from "#pages/not-found-page/not-found-page";
+import { PersonalPage } from "#pages/personal-page/personal-page";
+import { WorkPage } from "#pages/work-page/work-page";
 import {
   notFoundPage,
   pageMetadata,

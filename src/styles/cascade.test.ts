@@ -7,8 +7,8 @@ describe("the cascade manifest", () => {
   // from it ships unstyled with every other check green.
   const stylesheetsOnDisk = [
     ...Object.keys(import.meta.glob("./*.css")),
-    ...Object.keys(import.meta.glob("../components/*/*.css")),
-    ...Object.keys(import.meta.glob("../pages/*/*.css")),
+    ...Object.keys(import.meta.glob("../components/**/*.css")),
+    ...Object.keys(import.meta.glob("../pages/**/*.css")),
   ].filter((path) => path !== "./index.css");
 
   // Strip comments first: a commented-out `@import` is the orphan this test must catch.
