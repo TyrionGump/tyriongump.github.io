@@ -56,16 +56,20 @@ const highlighter = createHighlighterCoreSync({
 
 /** One element per line, so the viewer can number and reveal lines one at a time. */
 export function highlightTypeScript(code: string): readonly JSX.Element[] {
-  return highlighter.codeToTokensBase(code, { lang: "typescript", theme: "site" }).map((tokens) =>
-    tokens.length === 0 ? (
-      // A non-breaking space keeps a blank line one row tall in the viewer's line grid.
-      <>{"\u00a0"}</>
-    ) : (
-      <>
-        {tokens.map((token) => (
-          <span style={`color:${token.color}`}>{token.content}</span>
-        ))}
-      </>
-    ),
-  );
+  // With Shiki's default limit of 0.5 s per line, a busy machine leaves the rest of a line unhighlighted, with no error.
+  // The highlighter never runs in the browser, so removing the limit costs visitors nothing.
+  return highlighter
+    .codeToTokensBase(code, { lang: "typescript", theme: "site", tokenizeTimeLimit: 0 })
+    .map((tokens) =>
+      tokens.length === 0 ? (
+        // A non-breaking space keeps a blank line one row tall in the viewer's line grid.
+        <>{"\u00a0"}</>
+      ) : (
+        <>
+          {tokens.map((token) => (
+            <span style={`color:${token.color}`}>{token.content}</span>
+          ))}
+        </>
+      ),
+    );
 }
