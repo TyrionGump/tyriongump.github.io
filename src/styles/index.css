@@ -1,5 +1,6 @@
 /* Import order is cascade order. Nothing else imports CSS.
-   cascade.test.ts checks this list matches the stylesheets on disk. */
+   cascade.test.ts checks that this list matches the stylesheets on disk,
+   and that this file holds nothing but @import lines. */
 
 /* Foundations. */
 @import "./fonts.css";

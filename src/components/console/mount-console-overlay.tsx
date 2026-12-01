@@ -41,7 +41,6 @@ export function mountConsoleOverlay(): ConsoleOverlayController {
 
   const syncTriggers = (): void => {
     for (const trigger of findAllElements(document, "[data-console-trigger]")) {
-      trigger.classList.toggle("is-console-open", isOpen);
       trigger.setAttribute("aria-expanded", String(isOpen));
     }
   };

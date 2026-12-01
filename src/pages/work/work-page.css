@@ -279,7 +279,8 @@
   border-color: color-mix(in srgb, var(--palette-accent) 35%, transparent);
 }
 
-.commit-row:not(.is-open) .commit-head:hover .graph-node {
+/* The node sits in the graph rail, beside the commit head, so a descendant selector cannot reach it. */
+.commit-row:not(.is-open):has(.commit-head:hover) .graph-node {
   border-color: var(--palette-accent);
 }
 

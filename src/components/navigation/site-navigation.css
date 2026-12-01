@@ -79,7 +79,8 @@
     border-color 0.25s ease;
 }
 
-.site-navigation-console-button:hover {
+.site-navigation-console-button:hover,
+.site-navigation-console-button[aria-expanded="true"] {
   color: var(--palette-accent);
   border-color: var(--palette-accent);
 }

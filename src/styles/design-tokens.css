@@ -4,7 +4,6 @@
   --palette-status: #7fbf95;
   --palette-ink: #131211;
   --palette-background: #0b0b0a;
-  --palette-band: #080807;
   --palette-panel: #0f0f0e;
 
   /* ---- Greys ----------------------------------------------------------- */
@@ -24,7 +23,6 @@
   --text-console-glyph: #7c857e;
   --text-label: #6e776f;
   --text-detail: #5f6a63;
-  --text-faint: #4a504a;
   --text-faintest: #3e453f;
   --text-hint-amber: #b79a6a;
 

@@ -33,3 +33,15 @@ export async function expectToStayOn(page: Page, path: string): Promise<void> {
   await page.waitForTimeout(500);
   expect(new URL(page.url()).pathname).toBe(path);
 }
+
+/** The accent colour as the browser computes it, such as `rgb(…)`, for comparison with a computed style. */
+export function accentColour(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.color = "var(--palette-accent)";
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  });
+}

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { consoleOutput, expectToStayOn, openConsole, runCommand } from "./site-helpers";
+import { accentColour, consoleOutput, expectToStayOn, openConsole, runCommand } from "./site-helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/personal/");
@@ -23,6 +23,24 @@ test("`clear` empties the output and `exit` closes the console", async ({ page }
 
   await runCommand(page, "exit");
   await expect(input).toBeHidden();
+});
+
+test("the buttons that open the console turn accent-coloured while it is open", async ({ page }) => {
+  const navigationButton = page.getByRole("button", { name: "Open console" });
+  const textButton = page.getByRole("button", { name: "terminal" });
+  const accent = await accentColour(page);
+
+  await openConsole(page);
+  await expect(navigationButton).toHaveAttribute("aria-expanded", "true");
+  await expect(navigationButton).toHaveCSS("color", accent);
+  await expect(textButton).toHaveAttribute("aria-expanded", "true");
+  await expect(textButton).toHaveCSS("color", accent);
+
+  await runCommand(page, "exit");
+  await expect(navigationButton).toHaveAttribute("aria-expanded", "false");
+  await expect(navigationButton).not.toHaveCSS("color", accent);
+  await expect(textButton).toHaveAttribute("aria-expanded", "false");
+  await expect(textButton).not.toHaveCSS("color", accent);
 });
 
 test("a route command goes to that page and closes the console", async ({ page }) => {

@@ -24,4 +24,10 @@ describe("the cascade manifest", () => {
   it("lists nothing that does not exist", () => {
     for (const path of listedPaths) expect(stylesheetsOnDisk).toContain(path);
   });
+
+  it("holds nothing but @import lines", () => {
+    // An @import after any rule never loads, and the build only prints a warning.
+    // `@` stops a match at the next @import, so a missing semicolon also fails.
+    expect(active.replace(/@import\s[^;@]*;/g, "").trim()).toBe("");
+  });
 });

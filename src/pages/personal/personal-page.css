@@ -65,7 +65,8 @@
     border-color 0.25s ease;
 }
 
-.personal-console-trigger:hover {
+.personal-console-trigger:hover,
+.personal-console-trigger[aria-expanded="true"] {
   color: var(--palette-accent);
   border-bottom-color: var(--palette-accent);
 }

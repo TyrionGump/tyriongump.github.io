@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { navigationLink } from "./site-helpers";
+import { accentColour, navigationLink } from "./site-helpers";
 
 const commitToggle = (page: Page, projectId: string) =>
   page.locator(`[data-commit="${projectId}"]`).getByRole("button", { name: /file/ });
@@ -52,6 +52,16 @@ test("an opened commit shows its code and output at once", async ({ page }) => {
 
   await expect(firstCodeLine(page, "ledger")).toHaveCSS("opacity", "1");
   await expect(firstConsoleLine(page, "ledger")).toHaveCSS("opacity", "1");
+});
+
+test("pointing at a closed commit lights its node", async ({ page }) => {
+  await goToWork(page);
+  // An open commit lights its node too, so first make sure that this one is closed.
+  await expect(commitToggle(page, "ledger")).toHaveAttribute("aria-expanded", "false");
+  const ledgerRow = page.locator('[data-commit="ledger"]');
+  await ledgerRow.locator("[data-commit-head]").hover();
+
+  await expect(ledgerRow.locator("[data-graph-node]")).toHaveCSS("border-color", await accentColour(page));
 });
 
 test("each line of code is one row tall", async ({ page }) => {

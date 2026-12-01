@@ -231,19 +231,6 @@
   color: var(--palette-accent);
 }
 
-/* ---- Trigger state ----------------------------------------------------- */
-
-/* These style triggers owned by other components while the console is open. */
-.site-navigation-console-button.is-console-open {
-  color: var(--palette-accent);
-  border-color: var(--palette-accent);
-}
-
-.personal-console-trigger.is-console-open {
-  color: var(--palette-accent);
-  border-bottom-color: var(--palette-accent);
-}
-
 /* Opens and closes at once. */
 @media (prefers-reduced-motion: reduce) {
   .console-overlay {
