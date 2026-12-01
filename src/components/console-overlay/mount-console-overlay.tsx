@@ -6,7 +6,7 @@ import { routeHref, type RouteName } from "#content/page-metadata";
 import { findAllElements, requireElement } from "#lib/dom-queries";
 import { appendElement } from "#lib/dom-rendering";
 import { readSessionValue, writeSessionValue } from "#lib/session-store";
-import { runConsoleCommand, type ConsoleCommandContext } from "./console-commands";
+import { bootBannerLines, echoLine, gapLine, runConsoleCommand, type ConsoleCommandContext } from "./console-commands";
 import { createConsoleVitals } from "./console-vitals";
 
 const HISTORY_SESSION_KEY = "console-history";
@@ -67,15 +67,7 @@ export function mountConsoleOverlay(): ConsoleOverlayController {
         ? navigation.duration
         : performance.now(),
     );
-    appendLines([
-      <div class="console-line is-dim">
-        {new Date().toDateString()} · loaded in {loadMs}ms
-      </div>,
-      <div class="console-line is-dim">
-        type <span class="console-accent">help</span> for commands · <span class="console-accent">esc</span> closes
-      </div>,
-      <div class="console-gap"></div>,
-    ]);
+    appendLines(bootBannerLines(loadMs));
     setStatus("ready");
   };
 
@@ -87,7 +79,7 @@ export function mountConsoleOverlay(): ConsoleOverlayController {
     }
     isOpen = nextOpen;
 
-    overlay.classList.toggle("is-open", isOpen);
+    overlay.toggleAttribute("data-open", isOpen);
     overlay.setAttribute("aria-hidden", String(!isOpen));
     // The closed overlay only slides off-screen. `inert` keeps its prompt out of the tab order.
     overlay.toggleAttribute("inert", !isOpen);
@@ -130,16 +122,10 @@ export function mountConsoleOverlay(): ConsoleOverlayController {
   const appendCommand = (raw: string, context: ConsoleCommandContext): void => {
     const trimmed = raw.trim();
     if (!trimmed) return;
-    appendElement(
-      output,
-      <div class="console-line is-echo">
-        <span class="terminal-prompt-glyph">❯</span>
-        <span class="console-echo-text">{trimmed}</span>
-      </div>,
-    );
+    appendElement(output, echoLine(trimmed));
     // The whole reply appears in one step, as a real shell prints its output.
     appendLines(runConsoleCommand(trimmed, context));
-    appendElement(output, <div class="console-gap"></div>);
+    appendElement(output, gapLine());
     setStatus(`exec ${trimmed}`);
   };
 

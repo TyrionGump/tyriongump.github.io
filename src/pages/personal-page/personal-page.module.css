@@ -1,11 +1,11 @@
-.personal-page-frame {
+.root {
   display: flex;
   flex-direction: column;
   padding-top: 104px;
-  animation: fade-in 0.8s ease both;
+  animation: global(fade-in) 0.8s ease both;
 }
 
-.personal-hero {
+.hero {
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 700;
@@ -17,7 +17,7 @@
   text-wrap: pretty;
 }
 
-.personal-byline {
+.byline {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -28,7 +28,7 @@
 
 /* ---- Bio --------------------------------------------------------------- */
 
-.personal-bio {
+.bio {
   padding-top: 72px;
   display: flex;
   flex-direction: column;
@@ -38,21 +38,21 @@
   text-wrap: pretty;
 }
 
-.personal-bio-lead {
+.bioLead {
   margin: 0;
   font-size: 18px;
   line-height: 1.7;
   color: var(--text-lead);
 }
 
-.personal-bio-paragraph {
+.bioParagraph {
   margin: 0;
   font-size: 16.5px;
   line-height: 1.78;
   color: var(--text-body);
 }
 
-.personal-console-trigger {
+.consoleTrigger {
   padding: 0;
   border: 0;
   background: none;
@@ -65,15 +65,15 @@
     border-color 0.25s ease;
 }
 
-.personal-console-trigger:hover,
-.personal-console-trigger[aria-expanded="true"] {
+.consoleTrigger:hover,
+.consoleTrigger[aria-expanded="true"] {
   color: var(--palette-accent);
   border-bottom-color: var(--palette-accent);
 }
 
 /* ---- Now / Projects band ----------------------------------------------- */
 
-.personal-band {
+.band {
   margin-top: 88px;
   padding-top: 38px;
   border-top: 1px solid var(--rule-hairline);
@@ -83,13 +83,13 @@
   font-family: var(--font-mono);
 }
 
-.personal-band-column {
+.bandColumn {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.personal-section-label {
+.sectionLabel {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 10px;
@@ -99,7 +99,7 @@
   color: var(--text-section-label);
 }
 
-.personal-now {
+.now {
   margin: 0;
   display: grid;
   grid-template-columns: 76px 1fr;
@@ -107,20 +107,20 @@
   font-size: 12px;
 }
 
-.personal-now-label {
+.nowLabel {
   color: var(--text-label);
 }
 
-.personal-now-value {
+.nowValue {
   margin: 0;
   color: var(--text-config-value);
 }
 
-.personal-now-value.is-status {
+.nowValueStatus {
   color: var(--palette-status);
 }
 
-.personal-projects {
+.projects {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -130,40 +130,40 @@
   font-size: 12px;
 }
 
-.personal-project {
+.project {
   display: flex;
   align-items: baseline;
   gap: 14px;
 }
 
-.personal-project-name {
+.projectName {
   color: var(--text-primary);
   width: 62px;
   flex: none;
 }
 
-.personal-project-description {
+.projectDescription {
   color: var(--text-meta-secondary);
   flex: 1;
 }
 
-.personal-project-year {
+.projectYear {
   color: var(--text-label);
 }
 
-.personal-projects-note {
+.projectsNote {
   margin: 0;
   font-size: 11px;
   color: var(--text-detail);
 }
 
-.personal-inline-link {
+.inlineLink {
   color: var(--palette-accent);
 }
 
 /* ---- Contact ----------------------------------------------------------- */
 
-.personal-contact {
+.contact {
   margin-top: 88px;
   padding-top: 38px;
   padding-bottom: 96px;
@@ -173,7 +173,7 @@
   gap: 22px;
 }
 
-.personal-contact-statement {
+.contactStatement {
   margin: 0;
   font-family: var(--font-sans);
   font-size: 18px;
@@ -183,7 +183,7 @@
   text-wrap: pretty;
 }
 
-.personal-contact-links {
+.contactLinks {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 30px;
@@ -191,18 +191,18 @@
   font-size: 12.5px;
 }
 
-.personal-contact-link {
+.contactLink {
   color: var(--palette-accent);
 }
 
-.personal-footer {
+.footer {
   margin-top: auto;
 }
 
 /* ---- Responsive -------------------------------------------------------- */
 
 @media (max-width: 720px) {
-  .personal-band {
+  .band {
     grid-template-columns: 1fr;
     gap: 38px;
   }

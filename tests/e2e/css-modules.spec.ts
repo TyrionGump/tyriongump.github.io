@@ -1,17 +1,33 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { openConsole, runCommand } from "./site-helpers";
+
 // Vite's default name for a CSS Module class: "_", the class name, "_", a hash of the file, "_", the line number.
 const CSS_MODULE_CLASS = /^_[\w-]+_[0-9a-z]+_\d+$/;
 
 // A CSS Module that a page renders but does not link ships its hashed classes with no rules. Nothing else fails.
-for (const path of ["/", "/work/", "/personal/"]) {
+for (const path of ["/", "/work/", "/personal/", "/404.html"]) {
   test(`every CSS Module class on ${path} has a rule in the page's CSS`, async ({ page }) => {
     await page.goto(path);
-    const { moduleClasses, classesWithNoRule } = await cssModuleClassesOn(page);
-    // Home has the menu's module. Without this check, a change to Vite's names would leave nothing to test.
-    if (path === "/") expect(moduleClasses).not.toEqual([]);
-    expect(classesWithNoRule).toEqual([]);
+    await expectEveryModuleClassToHaveARule(page);
   });
+}
+
+// The console's replies render in the browser, after the page has loaded.
+test("every CSS Module class in the console's replies has a rule in the page's CSS", async ({ page }) => {
+  await page.goto("/personal/");
+  await openConsole(page);
+  await runCommand(page, "help");
+  await runCommand(page, "whoami");
+  await runCommand(page, "nope");
+  await expectEveryModuleClassToHaveARule(page);
+});
+
+async function expectEveryModuleClassToHaveARule(page: Page): Promise<void> {
+  const { moduleClasses, classesWithNoRule } = await cssModuleClassesOn(page);
+  // Every page has CSS Modules. Without this check, a change to Vite's names would leave nothing to test.
+  expect(moduleClasses).not.toEqual([]);
+  expect(classesWithNoRule).toEqual([]);
 }
 
 function cssModuleClassesOn(page: Page): Promise<{ moduleClasses: string[]; classesWithNoRule: string[] }> {

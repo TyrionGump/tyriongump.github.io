@@ -1,10 +1,9 @@
-/* Only the animated copy fades in, so the hidden sizing copy never animates. */
-:global(.home-terminal-transcript-stage) .menu {
+.startsHidden {
   opacity: 0;
   transition: opacity 0.28s ease;
 }
 
-:global(.home-terminal-transcript-stage) .menu[data-revealed] {
+.startsHidden[data-revealed] {
   opacity: 1;
 }
 

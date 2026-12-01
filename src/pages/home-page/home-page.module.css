@@ -1,4 +1,4 @@
-.home-page-frame {
+.root {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8,7 +8,7 @@
 
 /* ---- The panel ------------------------------------------------------- */
 
-.home-terminal-panel {
+.panel {
   width: 100%;
   max-width: 600px;
   border-radius: 8px;
@@ -16,18 +16,18 @@
   border: 1px solid color-mix(in srgb, var(--palette-accent) 20%, transparent);
   background: var(--palette-panel);
   box-shadow: var(--shadow-panel);
-  animation: rise-in 0.9s var(--easing-movement) 0.1s both;
+  animation: global(rise-in) 0.9s var(--easing-movement) 0.1s both;
   transition:
     border-color 0.5s ease,
     box-shadow 0.5s ease;
 }
 
-.home-terminal-panel.is-window-unfocused {
+.panel[data-window-unfocused] {
   border-color: color-mix(in srgb, var(--palette-accent) 8%, transparent);
   box-shadow: var(--shadow-panel-unfocused);
 }
 
-.home-terminal-title-bar {
+.titleBar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -40,20 +40,20 @@
   color: var(--text-detail);
 }
 
-.home-terminal-title-separator {
+.titleSeparator {
   color: var(--text-faintest);
   padding-inline: 8px;
 }
 
-.home-terminal-clock {
+.clock {
   font-variant-numeric: tabular-nums;
 }
 
 /* ---- The session ------------------------------------------------------ */
 
-/* Both transcripts share one grid cell, so the hidden full copy sizes the
+/* Both transcripts share one grid cell, so the hidden sizing copy sizes the
    panel while the visible one types. */
-.home-terminal-body {
+.panelBody {
   display: grid;
   padding: 26px 26px 30px;
   font-family: var(--font-mono);
@@ -61,39 +61,39 @@
   line-height: 1.62;
 }
 
-.home-terminal-transcript {
+.transcript {
   grid-area: 1 / 1;
 }
 
-.home-terminal-transcript.is-sizing-replica {
+.transcript[data-sizing-copy] {
   visibility: hidden;
   pointer-events: none;
 }
 
-.home-terminal-transcript-stage {
+.stage {
   align-self: start;
 }
 
-.home-terminal-command-line {
+.commandLine {
   display: flex;
   align-items: baseline;
   gap: 0.5ch;
 }
 
-.home-terminal-command-line-follow-up {
+.commandLineFollowUp {
   padding-top: 22px;
 }
 
-.home-terminal-command {
+.command {
   color: var(--text-display);
 }
 
-.home-terminal-blank-line {
+.blankLine {
   height: 22px;
 }
 
 /* An h1 for the document outline, styled as a terminal line. */
-.home-terminal-line-greeting {
+.lineGreeting {
   margin: 0;
   font-family: inherit;
   font-size: 20px;
@@ -102,26 +102,26 @@
   color: var(--text-display);
 }
 
-.home-terminal-line-body {
+.lineBody {
   color: var(--text-terminal-dim);
 }
 
-.home-terminal-line-status {
+.lineStatus {
   font-size: 12px;
   color: var(--palette-status);
 }
 
-/* Scoped to the animated copy so the hidden sizing replica never animates. */
-.home-terminal-transcript-stage .home-terminal-output {
-  animation: fade-in 0.16s ease both;
+/* Scoped to the animated copy so the hidden sizing copy never animates. */
+.stage .output {
+  animation: global(fade-in) 0.16s ease both;
 }
 
-.home-terminal-transcript-stage .home-terminal-command-line-follow-up {
-  animation: fade-in 0.18s ease both;
+.stage .commandLineFollowUp {
+  animation: global(fade-in) 0.18s ease both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-terminal-panel {
+  .panel {
     animation: none;
   }
 }

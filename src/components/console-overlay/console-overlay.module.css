@@ -1,4 +1,4 @@
-.console-overlay {
+.root {
   position: fixed;
   left: 0;
   right: 0;
@@ -19,11 +19,11 @@
   line-height: 1.85;
 }
 
-.console-overlay.is-open {
+.root[data-open] {
   transform: translateY(0);
 }
 
-.console-body {
+.body {
   flex: 1 1 auto;
   overflow-y: auto;
   padding: 24px 28px 10px;
@@ -31,24 +31,24 @@
   scrollbar-color: color-mix(in srgb, var(--palette-accent) 22%, transparent) transparent;
 }
 
-.console-body::-webkit-scrollbar {
+.body::-webkit-scrollbar {
   width: 9px;
 }
 
-.console-body::-webkit-scrollbar-thumb {
+.body::-webkit-scrollbar-thumb {
   border-width: 3px;
 }
 
 /* ---- Prompt ------------------------------------------------------------ */
 
-.console-prompt {
+.prompt {
   display: flex;
   align-items: baseline;
   gap: 9px;
   position: relative;
 }
 
-.console-typed {
+.typed {
   color: var(--text-primary-typed);
   white-space: pre-wrap;
   word-break: break-word;
@@ -56,7 +56,7 @@
 
 /* The real input stays in the layout to keep focus: hidden inputs cannot be
    focused, and off-screen ones make some browsers scroll to them. */
-.console-input {
+.input {
   position: absolute;
   inset-block: 0;
   left: 0;
@@ -70,92 +70,92 @@
 
 /* ---- Output ------------------------------------------------------------ */
 
-.console-line {
+.line {
   color: #c8ccc6;
-  animation: rise-in 0.28s var(--easing-movement) both;
+  animation: global(rise-in) 0.28s var(--easing-movement) both;
 }
 
-.console-line.is-highlighted {
+.lineHighlighted {
   color: var(--text-primary-typed);
 }
 
-.console-line.is-dim {
+.lineDim {
   color: var(--text-label);
 }
 
-.console-line.is-warning {
+.lineWarning {
   color: var(--text-hint-amber);
 }
 
-.console-line.is-echo {
+.lineEcho {
   display: flex;
   align-items: baseline;
   gap: 9px;
 }
 
-.console-echo-text {
+.echoText {
   color: var(--text-primary-typed);
 }
 
-.console-gap {
+.gap {
   height: 12px;
 }
 
-.console-dim {
+.note {
   color: #7c837b;
 }
 
-.console-accent {
+.accent {
   color: var(--palette-accent);
 }
 
-.console-separator {
+.separator {
   color: #3a403c;
 }
 
-.console-help-group {
+.helpGroup {
   display: inline-block;
   width: 52px;
   color: #7c837b;
 }
 
-.console-pair {
+.pair {
   display: grid;
   grid-template-columns: 96px 1fr;
   gap: 14px;
 }
 
-.console-pair-label {
+.pairLabel {
   color: var(--text-console-glyph);
 }
 
-.console-pair-value {
+.pairValue {
   color: var(--text-lead);
 }
 
-.console-pair-value.is-status {
+.pairValueStatus {
   color: var(--palette-status);
 }
 
-.console-project {
+.project {
   display: grid;
   grid-template-columns: 84px 1fr auto;
   gap: 16px;
 }
 
-.console-project-name {
+.projectName {
   color: var(--text-primary-typed);
 }
 
-.console-project-description {
+.projectDescription {
   color: #7c837b;
 }
 
-.console-project-year {
+.projectYear {
   color: var(--text-console-glyph);
 }
 
-.console-prose {
+.lineProse {
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.7;
@@ -166,7 +166,7 @@
 
 /* ---- Status bar -------------------------------------------------------- */
 
-.console-status-bar {
+.statusBar {
   display: flex;
   align-items: stretch;
   height: 26px;
@@ -175,7 +175,7 @@
   border-top: 1px solid rgba(230, 235, 231, 0.09);
 }
 
-.console-chip {
+.chip {
   display: flex;
   align-items: center;
   padding-inline: 13px;
@@ -188,7 +188,7 @@
   flex: none;
 }
 
-.console-last-command {
+.lastCommand {
   flex: 1 1 auto;
   line-height: 26px;
   padding-inline: 13px;
@@ -199,13 +199,13 @@
   text-overflow: ellipsis;
 }
 
-.console-status-cells {
+.statusCells {
   display: flex;
   align-items: stretch;
   flex: none;
 }
 
-.console-status-cell {
+.statusCell {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -213,27 +213,27 @@
   border-left: 1px solid rgba(230, 235, 231, 0.07);
 }
 
-.console-status-cell.is-uptime {
+.statusCellUptime {
   padding-inline: 13px;
   background: rgba(230, 235, 231, 0.045);
   color: var(--text-config-value);
 }
 
-.console-status-label {
+.statusLabel {
   color: var(--text-label);
 }
 
-.console-status-value {
+.statusValue {
   color: var(--text-meta-secondary);
 }
 
-.console-status-value.is-accent {
+.statusValueAccent {
   color: var(--palette-accent);
 }
 
 /* Opens and closes at once. */
 @media (prefers-reduced-motion: reduce) {
-  .console-overlay {
+  .root {
     transition: none;
   }
 }

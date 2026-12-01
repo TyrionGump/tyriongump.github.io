@@ -1,4 +1,4 @@
-.scroll-progress-ring {
+.root {
   position: fixed;
   right: 28px;
   bottom: 28px;
@@ -18,26 +18,26 @@
   pointer-events: none;
 }
 
-.scroll-progress-ring.is-visible {
+.root[data-visible] {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
 }
 
-.scroll-progress-ring svg {
+.root svg {
   display: block;
   /* Starts the arc at twelve o'clock instead of three. */
   transform: rotate(-90deg);
   overflow: visible;
 }
 
-.scroll-ring-track {
+.track {
   fill: color-mix(in srgb, var(--palette-background) 55%, transparent);
   stroke: color-mix(in srgb, var(--palette-accent) 14%, transparent);
   stroke-width: 1.5;
 }
 
-.scroll-ring-arc {
+.arc {
   fill: none;
   stroke: var(--palette-accent);
   stroke-width: 1.5;
@@ -46,19 +46,19 @@
   transition: stroke-dashoffset 0.12s linear;
 }
 
-.scroll-ring-dot {
+.dot {
   fill: color-mix(in srgb, var(--palette-accent) 50%, transparent);
   transition: fill 0.25s ease;
 }
 
-.scroll-progress-ring:hover .scroll-ring-dot,
-.scroll-progress-ring:focus-visible .scroll-ring-dot {
+.root:hover .dot,
+.root:focus-visible .dot {
   fill: var(--palette-accent);
 }
 
 /* Fades in without the rise. */
 @media (prefers-reduced-motion: reduce) {
-  .scroll-progress-ring {
+  .root {
     transform: none;
     transition: opacity 0.36s ease;
   }

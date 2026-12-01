@@ -2,7 +2,7 @@ import type { CleanupScope } from "#lib/cleanup-scope";
 import { typeTextIntoElement, type TypingSpeed } from "#lib/motion/type-into-element";
 import { requireElement } from "#lib/dom-queries";
 import { appendElement, forceStyleReflow } from "#lib/dom-rendering";
-import { HomeCommandLine, HomeIntroOutput, homeIntroCommand, homeMenuCommand } from "./home-page";
+import { HomeCommandLine, HomeIntroOutput, HomeTranscriptStage, homeIntroCommand, homeMenuCommand } from "./home-page";
 import { HomeNavigationMenu } from "./home-navigation-menu/home-navigation-menu";
 
 const INTRO_COMMAND_TYPING_SPEED: TypingSpeed = { minimumDelayMs: 36, maximumDelayMs: 70 };
@@ -15,10 +15,11 @@ const DELAY_BEFORE_FOLLOW_UP_COMMAND_MS = 220;
 const DELAY_BEFORE_MENU_APPEARS_MS = 260;
 
 /**
- * Types the Home intro into `stage` and resolves with the menu that the visitor can use. If `scope` is disposed
- * first, the promise never resolves and the rest of the sequence never runs.
+ * Adds the animated copy of the transcript to `panelBody` and types the Home intro into it. Resolves with the menu
+ * that the visitor can use. If `scope` is disposed first, the promise never resolves and the sequence stops.
  */
-export async function playHomeIntroSequence(stage: HTMLElement, scope: CleanupScope): Promise<HTMLElement> {
+export async function playHomeIntroSequence(panelBody: HTMLElement, scope: CleanupScope): Promise<HTMLElement> {
+  const stage = appendElement(panelBody, <HomeTranscriptStage />);
   const introCommandLine = appendElement(stage, <HomeCommandLine command={homeIntroCommand} />);
   const introCaret = appendCaret(introCommandLine);
 
@@ -38,7 +39,7 @@ export async function playHomeIntroSequence(stage: HTMLElement, scope: CleanupSc
   const menuCaret = appendCaret(menuCommandLine);
 
   // Append the menu now, while transparent, so revealing it later shifts nothing.
-  const menu = appendElement(stage, <HomeNavigationMenu />);
+  const menu = appendElement(stage, <HomeNavigationMenu startsHidden />);
 
   await typeTextIntoElement(requireElement(menuCommandLine, "[data-home-terminal-command]"), homeMenuCommand, {
     scope,

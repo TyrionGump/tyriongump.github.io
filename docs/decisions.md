@@ -211,6 +211,10 @@ no other module can use or override it, and the stylesheet goes with the module 
 script sets is a `data-*` attribute, so script never needs a class name. `strictClassNames` makes a typo in a class name
 throw when the page renders, at build time and in the unit tests.
 
+(2026-12) Every page and component moved to CSS Modules, except the Work page, which needs its own split into smaller
+modules first. A CSS Module also renames animation names, so a shared keyframe name is written as `global(fade-in)`, and
+`keyframes.test.ts` checks it.
+
 Rejected:
 
 - `@scope`: class names stay global, so other files can still style a module's insides. A browser without `@scope` drops

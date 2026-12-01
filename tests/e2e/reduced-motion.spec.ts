@@ -64,7 +64,7 @@ test.describe("with motion", () => {
     await page.goto("/personal/");
     await runInConsoleAndClose(page, "help");
 
-    expect([...movement]).toContain(".console-overlay transform");
+    expect([...movement]).toContain("[data-console-overlay] transform");
   });
 });
 
@@ -82,7 +82,9 @@ async function watchForMovement(page: Page): Promise<Set<string>> {
         const target = effect.target;
         if (!target) continue;
         const animated = new Set(effect.getKeyframes().flatMap((keyframe) => Object.keys(keyframe)));
-        const name = `.${[...target.classList].join(".")}`;
+        // CSS Module classes are hashed, so name the element by its first data-* hook, which script also uses.
+        const hook = target.getAttributeNames().find((attribute) => attribute.startsWith("data-"));
+        const name = hook ? `[${hook}]` : `${target.tagName.toLowerCase()}.${[...target.classList].join(".")}`;
         for (const property of properties) {
           if (animated.has(property)) report(`${name} ${property}`);
         }
@@ -105,6 +107,6 @@ async function runInConsoleAndClose(page: Page, command: string): Promise<void> 
 
 async function scrollToEnd(page: Page): Promise<void> {
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect(page.locator("[data-scroll-ring]")).toHaveClass(/is-visible/);
+  await expect(page.locator("[data-scroll-ring]")).toHaveAttribute("data-visible");
   await page.waitForTimeout(WATCH_MS);
 }

@@ -1,5 +1,9 @@
 import { siteIdentity } from "#content/site-identity";
 import { HomeNavigationMenu } from "./home-navigation-menu/home-navigation-menu";
+import { strictClassNames } from "#lib/strict-class-names";
+import classNames from "./home-page.module.css";
+
+const styles = strictClassNames(classNames);
 
 // The intro animation types these commands out letter by letter.
 export const homeIntroCommand = "whoami";
@@ -7,21 +11,21 @@ export const homeMenuCommand = "open";
 
 export function HomePage() {
   return (
-    <div class="home-page-frame site-column-wide site-viewport-fill">
-      <section class="home-terminal-panel" data-home-terminal-panel aria-label="Introduction">
-        <header class="home-terminal-title-bar">
-          <div class="home-terminal-location">
+    <div class={`${styles.root} site-column-wide site-viewport-fill`}>
+      <section class={styles.panel} data-home-terminal-panel aria-label="Introduction">
+        <header class={styles.titleBar}>
+          <div>
             ~
-            <span class="home-terminal-title-separator" aria-hidden="true">
+            <span class={styles.titleSeparator} aria-hidden="true">
               —
             </span>
             <span>zsh</span>
           </div>
-          <span class="home-terminal-clock" data-home-terminal-clock>
+          <span class={styles.clock} data-home-terminal-clock>
             --:--
           </span>
         </header>
-        <div class="home-terminal-body terminal-selection" data-home-terminal-body>
+        <div class={`${styles.panelBody} terminal-selection`} data-home-terminal-body>
           <HomeTranscript />
         </div>
       </section>
@@ -31,7 +35,7 @@ export function HomePage() {
 
 function HomeTranscript() {
   return (
-    <div class="home-terminal-transcript" data-home-terminal-transcript>
+    <div class={styles.transcript} data-home-terminal-transcript>
       <HomeCommandLine command={homeIntroCommand} />
       <HomeIntroOutput />
       <HomeCommandLine command={homeMenuCommand} isFollowUp />
@@ -40,12 +44,16 @@ function HomeTranscript() {
   );
 }
 
+/** The animated copy of the transcript. The intro sequence adds it to the panel body and types into it. */
+export function HomeTranscriptStage() {
+  return <div class={`${styles.transcript} ${styles.stage}`}></div>;
+}
+
 export function HomeCommandLine({ command, isFollowUp = false }: { command: string; isFollowUp?: boolean }) {
-  const followUpClass = isFollowUp ? " home-terminal-command-line-follow-up" : "";
   return (
-    <div class={`home-terminal-command-line${followUpClass}`}>
+    <div class={isFollowUp ? `${styles.commandLine} ${styles.commandLineFollowUp}` : styles.commandLine}>
       <span class="terminal-prompt-glyph">❯</span>
-      <span class="home-terminal-command" data-home-terminal-command>
+      <span class={styles.command} data-home-terminal-command>
         {command}
       </span>
     </div>
@@ -54,18 +62,14 @@ export function HomeCommandLine({ command, isFollowUp = false }: { command: stri
 
 export function HomeIntroOutput() {
   return (
-    <div class="home-terminal-output">
-      <div class="home-terminal-blank-line" aria-hidden="true"></div>
+    <div class={styles.output}>
+      <div class={styles.blankLine} aria-hidden="true"></div>
       {/* The greeting is Home's only h1, so screen readers get a main heading. */}
-      <h1 class="home-terminal-line home-terminal-line-greeting">Hi, I'm {siteIdentity.displayName}.</h1>
-      <div class="home-terminal-line home-terminal-line-body">
-        I build software end to end — the database underneath,
-      </div>
-      <div class="home-terminal-line home-terminal-line-body">
-        the API in the middle, and the screen you actually use.
-      </div>
-      <div class="home-terminal-blank-line" aria-hidden="true"></div>
-      <div class="home-terminal-line home-terminal-line-status">
+      <h1 class={styles.lineGreeting}>Hi, I'm {siteIdentity.displayName}.</h1>
+      <div class={styles.lineBody}>I build software end to end — the database underneath,</div>
+      <div class={styles.lineBody}>the API in the middle, and the screen you actually use.</div>
+      <div class={styles.blankLine} aria-hidden="true"></div>
+      <div class={styles.lineStatus}>
         {siteIdentity.location} · {siteIdentity.availability}
       </div>
     </div>

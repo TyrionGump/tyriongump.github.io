@@ -13,17 +13,5 @@
 @import "./site-columns.css";
 @import "./terminal-primitives.css";
 
-/* Components in the page flow. */
-@import "../components/site-layout/site-layout.css";
-@import "../components/site-navigation/site-navigation.css";
-@import "../components/site-footer/site-footer.css";
-
-/* Pages. */
-@import "../pages/home-page/home-page.css";
+/* The Work page, until it moves to CSS Modules. */
 @import "../pages/work-page/work-page.css";
-@import "../pages/personal-page/personal-page.css";
-@import "../pages/not-found-page/not-found-page.css";
-
-/* Components over the page, last so that they win. */
-@import "../components/scroll-progress-ring/scroll-progress-ring.css";
-@import "../components/console-overlay/console-overlay.css";

@@ -14,9 +14,10 @@ type MenuRoute = keyof typeof menuDescriptions;
 
 const menuRoutes = routeNames.filter((route): route is MenuRoute => route in menuDescriptions);
 
-export function HomeNavigationMenu() {
+/** `startsHidden` keeps the menu transparent until script sets `data-revealed` on it. */
+export function HomeNavigationMenu({ startsHidden = false }: { startsHidden?: boolean }) {
   return (
-    <div class={styles.menu} data-home-terminal-menu>
+    <div class={startsHidden ? styles.startsHidden : undefined} data-home-terminal-menu>
       <div class={styles.question}>
         <span>
           <span class={styles.connector} aria-hidden="true">

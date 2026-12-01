@@ -26,7 +26,7 @@ export function mountScrollProgressRing(): CleanupFunction {
 
     if (shouldShow !== isVisible) {
       isVisible = shouldShow;
-      ring.classList.toggle("is-visible", shouldShow);
+      ring.toggleAttribute("data-visible", shouldShow);
     }
     if (!shouldShow || !arc) return;
 

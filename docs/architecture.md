@@ -80,16 +80,19 @@ resolves on a disposed scope, so an `async` sequence stops at its next `await`, 
 **3. Classes are for CSS, `data-*` attributes are for script.** Script finds elements only through `data-*` attributes,
 so a class can change for styling without breaking behaviour. State that script sets, such as a selected menu option, is
 a `data-*` attribute too, such as `data-selected`, and CSS styles it with `[data-selected]`. The Work page still sets
-its `is-revealed` class. New code uses `data-*` attributes.
+`is-*` classes. New code uses `data-*` attributes.
 
 **4. `src/styles/index.css` lists every shared stylesheet, in cascade order.** To see which rule wins, read down one
-list.
+list. CSS Modules load after this list, in the order of their paths. Their class names are unique, so their order rarely
+matters.
 
 **5. A module's own styles are a CSS Module.** A file named `*.module.css` sits next to its component, and the component
 imports it. Vite gives each class a unique name, so no other module can use or override it by accident. Wrap the import
 in [`strictClassNames`](../src/lib/strict-class-names.ts), so that a typo in a class name throws when the page renders.
-Every page links every CSS Module, which [`css-modules.spec.ts`](../tests/e2e/css-modules.spec.ts) checks. The Home menu
-is the first module that works this way. The older pages still use shared stylesheets in `index.css`.
+Every page links every CSS Module, which [`css-modules.spec.ts`](../tests/e2e/css-modules.spec.ts) checks. A CSS Module
+renames the animation names in it, so write a shared keyframe name as `global(fade-in)`.
+[`keyframes.test.ts`](../src/styles/keyframes.test.ts) checks this. Every page and component works this way, except the
+Work page, which still uses `work-page.css` in `index.css`.
 
 ## Modules and imports
 

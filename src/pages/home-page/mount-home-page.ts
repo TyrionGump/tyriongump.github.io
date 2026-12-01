@@ -22,17 +22,13 @@ export function mountHomePage(main: HTMLElement): CleanupFunction {
     return dispose;
   }
 
-  // The prerendered copy stays in the layout to size the panel under the animated copy.
-  // Hide it from screen readers and from the tab order.
-  prerenderedTranscript.classList.add("is-sizing-replica");
+  // The prerendered transcript stays in the layout as the sizing copy, which keeps the panel's size under the animated
+  // copy. Hide it from screen readers and from the tab order.
+  prerenderedTranscript.setAttribute("data-sizing-copy", "");
   prerenderedTranscript.setAttribute("aria-hidden", "true");
   prerenderedTranscript.setAttribute("inert", "");
 
-  const stage = document.createElement("div");
-  stage.className = "home-terminal-transcript home-terminal-transcript-stage";
-  requireElement(panel, "[data-home-terminal-body]").appendChild(stage);
-
-  void playHomeIntroSequence(stage, scope).then((menu) => {
+  void playHomeIntroSequence(requireElement(panel, "[data-home-terminal-body]"), scope).then((menu) => {
     mountHomeNavigationMenu(menu, scope);
   });
 
@@ -60,7 +56,7 @@ function startPanelClock(panel: HTMLElement, scope: CleanupScope): void {
 
 function startPanelFocusDimming(panel: HTMLElement, scope: CleanupScope): void {
   const setWindowFocused = (isFocused: boolean): void => {
-    panel.classList.toggle("is-window-unfocused", !isFocused);
+    panel.toggleAttribute("data-window-unfocused", !isFocused);
   };
 
   scope.addEventListener(window, "focus", () => setWindowFocused(true));

@@ -11,17 +11,21 @@ import { projectsNewestFirst } from "#content/projects";
 import { siteIdentity } from "#content/site-identity";
 import { routeHref } from "#content/page-metadata";
 import { SiteFooter } from "#components/site-footer/site-footer";
+import { strictClassNames } from "#lib/strict-class-names";
+import classNames from "./personal-page.module.css";
+
+const styles = strictClassNames(classNames);
 
 export function PersonalPage() {
   return (
-    <div class="personal-page-frame site-column site-viewport-fill">
-      <h1 class="personal-hero">{personalHero}</h1>
-      <p class="personal-byline">{personalByline}</p>
+    <div class={`${styles.root} site-column site-viewport-fill`}>
+      <h1 class={styles.hero}>{personalHero}</h1>
+      <p class={styles.byline}>{personalByline}</p>
 
-      <div class="personal-bio">
-        <p class="personal-bio-lead">{personalBioLead}</p>
+      <div class={styles.bio}>
+        <p class={styles.bioLead}>{personalBioLead}</p>
         {personalBioParagraphs.map((runs) => (
-          <p class="personal-bio-paragraph">
+          <p class={styles.bioParagraph}>
             {runs.map((segment) => (
               <ProseRun segment={segment} />
             ))}
@@ -29,24 +33,24 @@ export function PersonalPage() {
         ))}
       </div>
 
-      <div class="personal-band">
+      <div class={styles.band}>
         <NowBlock />
         <ProjectsBlock />
       </div>
 
-      <div class="personal-contact">
-        <p class="personal-contact-statement">{contactStatement}</p>
-        <div class="personal-contact-links">
-          <a class="personal-contact-link" href={siteIdentity.githubUrl} target="_blank" rel="noreferrer noopener">
+      <div class={styles.contact}>
+        <p class={styles.contactStatement}>{contactStatement}</p>
+        <div class={styles.contactLinks}>
+          <a class={styles.contactLink} href={siteIdentity.githubUrl} target="_blank" rel="noreferrer noopener">
             {siteIdentity.githubLabel}
           </a>
-          <a class="personal-contact-link" href={`mailto:${siteIdentity.emailAddress}`}>
+          <a class={styles.contactLink} href={`mailto:${siteIdentity.emailAddress}`}>
             {siteIdentity.emailAddress}
           </a>
         </div>
       </div>
 
-      <div class="personal-footer">
+      <div class={styles.footer}>
         <SiteFooter destination="work" />
       </div>
     </div>
@@ -56,7 +60,7 @@ export function PersonalPage() {
 function ProseRun({ segment }: { segment: ProseSegment }) {
   if (!segment.opensConsole) return <>{segment.text}</>;
   return (
-    <button class="personal-console-trigger" type="button" data-console-trigger>
+    <button class={styles.consoleTrigger} type="button" data-console-trigger>
       {segment.text}
     </button>
   );
@@ -64,13 +68,15 @@ function ProseRun({ segment }: { segment: ProseSegment }) {
 
 function NowBlock() {
   return (
-    <div class="personal-band-column">
-      <h2 class="personal-section-label">Now</h2>
-      <dl class="personal-now">
+    <div class={styles.bandColumn}>
+      <h2 class={styles.sectionLabel}>Now</h2>
+      <dl class={styles.now}>
         {nowEntries.map((entry) => (
           <>
-            <dt class="personal-now-label">{entry.label}</dt>
-            <dd class={`personal-now-value ${entry.isStatus ? "is-status" : ""}`}>{entry.value}</dd>
+            <dt class={styles.nowLabel}>{entry.label}</dt>
+            <dd class={entry.isStatus ? `${styles.nowValue} ${styles.nowValueStatus}` : styles.nowValue}>
+              {entry.value}
+            </dd>
           </>
         ))}
       </dl>
@@ -80,20 +86,20 @@ function NowBlock() {
 
 function ProjectsBlock() {
   return (
-    <div class="personal-band-column">
-      <h2 class="personal-section-label">Projects</h2>
-      <ul class="personal-projects">
+    <div class={styles.bandColumn}>
+      <h2 class={styles.sectionLabel}>Projects</h2>
+      <ul class={styles.projects}>
         {projectsNewestFirst.map((project) => (
-          <li class="personal-project">
-            <span class="personal-project-name">{project.id}</span>
-            <span class="personal-project-description">{project.shortDescription}</span>
-            <span class="personal-project-year">{project.year}</span>
+          <li class={styles.project}>
+            <span class={styles.projectName}>{project.id}</span>
+            <span class={styles.projectDescription}>{project.shortDescription}</span>
+            <span class={styles.projectYear}>{project.year}</span>
           </li>
         ))}
       </ul>
-      <p class="personal-projects-note">
+      <p class={styles.projectsNote}>
         the full log lives on{" "}
-        <a class="personal-inline-link" href={routeHref("work")}>
+        <a class={styles.inlineLink} href={routeHref("work")}>
           work
         </a>
       </p>

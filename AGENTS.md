@@ -35,8 +35,9 @@ says why it is that way. Read both before you change the structure or undo a dec
 - Every timer and listener goes through a `CleanupScope`.
 - `src/styles/index.css` lists every shared stylesheet, in cascade order.
 - A module's own styles are a `*.module.css` file next to its component. The component wraps the import in
-  `strictClassNames`. Only the Home menu works this way so far. Do not move the other pages unless the owner asks.
-- Script sets state as `data-*` attributes, not as classes. The Work page still uses an `is-revealed` class.
+  `strictClassNames`. Write a shared keyframe name as `global(fade-in)`. Every page and component works this way except
+  the Work page.
+- Script sets state as `data-*` attributes, not as classes. The Work page still sets `is-*` classes.
 - Write a comment only for a reason that the code cannot show, in one or two full sentences.
 
 ## Commits

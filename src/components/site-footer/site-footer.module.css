@@ -1,4 +1,4 @@
-.site-footer {
+.root {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -8,12 +8,12 @@
   font-size: 11px;
 }
 
-.site-footer-link {
+.link {
   color: var(--palette-accent);
   transition: color 0.25s ease;
 }
 
 /* Overrides the global white link hover, since this link is already accent-coloured. */
-.site-footer-link:hover {
+.link:hover {
   color: var(--text-primary-typed);
 }

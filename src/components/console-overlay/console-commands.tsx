@@ -4,6 +4,10 @@ import { nowEntries } from "#content/personal-page-content";
 import { projectIds, projects, type ProjectId } from "#content/projects";
 import { siteIdentity, technologies } from "#content/site-identity";
 import { routeNames, type RouteName } from "#content/page-metadata";
+import { strictClassNames } from "#lib/strict-class-names";
+import classNames from "./console-overlay.module.css";
+
+const styles = strictClassNames(classNames);
 
 export interface ConsoleCommandContext {
   clearOutput(): void;
@@ -32,7 +36,7 @@ export function runConsoleCommand(rawInput: string, context: ConsoleCommandConte
     return [
       warning(
         <>
-          zsh: command not found: {name} <span class="console-dim">(try help)</span>
+          zsh: command not found: {name} <span class={styles.note}>(try help)</span>
         </>,
       ),
     ];
@@ -77,13 +81,13 @@ const consoleCommands: readonly ConsoleCommand[] = [
     run: () => [
       labelledPair(
         "github",
-        <a class="console-accent" href={siteIdentity.githubUrl} target="_blank" rel="noreferrer noopener">
+        <a class={styles.accent} href={siteIdentity.githubUrl} target="_blank" rel="noreferrer noopener">
           {siteIdentity.githubLabel}
         </a>,
       ),
       labelledPair(
         "email",
-        <a class="console-accent" href={`mailto:${siteIdentity.emailAddress}`}>
+        <a class={styles.accent} href={`mailto:${siteIdentity.emailAddress}`}>
           {siteIdentity.emailAddress}
         </a>,
       ),
@@ -102,7 +106,7 @@ const consoleCommands: readonly ConsoleCommand[] = [
     group: "go",
     run: (_argument, context) => {
       context.openExternalUrl(siteIdentity.githubUrl);
-      return [plain(<span class="console-dim">opening {siteIdentity.githubLabel}</span>)];
+      return [plain(<span class={styles.note}>opening {siteIdentity.githubLabel}</span>)];
     },
   },
   { name: "help", group: "shell", run: () => helpLines() },
@@ -140,9 +144,9 @@ function joinWithSeparators(items: readonly string[]): ComponentChildren {
 
 function labelledPair(label: string, value: ComponentChildren, isStatus = false) {
   return plain(
-    <span class="console-pair">
-      <span class="console-pair-label">{label}</span>
-      <span class={`console-pair-value ${isStatus ? "is-status" : ""}`}>{value}</span>
+    <span class={styles.pair}>
+      <span class={styles.pairLabel}>{label}</span>
+      <span class={isStatus ? `${styles.pairValue} ${styles.pairValueStatus}` : styles.pairValue}>{value}</span>
     </span>,
   );
 }
@@ -150,10 +154,10 @@ function labelledPair(label: string, value: ComponentChildren, isStatus = false)
 function projectRow(id: ProjectId) {
   const project = projects[id];
   return plain(
-    <span class="console-project">
-      <span class="console-project-name">{project.id}</span>
-      <span class="console-project-description">{project.shortDescription}</span>
-      <span class="console-project-year">{project.year}</span>
+    <span class={styles.project}>
+      <span class={styles.projectName}>{project.id}</span>
+      <span class={styles.projectDescription}>{project.shortDescription}</span>
+      <span class={styles.projectYear}>{project.year}</span>
     </span>,
   );
 }
@@ -165,13 +169,13 @@ function openProject(argument: string): readonly JSX.Element[] {
   return [
     plain(
       <>
-        <span class="console-accent">{project.id}</span>{" "}
-        <span class="console-dim">
+        <span class={styles.accent}>{project.id}</span>{" "}
+        <span class={styles.note}>
           — {project.shortDescription} <Separator /> {project.year}
         </span>
       </>,
     ),
-    <div class="console-line console-prose">{project.shellDescription}</div>,
+    <div class={`${styles.line} ${styles.lineProse}`}>{project.shellDescription}</div>,
   ];
 }
 
@@ -184,25 +188,53 @@ function helpLines(): readonly JSX.Element[] {
       .map((command) => command.usage ?? command.name);
     return plain(
       <>
-        <span class="console-help-group">{group}</span>
+        <span class={styles.helpGroup}>{group}</span>
         {joinWithSeparators(usages)}
       </>,
     );
   });
 }
 
+/** What the console prints the first time it opens: two lines, then a gap. */
+export function bootBannerLines(loadMs: number): JSX.Element[] {
+  return [
+    <div class={`${styles.line} ${styles.lineDim}`}>
+      {new Date().toDateString()} · loaded in {loadMs}ms
+    </div>,
+    <div class={`${styles.line} ${styles.lineDim}`}>
+      type <span class={styles.accent}>help</span> for commands · <span class={styles.accent}>esc</span> closes
+    </div>,
+    gapLine(),
+  ];
+}
+
+/** Repeats the visitor's command above its reply, as a real shell does. */
+export function echoLine(command: string): JSX.Element {
+  return (
+    <div class={`${styles.line} ${styles.lineEcho}`}>
+      <span class="terminal-prompt-glyph">❯</span>
+      <span class={styles.echoText}>{command}</span>
+    </div>
+  );
+}
+
+/** The space after each reply. */
+export function gapLine(): JSX.Element {
+  return <div class={styles.gap}></div>;
+}
+
 function Separator() {
-  return <span class="console-separator">·</span>;
+  return <span class={styles.separator}>·</span>;
 }
 
 function plain(content: ComponentChildren) {
-  return <div class="console-line">{content}</div>;
+  return <div class={styles.line}>{content}</div>;
 }
 
 function highlighted(content: ComponentChildren) {
-  return <div class="console-line is-highlighted">{content}</div>;
+  return <div class={`${styles.line} ${styles.lineHighlighted}`}>{content}</div>;
 }
 
 function warning(content: ComponentChildren) {
-  return <div class="console-line is-warning">{content}</div>;
+  return <div class={`${styles.line} ${styles.lineWarning}`}>{content}</div>;
 }
