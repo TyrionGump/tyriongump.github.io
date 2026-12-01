@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type JSHandle, type Locator, type Page } from "@playwright/test";
 
 import { accentColour, navigationLink } from "./site-helpers";
 
@@ -25,6 +25,7 @@ test("commits start closed, and open one at a time", async ({ page }) => {
   await expect(ledger).toHaveText("close file");
   await expect(page.getByText("Two banks, one transfer")).toBeVisible();
 
+  await endScrollHold(page);
   await harbor.click();
   await expect(harbor).toHaveAttribute("aria-expanded", "true");
   await expect(ledger).toHaveAttribute("aria-expanded", "false");
@@ -38,6 +39,7 @@ test("an open commit stays open, with its code shown, after a visit to another p
   await commitToggle(page, "ledger").click();
   await expect(commitToggle(page, "ledger")).toHaveAttribute("aria-expanded", "true");
 
+  await endScrollHold(page);
   await page.getByRole("link", { name: "Personal →" }).click();
   await page.getByRole("link", { name: "Work →" }).click();
 
@@ -96,6 +98,7 @@ test("the trunk's dash is longer than any row, even with a commit open on a narr
   await expect(commitToggle(page, "ledger")).toHaveAttribute("aria-expanded", "true");
   await expectEveryRowShorterThanItsTrunkDash(page);
 
+  await endScrollHold(page);
   await commitToggle(page, "harbor").click();
   await expect(commitToggle(page, "harbor")).toHaveAttribute("aria-expanded", "true");
   await expectEveryRowShorterThanItsTrunkDash(page);
@@ -115,14 +118,16 @@ test.describe("with motion", () => {
   });
 
   test("a click on a commit during the draw shows the whole graph at once", async ({ page }) => {
-    await goToWork(page);
-    await expect(page.locator('[data-commit="ledger"] [data-graph-text]')).toHaveCSS("opacity", "1");
-    expect(await graphIsDrawn(page)).toBe(false);
+    await page.goto("/");
+    // The page clicks by itself, because on a busy machine a click from the test can arrive after the draw ends.
+    // The watch starts before the page change, so it cannot miss the moment.
+    const rootTrunkAtClick = page.evaluate(clickLedgerWhenItsTextAppears);
+    await navigationLink(page, "Work").click();
+    const { before, after } = await rootTrunkAtClick;
 
-    await commitToggle(page, "ledger").click();
-    // The root row draws last, so its trunk is full now only if the click finished the draw.
-    const rootTrunk = page.locator('[data-graph-row="root"] [data-graph-trunk]');
-    expect(await rootTrunk.evaluate((trunk) => getComputedStyle(trunk).transform)).toBe(FULL_HEIGHT_TRANSFORM);
+    // The root row draws last, so its trunk is full only when the draw has ended.
+    expect(before).not.toBe(FULL_HEIGHT_TRANSFORM);
+    expect(after).toBe(FULL_HEIGHT_TRANSFORM);
     // The opened commit grows its row, and the trunk follows a frame later.
     await expect.poll(() => graphIsDrawn(page)).toBe(true);
   });
@@ -150,25 +155,35 @@ test.describe("with motion", () => {
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     const openHeight = await height();
 
+    // The page records the heights itself, because on a busy machine a read from the test can arrive too late.
+    const recordedHeights = await recordHeights(body);
     await toggle.click();
-    // Part of the way through the closing animation.
-    await page.waitForTimeout(100);
-    const closingHeight = await height();
-    expect(closingHeight).toBeGreaterThan(0);
-    expect(closingHeight).toBeLessThan(openHeight);
+    await expect.poll(height).toBe(0);
+    const closingHeights = await recordedHeights.jsonValue();
+    const isPartlyClosed = (value: number) => value > 0 && value < openHeight;
+    expect(closingHeights.some(isPartlyClosed), `Heights during the close: ${closingHeights.join(", ")}`).toBe(true);
 
     await toggle.click();
+    // No wait before this read: a reopen that grew over time would still be near 0 here.
     expect(await height()).toBeGreaterThanOrEqual(openHeight);
   });
 
   test("an opened commit counts its metrics up to their real values", async ({ page }) => {
     await goToWork(page);
+    const metrics = page.locator('[data-commit="ledger"] [data-commit-metric-value]');
+    // The page records the texts itself, because on a busy machine a read from the test can arrive after the count.
+    const recordedTexts = await recordTexts(metrics.first());
     await commitToggle(page, "ledger").click();
 
-    const metrics = page.locator('[data-commit="ledger"] [data-commit-metric-value]');
-    // The built page already shows the final values, so first see the count start.
-    await expect(metrics.first()).not.toHaveText("12,000");
-    await expect(metrics).toHaveText(["12,000", "3", "99.99%"], { timeout: 5_000 });
+    // The built page already shows the final values. So wait until the count arrives at its end, then look for a
+    // lower value on the way.
+    await expect.poll(() => recordedTexts.jsonValue(), { timeout: 5_000 }).toContain("12,000");
+    const countTexts = await recordedTexts.jsonValue();
+    expect(
+      countTexts.some((text) => text !== "12,000"),
+      `Texts during the count: ${countTexts.join(", ")}`,
+    ).toBe(true);
+    await expect(metrics).toHaveText(["12,000", "3", "99.99%"]);
   });
 });
 
@@ -177,6 +192,16 @@ async function goToWork(page: Page): Promise<void> {
   await page.goto("/");
   await navigationLink(page, "Work").click();
   await expect(page.locator("[data-work-graph]")).toBeVisible();
+}
+
+/**
+ * A click on a commit holds that commit still for a moment and undoes other scrolls, so a later Playwright click can
+ * start on one element and end on another. A visitor's scroll ends the hold, so this turns the wheel first.
+ */
+async function endScrollHold(page: Page): Promise<void> {
+  await page.mouse.wheel(0, 1);
+  // The page gets the wheel turn at its next frame.
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
 }
 
 /** True when every stroke shows its full length. */
@@ -208,4 +233,50 @@ async function expectEveryRowShorterThanItsTrunkDash(page: Page): Promise<void> 
   );
   expect(rows.length).toBeGreaterThan(0);
   for (const { height, dash } of rows) expect(height).toBeLessThan(dash);
+}
+
+/**
+ * Runs in the page. When the draw shows the ledger commit's text, this clicks that commit in the same moment.
+ * Returns the root trunk's transform just before and just after the click.
+ */
+function clickLedgerWhenItsTextAppears(): Promise<{ before: string; after: string }> {
+  return new Promise((resolve, reject) => {
+    const observer = new MutationObserver(() => {
+      const ledgerText = document.querySelector<HTMLElement>('[data-commit="ledger"] [data-graph-text]');
+      if (ledgerText?.style.opacity !== "1") return;
+      observer.disconnect();
+
+      const rootTrunk = document.querySelector('[data-graph-row="root"] [data-graph-trunk]');
+      const ledgerHead = document.querySelector<HTMLElement>('[data-commit="ledger"] [data-commit-head]');
+      if (!rootTrunk || !ledgerHead) {
+        reject(new Error("The root trunk or the ledger head is missing."));
+        return;
+      }
+      const before = getComputedStyle(rootTrunk).transform;
+      ledgerHead.click();
+      resolve({ before, after: getComputedStyle(rootTrunk).transform });
+    });
+    // The Work page is not here yet. Watch the whole body, so the watch continues after the page change.
+    observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["style"] });
+  });
+}
+
+/** Starts a list in the page that gets the element's height each time it changes. Read it with `jsonValue()`. */
+function recordHeights(element: Locator): Promise<JSHandle<number[]>> {
+  return element.evaluateHandle((target) => {
+    const heights: number[] = [];
+    const observer = new ResizeObserver(() => heights.push(target.getBoundingClientRect().height));
+    observer.observe(target);
+    return heights;
+  });
+}
+
+/** Starts a list in the page that gets the element's text each time it changes. Read it with `jsonValue()`. */
+function recordTexts(element: Locator): Promise<JSHandle<string[]>> {
+  return element.evaluateHandle((target) => {
+    const texts: string[] = [];
+    const observer = new MutationObserver(() => texts.push(target.textContent ?? ""));
+    observer.observe(target, { childList: true, characterData: true, subtree: true });
+    return texts;
+  });
 }
