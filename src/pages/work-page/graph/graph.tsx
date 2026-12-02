@@ -78,16 +78,18 @@ function Rail({ kind, nodeClass }: { kind: GraphRowKind; nodeClass: string | und
         {/* One group at one opacity, so nothing brightens where the branch meets the trunk. */}
         <g class={styles.strokes} fill="none" stroke-width={geometry.railWidth} stroke-linecap="butt">
           <path
-            class={styles.trunkPath}
+            class={styles.path}
             data-graph-trunk-path
             d={buildTrunkPath()}
             stroke-dasharray={geometry.trunkPathLength}
+            style={`--path-length:${geometry.trunkPathLength};`}
           ></path>
           <path
-            class={styles.curvePath}
+            class={styles.path}
             data-graph-curve-path
             d={buildBranchCurvePath()}
             stroke-dasharray={geometry.curvePathLength}
+            style={`--path-length:${geometry.curvePathLength};`}
           ></path>
         </g>
       </svg>
@@ -105,12 +107,12 @@ function GraphNode({
   centreX: number;
   centreY: number;
 }) {
-  const half = geometry.nodeSize / 2;
+  const size = geometry.nodeSize;
   return (
     <div
       class={classes(styles.node, extraClass)}
       data-graph-node
-      style={`left:${centreX - half}px; top:${centreY - half}px;`}
+      style={`left:${centreX - size / 2}px; top:${centreY - size / 2}px; width:${size}px; height:${size}px;`}
     ></div>
   );
 }

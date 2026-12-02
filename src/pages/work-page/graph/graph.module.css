@@ -1,5 +1,5 @@
-/* Rail positions come from graph-geometry.ts as inline styles. Rules under [data-js] set the state before the draw,
-   so without script the graph shows finished. */
+/* Rail positions, the node size and the path lengths come from graph-geometry.ts as inline styles. Rules under
+   [data-js] set the state before the draw, so without script the graph shows finished. */
 
 .row {
   display: grid;
@@ -32,8 +32,6 @@
 /* A row's nodeClass can change the border, the fill and the scale, so they have transitions too. */
 .node {
   position: absolute;
-  width: 11px;
-  height: 11px;
   border-radius: 50%;
   background: var(--palette-background);
   border: 2px solid #78827b;
@@ -57,17 +55,15 @@
   transition: opacity 0.34s ease;
 }
 
-/* mount-graph.ts animates these. Without script the offsets stay 0, which draws the full path clipped to the row. */
+/* mount-graph.ts grows the trunk from this scale to its full height. */
 [data-js] .trunk {
   transform: scaleY(0);
 }
 
-[data-js] .trunkPath {
-  stroke-dashoffset: 4000;
-}
-
-[data-js] .curvePath {
-  stroke-dashoffset: 45;
+/* Each path is one dash as long as the path, so an offset of that length slides the dash off and hides it. Without
+   script the offset stays 0, so the whole path shows, clipped to the row. */
+[data-js] .path {
+  stroke-dashoffset: var(--path-length);
 }
 
 [data-js] .node,
