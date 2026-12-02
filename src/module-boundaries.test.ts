@@ -69,11 +69,9 @@ describe("module boundaries", () => {
   });
 
   // Sharing inside a top-level module, and # names that the folder may use.
-  // The graph/ and commit/ folders do not exist. They show smaller modules
-  // that share their parent's file.
   it.each([
-    ["src/pages/work-page/graph/graph-row.tsx", "../graph-geometry"],
-    ["src/pages/work-page/commit/source-viewer/source-viewer.tsx", "../../graph-geometry"],
+    ["src/pages/work-page/commit-row/commit-row.tsx", "../graph/graph"],
+    ["src/pages/work-page/commit-row/source-viewer/source-viewer.tsx", "../commit-formatting"],
     ["src/entry-browser.ts", "#pages/work-page/mount-work-page"],
     ["src/pages/home-page/home-page.tsx", "#components/site-footer/site-footer"],
     ["src/lib/motion/count-up-number.ts", "#lib/cleanup-scope"],
@@ -83,8 +81,8 @@ describe("module boundaries", () => {
 
   // One row for each way to break a rule.
   it.each([
-    ["src/pages/home-page/home-page.tsx", "../work-page/graph-geometry"],
-    ["src/entry-browser.ts", "./pages/work-page/graph-geometry"],
+    ["src/pages/home-page/home-page.tsx", "../work-page/graph/graph"],
+    ["src/entry-browser.ts", "./pages/work-page/graph/graph"],
     ["src/lib/dom-queries.ts", "../content/page-metadata"],
     ["src/lib/dom-queries.ts", "#content/page-metadata"],
     ["src/content/projects.ts", "#lib/cleanup-scope"],

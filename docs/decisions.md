@@ -89,7 +89,7 @@ Each `<head>` has the title, the description, the stylesheet and the script. The
 Shiki uses the same grammars as VS Code, so it reads any TypeScript correctly. The hand-made tokenizer before it read
 only the snippets in `projects.ts`. Shiki runs in the prerender step, so visitors download none of it. It uses only the
 JavaScript regex engine and the TypeScript grammar, which keeps it synchronous. A small theme maps its token types to
-CSS variables, so `work-page.css` still owns the colours.
+CSS variables, so `source-viewer.module.css` still owns the colours.
 
 ## In the browser
 
@@ -177,8 +177,8 @@ got past it. The config also needed a list of traps before anyone could edit it 
 Rejected:
 
 - `import/no-relative-parent-imports` alone: one line, but a smaller module could then never import from its parent, so
-  two smaller modules could not share their parent's helpers. If Work's graph rows and commit rows moved into their own
-  folders, both would need `graph-geometry.ts`.
+  two smaller modules could not share their parent's helpers. For example, `commit-row/` and its smaller module
+  `source-viewer/` both need `commit-formatting.ts`.
 - A full test that resolves every import and checks privacy at every depth: it needed about 270 lines with its own
   resolver, and it failed on harmless cases. The mistakes that it alone caught are cheap to fix in review.
 - Fixed rules for when a group of files gets its own folder, such as "at least two kinds of files". They stand in for
@@ -214,6 +214,13 @@ throw when the page renders, at build time and in the unit tests.
 (2026-12) Every page and component moved to CSS Modules, except the Work page, which needs its own split into smaller
 modules first. A CSS Module also renames animation names, so a shared keyframe name is written as `global(fade-in)`, and
 `keyframes.test.ts` checks it.
+
+(2026-12) The Work page moved too, after its split into `graph/`, `commit-row/` and `commit-row/source-viewer/`. Two
+modules now style the same elements, which the note on `@layer` above names as the time to add it. Specificity is enough
+for now. The commit row lights the graph's node through a class that it passes to `GraphRow`, and its rules for the node
+keep `.root` in the selector, so they win whatever the order of the two files. On the row element, the two modules set
+different properties. The flag that lets CSS hide what script animates in is now the `data-js` attribute, because a CSS
+Module would rename a `js-enabled` class, and an attribute selector needs no `:global()`.
 
 Rejected:
 
@@ -259,5 +266,5 @@ The original design had more than the site uses. These parts are left out on pur
   uses its default (2026-12), which ignores a cycle made only of `import type` lines, because those lines disappear when
   the code runs.
 
-Two loops suppress `no-await-in-loop`, in `type-into-element.ts` and `graph-draw-sequence.ts`. Each loop is serial on
-purpose, and the reason is on the line. Change the code before you add a third suppression.
+Two loops suppress `no-await-in-loop`, in `type-into-element.ts` and `mount-graph.ts`. Each loop is serial on purpose,
+and the reason is on the line. Change the code before you add a third suppression.

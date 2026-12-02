@@ -12,6 +12,3 @@
 /* Shared structure. */
 @import "./site-columns.css";
 @import "./terminal-primitives.css";
-
-/* The Work page, until it moves to CSS Modules. */
-@import "../pages/work-page/work-page.css";

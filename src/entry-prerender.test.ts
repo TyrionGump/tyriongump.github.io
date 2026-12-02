@@ -57,10 +57,10 @@ describe("each page's head", () => {
   });
 
   // If the script were escaped as text, its quotes would become &quot; and it would fail,
-  // so no page would get the class.
-  it("adds the js-enabled class with a script that is not escaped", () => {
+  // so no page would get the attribute.
+  it("adds the data-js attribute with a script that is not escaped", () => {
     for (const { id } of allPages) {
-      expect(headOf(id)).toContain('<script>document.documentElement.classList.add("js-enabled");</script>');
+      expect(headOf(id)).toContain('<script>document.documentElement.dataset.js = "";</script>');
     }
   });
 });

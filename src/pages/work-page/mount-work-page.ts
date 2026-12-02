@@ -5,8 +5,8 @@ import { requireElement } from "#lib/dom-queries";
 import { prefersReducedMotion } from "#lib/motion/motion-preference";
 import { typeTextIntoElement, type TypingSpeed } from "#lib/motion/type-into-element";
 import { readSessionValue, writeSessionValue } from "#lib/session-store";
-import { mountCommitExpansion } from "./commit-row-expansion";
-import { createGraphDrawSequence } from "./graph-draw-sequence";
+import { mountCommitRows } from "./commit-row/mount-commit-rows";
+import { mountGraph } from "./graph/mount-graph";
 
 const COMMAND_TYPING_SPEED: TypingSpeed = { minimumDelayMs: 29, maximumDelayMs: 36 };
 const COMMAND_START_DELAY_MS = 200;
@@ -30,7 +30,7 @@ export function mountWorkPage(main: HTMLElement): CleanupFunction {
     writeSessionValue(SESSION_KEY, state);
   };
 
-  const drawController = createGraphDrawSequence(graphRoot, scope);
+  const drawController = mountGraph(graphRoot, scope);
   if (state.hasDrawn || prefersReducedMotion()) {
     command.textContent = workCommandText;
     drawController.snapToFinalState();
@@ -45,9 +45,10 @@ export function mountWorkPage(main: HTMLElement): CleanupFunction {
       .then(() => drawController.play());
   }
 
-  mountCommitExpansion(graphRoot, drawController, scope, {
+  mountCommitRows(graphRoot, scope, {
     initialOpenCommitId: state.openCommitId,
     onOpenCommitChange: (openCommitId) => saveState({ openCommitId }),
+    finishGraphDraw: () => drawController.snapToFinalState(),
   });
 
   return () => scope.dispose();

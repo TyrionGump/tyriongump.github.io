@@ -17,11 +17,9 @@ export interface GraphDrawController {
   /** Draws the graph row by row. Does nothing after the first call or after `snapToFinalState()`. */
   play(): void;
   snapToFinalState(): void;
-  /** Call after a row's height changes: the trunk is a fixed-length dash and does not follow. */
-  syncRowTrunk(row: HTMLElement): void;
 }
 
-export function createGraphDrawSequence(graphRoot: HTMLElement, parentScope: CleanupScope): GraphDrawController {
+export function mountGraph(graphRoot: HTMLElement, parentScope: CleanupScope): GraphDrawController {
   const drawScope = new CleanupScope();
   parentScope.onDispose(() => drawScope.dispose());
 
@@ -29,6 +27,13 @@ export function createGraphDrawSequence(graphRoot: HTMLElement, parentScope: Cle
   let hasSnapped = false;
 
   const rows = findAllElements(graphRoot, "[data-graph-row]");
+
+  // A trunk path is a dash cut to its row's height, so it must be cut again when the row grows, as when a commit opens.
+  const resizeObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) syncRowTrunk(entry.target as HTMLElement);
+  });
+  for (const row of rows) resizeObserver.observe(row);
+  parentScope.onDispose(() => resizeObserver.disconnect());
 
   const drawTrunk = (trunk: HTMLElement): Promise<void> =>
     animateStyle(trunk, "transform", TRUNK_UNDRAWN, TRUNK_DRAWN, strokeDurationMs(trunk.offsetHeight), drawScope);
@@ -131,14 +136,15 @@ export function createGraphDrawSequence(graphRoot: HTMLElement, parentScope: Cle
         reveal(row, "[data-graph-text]");
       }
     },
-
-    syncRowTrunk(row) {
-      if (!("graphDrawn" in row.dataset)) return;
-      const path = findElement<SVGPathElement>(row, "[data-graph-trunk-path]");
-      if (!path) return;
-      path.style.strokeDashoffset = trunkPathOffset(row.offsetHeight);
-    },
   };
+}
+
+/** Does nothing until the draw starts the last part of the row's trunk. */
+function syncRowTrunk(row: HTMLElement): void {
+  if (!("graphDrawn" in row.dataset)) return;
+  const path = findElement<SVGPathElement>(row, "[data-graph-trunk-path]");
+  if (!path) return;
+  path.style.strokeDashoffset = trunkPathOffset(row.offsetHeight);
 }
 
 function reveal(row: HTMLElement, selector: string): void {
@@ -151,8 +157,6 @@ function trunkPathOffset(drawnLengthPx: number): string {
 }
 
 function finishRowTrunkPath(row: HTMLElement): void {
-  const path = findElement<SVGPathElement>(row, "[data-graph-trunk-path]");
-  if (!path) return;
-  path.style.strokeDashoffset = trunkPathOffset(row.offsetHeight);
   row.dataset["graphDrawn"] = "";
+  syncRowTrunk(row);
 }

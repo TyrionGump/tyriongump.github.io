@@ -1,0 +1,262 @@
+.root {
+  transition: opacity 0.4s ease;
+}
+
+.root[data-dimmed] {
+  opacity: 0.32;
+}
+
+/* ---- Summary ----------------------------------------------------------- */
+
+.summary {
+  cursor: pointer;
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--text-detail);
+  padding-bottom: 16px;
+}
+
+.hash {
+  transition: color 0.3s ease;
+}
+
+.metaSeparator {
+  color: #3a403c;
+}
+
+.ref {
+  color: var(--text-label);
+  border: 1px solid rgba(230, 235, 231, 0.13);
+  border-radius: 3px;
+  padding: 1px 7px;
+}
+
+.year {
+  margin-left: auto;
+  padding-left: 16px;
+}
+
+.category {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--palette-accent);
+  padding-bottom: 12px;
+}
+
+.subject {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: var(--text-display);
+}
+
+.oneLiner {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: var(--text-body-strong);
+  padding-top: 10px;
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+.role,
+.stack {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.role {
+  color: var(--text-label);
+  padding-top: 18px;
+}
+
+.stack {
+  color: var(--text-detail);
+  padding-top: 2px;
+}
+
+.cueRow {
+  margin: 0;
+  padding-top: 24px;
+}
+
+.cue {
+  display: inline-block;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-terminal-output);
+  background: transparent;
+  border: 1px solid var(--rule-hairline-strong);
+  border-radius: 4px;
+  padding: 8px 15px;
+  cursor: pointer;
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease,
+    background 0.3s ease;
+}
+
+.root:not([data-open]) .summary:hover .cue {
+  color: var(--palette-accent);
+  border-color: color-mix(in srgb, var(--palette-accent) 35%, transparent);
+}
+
+/* The node is in the graph rail, not inside the summary, so the rule checks the hover with :has() on the row. */
+.root:not([data-open]):has(.summary:hover) .node {
+  border-color: var(--palette-accent);
+}
+
+.root[data-open] .node {
+  border-color: var(--palette-accent);
+  background: var(--palette-accent);
+  transform: scale(1.35);
+}
+
+.root[data-open] .hash {
+  color: var(--palette-accent);
+}
+
+.root[data-open] .cue {
+  color: var(--palette-accent);
+  border-color: color-mix(in srgb, var(--palette-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--palette-accent) 6%, transparent);
+}
+
+/* ---- Body -------------------------------------------------------------- */
+
+.body {
+  overflow: hidden;
+  transition: opacity 0.45s ease;
+}
+
+[data-js] .body {
+  max-height: 0;
+  opacity: 0;
+}
+
+.root[data-open] .body {
+  opacity: 1;
+}
+
+/* After a full close, the body keeps data-collapsing until the next open. On a switch, mount-commit-rows.ts collapses
+   the old body at once and corrects the scroll. */
+.body[data-collapsing] {
+  transition:
+    opacity 0.45s ease,
+    max-height 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bodyInner {
+  padding: 30px 8px 8px 0;
+  transition:
+    opacity 0.5s ease,
+    transform 0.55s var(--easing-movement);
+}
+
+.bodyInner[data-entering] {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: none;
+}
+
+/* Keeps the fades, but nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .body[data-collapsing] {
+    transition: opacity 0.45s ease;
+  }
+
+  .bodyInner[data-entering] {
+    transform: none;
+  }
+}
+
+/* ---- Story ------------------------------------------------------------- */
+
+.story {
+  font-family: var(--font-sans);
+  padding-bottom: 34px;
+}
+
+.storySection {
+  padding-bottom: 22px;
+}
+
+.storyLabel {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-label);
+  padding-bottom: 9px;
+}
+
+.storyBody {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--text-body);
+  max-width: 65ch;
+  text-wrap: pretty;
+}
+
+/* ---- Metrics ----------------------------------------------------------- */
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid rgba(230, 235, 231, 0.1);
+  border-bottom: 1px solid rgba(230, 235, 231, 0.1);
+  margin-bottom: 34px;
+}
+
+.metric {
+  padding: 16px 0 16px 24px;
+  border-left: 1px solid rgba(230, 235, 231, 0.1);
+}
+
+.metric:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.metricValue {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 25px;
+  letter-spacing: -0.035em;
+  color: var(--text-display);
+  /* Fixed-width digits stop the count-up from jittering. */
+  font-variant-numeric: tabular-nums;
+}
+
+.metricLabel {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: #7f8983;
+  margin-top: 4px;
+}
+
+@media (max-width: 860px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .metric {
+    padding-left: 0;
+    border-left: 0;
+  }
+}

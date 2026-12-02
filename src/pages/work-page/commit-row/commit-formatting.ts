@@ -1,5 +1,5 @@
-// The build code that writes the prerendered HTML and the browser's count-up both use these functions, and
-// both must end on the same string. This file does not touch the DOM, because it also runs in Node.
+// The build code that writes the prerendered HTML and the browser's count-up both use formatMetricValue, and both
+// must end on the same string. This file does not touch the DOM, because it also runs in Node.
 
 import type { ProjectMetric } from "#content/projects";
 

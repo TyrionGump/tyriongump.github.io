@@ -1,0 +1,193 @@
+.command {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.commandText {
+  font-size: 11.5px;
+  color: var(--text-label);
+}
+
+.rule {
+  flex: 1;
+  min-width: 40px;
+  height: 1px;
+  background: rgba(230, 235, 231, 0.09);
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10.5px;
+  color: var(--text-detail);
+}
+
+.bars {
+  letter-spacing: 1px;
+}
+
+.added {
+  color: var(--palette-status);
+}
+
+.removed {
+  color: #8a5b52;
+}
+
+.viewer {
+  border: 1px solid rgba(230, 235, 231, 0.1);
+  border-radius: 5px;
+  overflow: hidden;
+  background: #0c0e0d;
+
+  /* The highlighter colours each token with one of these variables. */
+  --code-token-comment: #5b605c;
+  --code-token-string: #9fb08a;
+  --code-token-keyword: #a08cb8;
+  --code-token-literal: #c0a183;
+  --code-token-type: #86a3b8;
+  --code-token-function: #7fa8b8;
+  --code-token-property: #d2d5d0;
+  --code-token-punctuation: #697070;
+  --code-token-text: #c9ccc7;
+}
+
+.titleBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding-inline: 14px;
+  background: var(--palette-background);
+  border-bottom: 1px solid rgba(230, 235, 231, 0.09);
+  font-size: 10.5px;
+  color: #8a8f8a;
+}
+
+.filename {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--palette-accent);
+}
+
+.language {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #5c615d;
+}
+
+.body {
+  display: flex;
+  position: relative;
+}
+
+.lineNumbers {
+  width: 44px;
+  flex: none;
+  padding: 12px 10px 12px 0;
+  text-align: right;
+  font-size: 12px;
+  line-height: 21px;
+  color: #454a47;
+  user-select: none;
+}
+
+.codeColumn {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding: 12px 14px 12px 0;
+  overflow: hidden;
+}
+
+/* Extends under the 44px line numbers to span the full row. */
+.lineHighlight {
+  position: absolute;
+  left: -44px;
+  right: 0;
+  top: 12px;
+  height: 21px;
+  background: transparent;
+  pointer-events: none;
+  transition:
+    transform 0.18s ease,
+    background 0.3s ease;
+}
+
+.lineHighlight[data-active] {
+  background: color-mix(in srgb, var(--palette-accent) 6%, transparent);
+}
+
+.code {
+  position: relative;
+  font-size: 12px;
+  line-height: 21px;
+}
+
+.line {
+  min-height: 21px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.outputPanel {
+  border-top: 1px solid rgba(230, 235, 231, 0.09);
+  background: var(--palette-background);
+  padding: 9px 14px 11px;
+}
+
+.outputLabel {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #5c615d;
+  padding-bottom: 5px;
+}
+
+.output {
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.outputLineCommand {
+  color: #7e837e;
+}
+
+.outputLineSuccess {
+  color: var(--palette-status);
+}
+
+.outputLineBody {
+  color: #b7bdb6;
+}
+
+/* mount-source-viewer.ts shows the lines one by one. Without script they show at once. */
+[data-js] .line,
+[data-js] .outputLine {
+  opacity: 0;
+}
+
+[data-js] .line {
+  transition: opacity 0.22s ease;
+}
+
+[data-js] .outputLine {
+  transition: opacity 0.3s ease;
+}
+
+[data-js] .line[data-revealed],
+[data-js] .outputLine[data-revealed] {
+  opacity: 1;
+}

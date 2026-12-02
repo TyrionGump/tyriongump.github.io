@@ -1,0 +1,80 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  padding-top: 64px;
+  font-family: var(--font-mono);
+}
+
+.command {
+  padding-bottom: 36px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--text-terminal-output);
+  animation: global(rise-in) 0.7s var(--easing-movement) both;
+}
+
+.commandText {
+  color: var(--text-primary-soft);
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 104px;
+  flex: none;
+}
+
+/* ---- HEAD row ---------------------------------------------------------- */
+
+.headText {
+  padding-right: 8px;
+}
+
+.headRef {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--palette-accent);
+  padding-bottom: 18px;
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: var(--text-display);
+}
+
+.intro {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--text-body);
+  padding-top: 18px;
+  padding-bottom: 44px;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+/* ---- Root commit row --------------------------------------------------- */
+
+.rootCommitText {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--text-detail);
+  padding-bottom: 20px;
+}
+
+.rootCommitSeparator {
+  color: #4e5651;
+}
+
+.rootCommitSubject {
+  color: #98a19b;
+}

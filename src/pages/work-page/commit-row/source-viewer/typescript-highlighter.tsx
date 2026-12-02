@@ -6,7 +6,7 @@ import typescript from "shiki/langs/typescript.mjs";
 
 import type { JSX } from "preact";
 
-// Each colour is a CSS variable, so work-page.css keeps control of the palette.
+// Each colour is a CSS variable, so source-viewer.module.css keeps control of the palette.
 const tokenColor = (name: string): string => `var(--code-token-${name})`;
 
 const siteTheme: ThemeRegistration = {

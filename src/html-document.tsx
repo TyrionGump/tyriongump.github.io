@@ -48,7 +48,7 @@ function PageHead({ title, description }: Pick<HtmlDocumentProps, "title" | "des
       <title>{title}</title>
       <meta name="description" content={description} />
       {/* Lets CSS hide what script animates in, so nothing shows and then hides. */}
-      <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add("js-enabled");` }} />
+      <script dangerouslySetInnerHTML={{ __html: `document.documentElement.dataset.js = "";` }} />
       {/* The stylesheet is linked here, not imported in entry-browser.ts. With an import, the dev server shows
           the page before its styles arrive. */}
       <link rel="stylesheet" href="/src/styles/index.css" />

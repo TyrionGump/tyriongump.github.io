@@ -79,8 +79,8 @@ resolves on a disposed scope, so an `async` sequence stops at its next `await`, 
 
 **3. Classes are for CSS, `data-*` attributes are for script.** Script finds elements only through `data-*` attributes,
 so a class can change for styling without breaking behaviour. State that script sets, such as a selected menu option, is
-a `data-*` attribute too, such as `data-selected`, and CSS styles it with `[data-selected]`. The Work page still sets
-`is-*` classes. New code uses `data-*` attributes.
+a `data-*` attribute too, such as `data-selected`, and CSS styles it with `[data-selected]`. `<html data-js>` marks that
+script runs, so CSS can hide what script animates in.
 
 **4. `src/styles/index.css` lists every shared stylesheet, in cascade order.** To see which rule wins, read down one
 list. CSS Modules load after this list, in the order of their paths. Their class names are unique, so their order rarely
@@ -93,8 +93,8 @@ imports it. Vite gives each class a unique name, so no other module can use or o
 the CSS Module, and each class has a use. A typo or an unused class makes the test fail. Every page links every CSS
 Module, which [`css-modules.spec.ts`](../tests/e2e/css-modules.spec.ts) checks. A CSS Module renames the animation names
 in it, so write a shared keyframe name as `global(fade-in)`. [`keyframes.test.ts`](../src/styles/keyframes.test.ts)
-checks this. Every page and component works this way, except the Work page, which still uses `work-page.css` in
-`index.css`.
+checks this. To style part of another module's markup, pass it a class from your own CSS Module, as `CommitRow` does for
+the graph's node.
 
 ## Modules and imports
 
@@ -156,8 +156,8 @@ inside your own top-level module. Inside `lib/` and `content/`, a `#` name for a
 import { SiteFooter } from "#components/site-footer/site-footer";
 // A file in the same folder:
 import { formatMetricValue } from "./commit-formatting";
-// A file in the parent folder, from a smaller module such as pages/work-page/graph/:
-import { buildBranchCurvePath } from "../graph-geometry";
+// A file in the parent folder, from the smaller module pages/work-page/commit-row/source-viewer/:
+import { formatLineCount } from "../commit-formatting";
 ```
 
 **What is checked.** `tsc` rejects a `#` name that `package.json` does not list, so the rest of the site reaches only

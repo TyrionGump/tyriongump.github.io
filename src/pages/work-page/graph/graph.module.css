@@ -1,0 +1,86 @@
+/* Rail positions come from graph-geometry.ts as inline styles. Rules under [data-js] set the state before the draw,
+   so without script the graph shows finished. */
+
+.row {
+  display: grid;
+  grid-template-columns: var(--terminal-prompt-gutter) 1fr;
+}
+
+.rail {
+  position: relative;
+}
+
+.trunk {
+  position: absolute;
+  background: var(--graph-rail);
+  transform-origin: top center;
+}
+
+.branch {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--terminal-prompt-gutter);
+}
+
+/* One opacity on the group: separate ones would make the branch-trunk overlap glow. */
+.strokes {
+  stroke: #e6ebe7;
+  opacity: 0.24;
+}
+
+/* A row's nodeClass can change the border, the fill and the scale, so they have transitions too. */
+.node {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--palette-background);
+  border: 2px solid #78827b;
+  transition:
+    opacity 0.34s ease,
+    border-color 0.35s ease,
+    background 0.35s ease,
+    transform 0.45s var(--easing-movement);
+}
+
+.headNode {
+  border-color: var(--palette-accent);
+  background: var(--palette-accent);
+}
+
+.rootNode {
+  border-color: #5a625c;
+}
+
+.text {
+  transition: opacity 0.34s ease;
+}
+
+/* mount-graph.ts animates these. Without script the offsets stay 0, which draws the full path clipped to the row. */
+[data-js] .trunk {
+  transform: scaleY(0);
+}
+
+[data-js] .trunkPath {
+  stroke-dashoffset: 4000;
+}
+
+[data-js] .curvePath {
+  stroke-dashoffset: 45;
+}
+
+[data-js] .node,
+[data-js] .text {
+  opacity: 0;
+}
+
+/* Keeps the fades, but nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .node {
+    transition:
+      opacity 0.34s ease,
+      border-color 0.35s ease,
+      background 0.35s ease;
+  }
+}

@@ -7,8 +7,8 @@ const commitToggle = (page: Page, projectId: string) =>
 
 const firstCodeLine = (page: Page, projectId: string) =>
   page.locator(`[data-commit="${projectId}"] [data-source-line]`).first();
-const firstConsoleLine = (page: Page, projectId: string) =>
-  page.locator(`[data-commit="${projectId}"] [data-commit-console-line]`).first();
+const firstOutputLine = (page: Page, projectId: string) =>
+  page.locator(`[data-commit="${projectId}"] [data-source-output-line]`).first();
 
 // The computed transform of a trunk drawn to its full height, which is no scaling.
 const FULL_HEIGHT_TRANSFORM = "matrix(1, 0, 0, 1, 0, 0)";
@@ -53,7 +53,7 @@ test("an opened commit shows its code and output at once", async ({ page }) => {
   await commitToggle(page, "ledger").click();
 
   await expect(firstCodeLine(page, "ledger")).toHaveCSS("opacity", "1");
-  await expect(firstConsoleLine(page, "ledger")).toHaveCSS("opacity", "1");
+  await expect(firstOutputLine(page, "ledger")).toHaveCSS("opacity", "1");
 });
 
 test("pointing at a closed commit lights its node", async ({ page }) => {
@@ -61,7 +61,7 @@ test("pointing at a closed commit lights its node", async ({ page }) => {
   // An open commit lights its node too, so first make sure that this one is closed.
   await expect(commitToggle(page, "ledger")).toHaveAttribute("aria-expanded", "false");
   const ledgerRow = page.locator('[data-commit="ledger"]');
-  await ledgerRow.locator("[data-commit-head]").hover();
+  await ledgerRow.locator("[data-commit-summary]").hover();
 
   await expect(ledgerRow.locator("[data-graph-node]")).toHaveCSS("border-color", await accentColour(page));
 });
@@ -247,13 +247,13 @@ function clickLedgerWhenItsTextAppears(): Promise<{ before: string; after: strin
       observer.disconnect();
 
       const rootTrunk = document.querySelector('[data-graph-row="root"] [data-graph-trunk]');
-      const ledgerHead = document.querySelector<HTMLElement>('[data-commit="ledger"] [data-commit-head]');
-      if (!rootTrunk || !ledgerHead) {
-        reject(new Error("The root trunk or the ledger head is missing."));
+      const ledgerSummary = document.querySelector<HTMLElement>('[data-commit="ledger"] [data-commit-summary]');
+      if (!rootTrunk || !ledgerSummary) {
+        reject(new Error("The root trunk or the ledger summary is missing."));
         return;
       }
       const before = getComputedStyle(rootTrunk).transform;
-      ledgerHead.click();
+      ledgerSummary.click();
       resolve({ before, after: getComputedStyle(rootTrunk).transform });
     });
     // The Work page is not here yet. Watch the whole body, so the watch continues after the page change.
