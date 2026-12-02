@@ -5,6 +5,8 @@ import type { PageId } from "#content/page-metadata";
 /** The path of the script that every page loads, from the project root and with no leading slash. */
 export const BROWSER_ENTRY = "src/entry-browser.ts";
 
+const CSS_MODULE_URLS = Object.keys(import.meta.glob("/src/**/*.module.css"));
+
 interface HtmlDocumentProps {
   /** Written to `<html data-page-id>`. entry-browser.ts reads it to start the page's behaviour. */
   pageId: PageId;
@@ -53,7 +55,7 @@ function PageHead({ title, description }: Pick<HtmlDocumentProps, "title" | "des
           the page before its styles arrive. */}
       <link rel="stylesheet" href="/src/styles/index.css" />
       {/* Every CSS Module, on every page. Its classes are hashed, so it styles only the component that imports it. */}
-      {cssModuleUrls().map((href) => (
+      {CSS_MODULE_URLS.map((href) => (
         <link rel="stylesheet" href={href} />
       ))}
       {/* Each preload's href must match its url() in fonts.css, and it needs crossorigin because fonts always load
@@ -74,9 +76,4 @@ function PageHead({ title, description }: Pick<HtmlDocumentProps, "title" | "des
       />
     </head>
   );
-}
-
-// A function, not a constant, because vite.config.ts imports this file without Vite's transforms.
-function cssModuleUrls(): string[] {
-  return Object.keys(import.meta.glob("/src/**/*.module.css"));
 }

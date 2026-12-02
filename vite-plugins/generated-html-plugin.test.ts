@@ -89,6 +89,7 @@ describe("generatedHtmlPlugin's checks on the pages", () => {
     ["not-html.ts", "must end in"],
     ["leading-slash.ts", "must be relative to the project root"],
     ["no-browser-entry.ts", "does not load"],
+    ["other-browser-entry.ts", "does not load"],
   ])("rejects the pages of %s", async (prerenderEntry, message) => {
     const server = await createServer({
       configFile: false,

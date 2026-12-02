@@ -15,7 +15,7 @@ export interface GeneratedHtmlOptions {
 
   /**
    * The path of the script that every page loads, relative to the project root. The plugin checks that each page
-   * loads it, and the dev server pre-bundles the packages that it imports.
+   * loads it with `src="/…"`, and the dev server pre-bundles the packages that it imports.
    *
    * @example
    * "src/entry-browser.ts"
@@ -159,7 +159,7 @@ function renderPages(renderer: PrerenderModule, browserEntry: string): Map<strin
   for (const [htmlPath, markup] of pages) {
     checkRelativeToRoot(htmlPath);
     if (!htmlPath.endsWith(".html")) fail(`"${htmlPath}" must end in ".html".`);
-    if (!markup.includes(`/${browserEntry}`)) {
+    if (!markup.includes(`src="/${browserEntry}"`)) {
       fail(`"${htmlPath}" does not load "/${browserEntry}", the browserEntry.`);
     }
   }
