@@ -1,0 +1,30 @@
+{
+  "name": "css-modules-animations",
+  "version": "1.0.0",
+  "contexts-config": {
+    "stylesheet": {
+      "css-module": {
+        "enable-when": {
+          "file-name-patterns": [".*\\.module\\.css"]
+        }
+      }
+    }
+  },
+  "required-context": { "kind": "stylesheet", "name": "css-module" },
+  "contributions": {
+    "css": {
+      "properties": [
+        {
+          "name": "animation",
+          "extension": true,
+          "css": { "functions": [{ "name": "global" }] }
+        },
+        {
+          "name": "animation-name",
+          "extension": true,
+          "css": { "functions": [{ "name": "global" }] }
+        }
+      ]
+    }
+  }
+}

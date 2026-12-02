@@ -57,5 +57,6 @@
   "engines": {
     "node": "24.x"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.23.0",
+  "web-types": "./web-types.json"
 }
