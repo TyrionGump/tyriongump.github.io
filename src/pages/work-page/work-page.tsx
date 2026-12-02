@@ -1,6 +1,7 @@
 import { projects, workGraphProjectIds } from "#content/projects";
 import { workCommandText, workHeadlineLines, workIntro } from "#content/work-page-content";
 import { SiteFooter } from "#components/site-footer/site-footer";
+import { Caret, GutterPromptLine } from "#components/terminal-parts/terminal-parts";
 import { CommitRow } from "./commit-row/commit-row";
 import { GraphRow } from "./graph/graph";
 import styles from "./work-page.module.css";
@@ -8,14 +9,15 @@ import styles from "./work-page.module.css";
 export function WorkPage() {
   return (
     <div class={`${styles.root} site-column site-viewport-fill`}>
-      <div class={`${styles.command} terminal-gutter-row`}>
-        <div class="terminal-prompt-glyph">❯</div>
-        <div>
-          <span class={styles.commandText} data-work-command>
-            {workCommandText}
-          </span>
-          <span class="caret" aria-hidden="true"></span>
-        </div>
+      <div class={styles.command}>
+        <GutterPromptLine>
+          <div>
+            <span class={styles.commandText} data-work-command>
+              {workCommandText}
+            </span>
+            <Caret />
+          </div>
+        </GutterPromptLine>
       </div>
 
       <div data-work-graph>

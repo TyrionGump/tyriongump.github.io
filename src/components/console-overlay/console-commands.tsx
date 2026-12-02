@@ -4,6 +4,7 @@ import { nowEntries } from "#content/personal-page-content";
 import { projectIds, projects, type ProjectId } from "#content/projects";
 import { siteIdentity, technologies } from "#content/site-identity";
 import { routeNames, type RouteName } from "#content/page-metadata";
+import { PromptGlyph } from "#components/terminal-parts/terminal-parts";
 import styles from "./console-overlay.module.css";
 
 export interface ConsoleCommandContext {
@@ -209,7 +210,7 @@ export function bootBannerLines(loadMs: number): JSX.Element[] {
 export function echoLine(command: string): JSX.Element {
   return (
     <div class={`${styles.line} ${styles.lineEcho}`}>
-      <span class="terminal-prompt-glyph">❯</span>
+      <PromptGlyph />
       <span class={styles.echoText}>{command}</span>
     </div>
   );

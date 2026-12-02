@@ -1,4 +1,5 @@
 import { routeHref, routeNames, type RouteName } from "#content/page-metadata";
+import { PromptGlyph } from "#components/terminal-parts/terminal-parts";
 import styles from "./home-navigation-menu.module.css";
 
 // Every page except Home needs a description, so `pnpm check` fails if a new page has none.
@@ -20,7 +21,7 @@ export function HomeNavigationMenu({ startsHidden = false }: { startsHidden?: bo
           <span class={styles.connector} aria-hidden="true">
             └
           </span>{" "}
-          <span class="terminal-prompt-glyph">?</span> <span class={styles.questionText}>where to next</span>
+          <PromptGlyph glyph="?" /> <span class={styles.questionText}>where to next</span>
         </span>
         <span class={styles.hint}>↑↓ · enter</span>
       </div>

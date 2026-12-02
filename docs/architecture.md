@@ -44,9 +44,9 @@ src/
   mount-page-transitions.ts   browser: the page changes in place, with swup
   lib/          general helpers: DOM, CleanupScope, session store, motion. Knows nothing about this site.
   content/      text and data that more than one file uses
-  components/   UI that every page shares: site layout, navigation, footer, console, scroll ring
+  components/   UI that every page shares: site layout, navigation, footer, console, scroll ring, terminal parts
   pages/        one folder per page: home-page/, work-page/, personal-page/, not-found-page/
-  styles/       tokens, reset, fonts, keyframes, shared pieces, and index.css, the list of all stylesheets
+  styles/       tokens, reset, fonts, keyframes, site columns, and index.css, the list of all stylesheets
 vite-plugins/   the Vite plugin that serves and builds the generated HTML
 tests/e2e/      browser tests, run against the production build
 ```
@@ -64,9 +64,9 @@ tests/e2e/      browser tests, run against the production build
 
 After an edit to a file that only the pages use, such as a page's markup, the dev server reloads the browser.
 
-## Five conventions
+## Conventions
 
-Preact renders the HTML, but no UI framework runs the pages. These five rules do that job.
+Preact renders the HTML, but no UI framework runs the pages. These rules do that job.
 
 **1. Components are pure, `mount-*` files touch the DOM.** `work-page.tsx` is a component: data in, markup out, with no
 DOM and no state. `mount-work-page.ts` adds behaviour to markup that already exists. The unit tests and the build render
@@ -93,8 +93,14 @@ imports it. Vite gives each class a unique name, so no other module can use or o
 the CSS Module, and each class has a use. A typo or an unused class makes the test fail. Every page links every CSS
 Module, which [`css-modules.spec.ts`](../tests/e2e/css-modules.spec.ts) checks. A CSS Module renames the animation names
 in it, so write a shared keyframe name as `global(fade-in)`. [`keyframes.test.ts`](../src/styles/keyframes.test.ts)
-checks this. To style part of another module's markup, pass it a class from your own CSS Module, as `CommitRow` does for
-the graph's node.
+checks this. A keyframe that only one module uses belongs in its CSS Module, as the caret's blink does.
+
+**6. Share markup through a component, and a value through a token.** A class stays inside its top-level module. The
+terminal's prompt glyph and caret are components in `components/terminal-parts/`, and the terminal's selection colour is
+the `--terminal-selection` token, which the console and Home each use in their own rule. Inside one top-level module, a
+class may pass between its smaller modules: `CommitRow` passes its class to the graph's node, because both are in
+`work-page/`. The only classes that every module shares are the layout classes in `styles/`, such as `site-column`,
+which can wrap any markup.
 
 ## Modules and imports
 

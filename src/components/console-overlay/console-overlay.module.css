@@ -31,6 +31,11 @@
   scrollbar-color: color-mix(in srgb, var(--palette-accent) 22%, transparent) transparent;
 }
 
+.body::selection,
+.body ::selection {
+  background: var(--terminal-selection);
+}
+
 .body::-webkit-scrollbar {
   width: 9px;
 }

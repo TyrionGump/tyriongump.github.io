@@ -31,6 +31,10 @@
   --rule-hairline-strong: rgba(230, 235, 231, 0.16);
   --graph-rail: rgba(230, 235, 231, 0.24);
 
+  /* ---- Selection ------------------------------------------------------- */
+  /* Text selected inside a terminal takes the status colour, not the accent. */
+  --terminal-selection: color-mix(in srgb, var(--palette-status) 26%, transparent);
+
   /* ---- Layout ---------------------------------------------------------- */
   /* Line lengths are capped in `ch`, so widening this adds margin, not longer lines. */
   --site-column-width: 900px;

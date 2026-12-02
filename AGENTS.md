@@ -35,7 +35,10 @@ says why it is that way. Read both before you change the structure or undo a dec
 - Every timer and listener goes through a `CleanupScope`.
 - `src/styles/index.css` lists every shared stylesheet, in cascade order.
 - A module's own styles are a `*.module.css` file next to its component. The component imports it as `styles` and reads
-  each class as `styles.name`, so class names are camelCase. Write a shared keyframe name as `global(fade-in)`.
+  each class as `styles.name`, so class names are camelCase. Write a shared keyframe name as `global(fade-in)`. A
+  keyframe that only one module uses goes in that module's CSS Module.
+- Share markup through a component and a value through a token in `design-tokens.css`. Never use another top-level
+  module's CSS Module class. The only shared classes are the layout classes in `src/styles/`, such as `site-column`.
 - Script sets state as `data-*` attributes, not as classes.
 - Write a comment only for a reason that the code cannot show, in one or two full sentences.
 

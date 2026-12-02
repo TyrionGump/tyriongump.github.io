@@ -1,24 +1,35 @@
+.promptGlyph {
+  color: var(--palette-status);
+}
+
 .caret {
   display: inline-block;
   width: 7px;
   height: 15px;
   background: var(--palette-accent);
   transform: translateY(2px);
-  animation: caret-blink 1.05s steps(1) infinite;
+  animation: blink 1.05s steps(1) infinite;
   flex: none;
 }
 
-.terminal-prompt-glyph {
-  color: var(--palette-status);
-}
-
-.terminal-gutter-row {
+.gutterLine {
   display: grid;
   grid-template-columns: var(--terminal-prompt-gutter) 1fr;
 }
 
-.terminal-gutter-row > .terminal-prompt-glyph {
+.gutterGlyph {
   padding-left: 7px;
+}
+
+@keyframes blink {
+  0%,
+  48% {
+    opacity: 1;
+  }
+  52%,
+  100% {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,5 @@
 import type { Project } from "#content/projects";
+import { PromptGlyph } from "#components/terminal-parts/terminal-parts";
 import { buildStatBars, formatLineCount } from "../commit-formatting";
 import styles from "./source-viewer.module.css";
 import { highlightTypeScript } from "./typescript-highlighter";
@@ -13,7 +14,7 @@ export function SourceViewer({ project }: { project: Project }) {
     <div>
       <div class={styles.command}>
         <span class={styles.commandText}>
-          <span class="terminal-prompt-glyph">❯</span> git show {project.commit.hash}:{filePath}
+          <PromptGlyph /> git show {project.commit.hash}:{filePath}
         </span>
         <span class={styles.rule} aria-hidden="true"></span>
         <span class={styles.stat}>

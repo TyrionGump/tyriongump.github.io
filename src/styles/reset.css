@@ -42,11 +42,6 @@ button {
   background: color-mix(in srgb, var(--palette-accent) 28%, transparent);
 }
 
-.terminal-selection ::selection,
-.terminal-selection::selection {
-  background: color-mix(in srgb, var(--palette-status) 26%, transparent);
-}
-
 :focus-visible {
   outline: 1px solid var(--palette-accent);
   outline-offset: 3px;

@@ -1,3 +1,4 @@
+import { Caret } from "#components/terminal-parts/terminal-parts";
 import type { CleanupScope } from "#lib/cleanup-scope";
 import { typeTextIntoElement, type TypingSpeed } from "#lib/motion/type-into-element";
 import { requireElement } from "#lib/dom-queries";
@@ -21,7 +22,7 @@ const DELAY_BEFORE_MENU_APPEARS_MS = 260;
 export async function playHomeIntroSequence(panelBody: HTMLElement, scope: CleanupScope): Promise<HTMLElement> {
   const stage = appendElement(panelBody, <HomeTranscriptStage />);
   const introCommandLine = appendElement(stage, <HomeCommandLine command={homeIntroCommand} />);
-  const introCaret = appendCaret(introCommandLine);
+  const introCaret = appendElement(introCommandLine, <Caret />);
 
   await typeTextIntoElement(requireElement(introCommandLine, "[data-home-terminal-command]"), homeIntroCommand, {
     scope,
@@ -36,7 +37,7 @@ export async function playHomeIntroSequence(panelBody: HTMLElement, scope: Clean
   await scope.delay(DELAY_BEFORE_FOLLOW_UP_PROMPT_MS);
 
   const menuCommandLine = appendElement(stage, <HomeCommandLine command={homeMenuCommand} isFollowUp />);
-  const menuCaret = appendCaret(menuCommandLine);
+  const menuCaret = appendElement(menuCommandLine, <Caret />);
 
   // Append the menu now, while transparent, so revealing it later shifts nothing.
   const menu = appendElement(stage, <HomeNavigationMenu startsHidden />);
@@ -54,12 +55,4 @@ export async function playHomeIntroSequence(panelBody: HTMLElement, scope: Clean
   menu.toggleAttribute("data-revealed", true);
 
   return menu;
-}
-
-function appendCaret(commandLine: HTMLElement): HTMLElement {
-  const caret = document.createElement("span");
-  caret.className = "caret";
-  caret.setAttribute("aria-hidden", "true");
-  commandLine.appendChild(caret);
-  return caret;
 }

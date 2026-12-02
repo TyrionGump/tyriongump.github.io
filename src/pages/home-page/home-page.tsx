@@ -1,4 +1,5 @@
 import { siteIdentity } from "#content/site-identity";
+import { PromptGlyph } from "#components/terminal-parts/terminal-parts";
 import { HomeNavigationMenu } from "./home-navigation-menu/home-navigation-menu";
 import styles from "./home-page.module.css";
 
@@ -22,7 +23,7 @@ export function HomePage() {
             --:--
           </span>
         </header>
-        <div class={`${styles.panelBody} terminal-selection`} data-home-terminal-body>
+        <div class={styles.panelBody} data-home-terminal-body>
           <HomeTranscript />
         </div>
       </section>
@@ -49,7 +50,7 @@ export function HomeTranscriptStage() {
 export function HomeCommandLine({ command, isFollowUp = false }: { command: string; isFollowUp?: boolean }) {
   return (
     <div class={isFollowUp ? `${styles.commandLine} ${styles.commandLineFollowUp}` : styles.commandLine}>
-      <span class="terminal-prompt-glyph">❯</span>
+      <PromptGlyph />
       <span class={styles.command} data-home-terminal-command>
         {command}
       </span>

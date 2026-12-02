@@ -34,7 +34,7 @@
   height: 7px;
   border-radius: 50%;
   background: var(--palette-status);
-  animation: global(pulse-glow) 2.8s ease-in-out infinite;
+  animation: pulse 2.8s ease-in-out infinite;
 }
 
 .links {
@@ -88,6 +88,16 @@
 @media (max-width: 720px) {
   .links {
     gap: 15px;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
   }
 }
 

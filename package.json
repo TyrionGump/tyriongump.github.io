@@ -9,6 +9,7 @@
     "#components/console-overlay/console-overlay": "./src/components/console-overlay/console-overlay.tsx",
     "#components/console-overlay/mount-console-overlay": "./src/components/console-overlay/mount-console-overlay.tsx",
     "#components/site-footer/site-footer": "./src/components/site-footer/site-footer.tsx",
+    "#components/terminal-parts/terminal-parts": "./src/components/terminal-parts/terminal-parts.tsx",
     "#components/site-navigation/site-navigation": "./src/components/site-navigation/site-navigation.tsx",
     "#components/scroll-progress-ring/scroll-progress-ring": "./src/components/scroll-progress-ring/scroll-progress-ring.tsx",
     "#components/scroll-progress-ring/mount-scroll-progress-ring": "./src/components/scroll-progress-ring/mount-scroll-progress-ring.ts",

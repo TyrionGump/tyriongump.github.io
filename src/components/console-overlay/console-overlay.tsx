@@ -1,3 +1,4 @@
+import { Caret, PromptGlyph } from "#components/terminal-parts/terminal-parts";
 import styles from "./console-overlay.module.css";
 
 export function ConsoleOverlay() {
@@ -5,12 +6,12 @@ export function ConsoleOverlay() {
   // `inert` keeps the off-screen prompt out of the tab order; `role=log` reads replies aloud.
   return (
     <div class={styles.root} data-console-overlay aria-hidden="true" inert>
-      <div class={`${styles.body} terminal-selection`} data-console-body>
+      <div class={styles.body} data-console-body>
         <div data-console-output role="log" aria-live="polite"></div>
         <div class={styles.prompt}>
-          <span class="terminal-prompt-glyph">❯</span>
+          <PromptGlyph />
           <span class={styles.typed} data-console-typed></span>
-          <span class="caret" aria-hidden="true"></span>
+          <Caret />
           <input
             class={styles.input}
             data-console-input

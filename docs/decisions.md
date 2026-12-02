@@ -11,7 +11,7 @@ When a choice changes, add a dated note to its entry. Keep the old reasons, so t
 
 The site has four static pages and no shared state. What it does have is a lot of animation by hand: it measures
 heights, starts each stroke when the last one ends, scrolls every frame and types text on timers. A UI framework helps
-with none of that, so behaviour stays in plain `mount-*` modules, and the four conventions in
+with none of that, so behaviour stays in plain `mount-*` modules, and the conventions in
 [architecture.md](architecture.md) do a framework's job.
 
 ### Templates are TSX, rendered by Preact (2026-10)
@@ -221,6 +221,11 @@ for now. The commit row lights the graph's node through a class that it passes t
 keep `.root` in the selector, so they win whatever the order of the two files. On the row element, the two modules set
 different properties. The flag that lets CSS hide what script animates in is now the `data-js` attribute, because a CSS
 Module would rename a `js-enabled` class, and an attribute selector needs no `:global()`.
+
+(2026-12) The shared terminal classes became components in `components/terminal-parts/`. The terminal's selection colour
+became a token, and the console and Home each repeat a four-line `::selection` rule. An exported class lets one module's
+CSS style another module's markup, so someone who reads that markup cannot see what styles it. So a class stays inside
+its top-level module. The repeated rule is the cost, and the token keeps the colour in one place.
 
 Rejected:
 

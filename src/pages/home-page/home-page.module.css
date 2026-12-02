@@ -61,6 +61,11 @@
   line-height: 1.62;
 }
 
+.panelBody::selection,
+.panelBody ::selection {
+  background: var(--terminal-selection);
+}
+
 .transcript {
   grid-area: 1 / 1;
 }

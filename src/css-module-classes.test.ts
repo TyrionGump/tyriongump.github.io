@@ -2,12 +2,19 @@ import { describe, expect, it } from "vitest";
 
 // A CSS Module gives back an object of class names, and a missing name is just `undefined`, so the element is unstyled
 // and nothing fails. This test compares each module's classes with the `styles.x` uses in the files that import it.
-// It checks every branch of the markup, rendered or not, and it also finds dead CSS: a class that nothing uses.
+// It checks every branch of the markup, rendered or not. It also finds dead CSS: a class or a local keyframe that
+// nothing uses.
 
 const cssModules = import.meta.glob("./**/*.module.css", { import: "default", eager: true }) as Record<
   string,
   Readonly<Record<string, string>>
 >;
+// Vite also exports each local @keyframes name, so the test needs the CSS text to tell keyframes from classes.
+const cssModuleTexts = import.meta.glob("./**/*.module.css", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
 const sources = import.meta.glob(["./**/*.{ts,tsx}", "!./**/*.test.{ts,tsx}"], {
   query: "?raw",
   import: "default",
@@ -54,12 +61,22 @@ describe("CSS Modules", () => {
     expect(problems).toEqual([]);
   });
 
-  it("have no unused class", () => {
-    const problems = Object.entries(cssModules).flatMap(([cssModule, classes]) =>
-      Object.keys(classes)
-        .filter((name) => !usedClasses.get(cssModule)?.has(name))
-        .map((name) => `${cssModule} defines .${name}, but no file that imports it uses styles.${name}`),
-    );
+  it("have no unused class or keyframe", () => {
+    const problems = Object.entries(cssModules).flatMap(([cssModule, exportedNames]) => {
+      const css = cssModuleTexts[cssModule] ?? "";
+      const keyframes = keyframesIn(css);
+      const animations = animationValuesIn(css);
+      return Object.keys(exportedNames).flatMap((name) => {
+        if (keyframes.has(name) && !isClassIn(css, name)) {
+          return animations.some((value) => usesName(value, name))
+            ? []
+            : [`${cssModule} defines @keyframes ${name}, but no animation in it uses ${name}`];
+        }
+        return usedClasses.get(cssModule)?.has(name)
+          ? []
+          : [`${cssModule} defines .${name}, but no file that imports it uses styles.${name}`];
+      });
+    });
     expect(problems).toEqual([]);
   });
 });
@@ -88,6 +105,23 @@ function moduleImportsIn(file: string, rawSource: string): ModuleImport[] {
       otherMentions: mentions - 1 - uses.length,
     };
   });
+}
+
+function keyframesIn(css: string): Set<string> {
+  return new Set([...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((match) => match[1] ?? ""));
+}
+
+function animationValuesIn(css: string): string[] {
+  return [...css.matchAll(/animation(?:-name)?\s*:([^;}]*)/g)].map((match) => match[1] ?? "");
+}
+
+function isClassIn(css: string, name: string): boolean {
+  return new RegExp(`\\.${name}(?![\\w-])`).test(css);
+}
+
+/** True when `value` names `name` on its own, not inside a longer name or inside `global(…)`. */
+function usesName(value: string, name: string): boolean {
+  return new RegExp(`(?<![\\w(-])${name}(?![\\w-])`).test(value);
 }
 
 /** Turns "./x.module.css" in "./pages/a/a.tsx" into "./pages/a/x.module.css", the key that `import.meta.glob` uses. */
