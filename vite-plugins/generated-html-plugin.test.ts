@@ -3,6 +3,10 @@ import { createServer, type ViteDevServer } from "vite";
 
 import { generatedHtmlPlugin } from "./generated-html-plugin";
 
+// With the host "localhost", Vite's listen() sometimes took 5 seconds while other servers started on the machine, and
+// the test timed out. An IP address skips the step that waited.
+const TEST_SERVER = { host: "127.0.0.1" };
+
 describe("generatedHtmlPlugin's options", () => {
   it("accepts paths relative to the project root", () => {
     const options = { prerenderEntry: "src/entry-prerender.tsx", browserEntry: "src/entry-browser.ts" };
@@ -23,7 +27,7 @@ describe("generatedHtmlPlugin's dev server", () => {
   let origin = "";
 
   beforeAll(async () => {
-    server = await createServer({ logLevel: "silent", server: { port: 0, strictPort: false } });
+    server = await createServer({ logLevel: "silent", server: TEST_SERVER });
     await server.listen();
     origin = server.resolvedUrls?.local[0]?.replace(/\/$/, "") ?? "";
   });
@@ -90,7 +94,7 @@ describe("generatedHtmlPlugin's checks on the pages", () => {
       configFile: false,
       root: fixtures,
       logLevel: "silent",
-      server: { port: 0, strictPort: false },
+      server: TEST_SERVER,
       plugins: generatedHtmlPlugin({ prerenderEntry, browserEntry: "browser.ts" }),
     });
     try {
