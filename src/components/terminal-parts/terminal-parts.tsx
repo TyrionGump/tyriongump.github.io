@@ -2,8 +2,13 @@ import type { JSX } from "preact";
 
 import styles from "./terminal-parts.module.css";
 
+/** The glyph before a command. It only decorates the line, so screen readers skip it. */
 export function PromptGlyph({ glyph = "❯" }: { glyph?: "❯" | "?" }) {
-  return <span class={styles.promptGlyph}>{glyph}</span>;
+  return (
+    <span class={styles.promptGlyph} aria-hidden="true">
+      {glyph}
+    </span>
+  );
 }
 
 /** The block cursor at the end of a command that is being typed. */
@@ -18,7 +23,9 @@ export function Caret() {
 export function GutterPromptLine({ children }: { children: JSX.Element }) {
   return (
     <div class={styles.gutterLine}>
-      <span class={`${styles.promptGlyph} ${styles.gutterGlyph}`}>❯</span>
+      <span class={styles.gutterGlyph}>
+        <PromptGlyph />
+      </span>
       {children}
     </div>
   );
