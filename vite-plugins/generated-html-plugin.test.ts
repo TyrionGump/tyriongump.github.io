@@ -69,8 +69,8 @@ describe("generatedHtmlPlugin's dev server", () => {
 
   it("gives the markup the same CSS Module classes as the stylesheet that the page links", async () => {
     const page = await (await fetch(`${origin}/`)).text();
-    const optionClass = /<a class="([^"]+)" href="[^"]*" data-home-menu-option/.exec(page)?.[1];
-    const stylesheet = /<link rel="stylesheet" href="([^"]+\/home-navigation-menu\.module\.css)"/.exec(page)?.[1];
+    const optionClass = /<a class="([^"]+)" href="[^"]*" data-home-terminal-menu-option/.exec(page)?.[1];
+    const stylesheet = /<link rel="stylesheet" href="([^"]+\/navigation-menu\.module\.css)"/.exec(page)?.[1];
     expect(optionClass).toBeDefined();
     expect(stylesheet).toBeDefined();
 

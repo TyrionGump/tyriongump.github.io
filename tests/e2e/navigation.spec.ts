@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { navigationLink } from "./site-helpers";
+import { freezeHomeTypingPause, siteNavigationLink } from "./site-helpers";
 
 const expectOnHome = (page: Page) => expect(page.locator("[data-home-terminal-panel]")).toBeVisible();
 const expectOnWork = (page: Page) => expect(page.locator("[data-work-graph]")).toBeVisible();
@@ -11,19 +11,19 @@ test("the navigation links reach every page", async ({ page }) => {
   await page.goto("/");
   await expectOnHome(page);
 
-  await navigationLink(page, "Work").click();
+  await siteNavigationLink(page, "Work").click();
   await expectOnWork(page);
 
-  await navigationLink(page, "Personal").click();
+  await siteNavigationLink(page, "Personal").click();
   await expectOnPersonal(page);
 
-  await navigationLink(page, "andrew").click();
+  await siteNavigationLink(page, "andrew").click();
   await expectOnHome(page);
 });
 
 test("each footer hands off to the next page", async ({ page }) => {
   await page.goto("/");
-  await navigationLink(page, "Work").click();
+  await siteNavigationLink(page, "Work").click();
 
   await page.getByRole("link", { name: "Personal →" }).click();
   await expectOnPersonal(page);
@@ -39,7 +39,7 @@ test("the pages are readable without JavaScript", async ({ browser }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Hi, I'm Andrew." })).toBeVisible();
 
-  await navigationLink(page, "Work").click();
+  await page.locator("[data-home-terminal-menu]").getByRole("link", { name: /work/ }).click();
   await expect(page.getByText("Moves money between banks without ever losing a cent.")).toBeVisible();
   // Without JavaScript, the prerendered HTML shows every commit expanded.
   await expect(page.getByText("Two banks, one transfer").first()).toBeVisible();
@@ -68,11 +68,11 @@ test("the skip link moves focus past the navigation", async ({ page }) => {
 test.describe("with motion", () => {
   test.use({ reducedMotion: "no-preference" });
 
-  test("Home never becomes scrollable while its intro plays", async ({ page }) => {
+  test("Home never becomes scrollable during terminal playback", async ({ page }) => {
+    await freezeHomeTypingPause(page);
     await recordLargestOverflow(page);
     await page.goto("/");
-    // The intro reveals the animated menu, the last one on the page, as its final step.
-    await expect(page.locator("[data-home-terminal-menu]").last()).toHaveAttribute("data-revealed", {
+    await expect(page.locator("[data-home-terminal-menu]")).toHaveAttribute("data-revealed", {
       timeout: 10_000,
     });
     await waitForNextFrame(page);

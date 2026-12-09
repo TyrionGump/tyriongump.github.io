@@ -2,9 +2,20 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 
-/** A link in the navigation bar, such as "Work". */
-export const navigationLink = (page: Page, name: string): Locator =>
+/** A link in the primary site navigation, such as "Work". */
+export const siteNavigationLink = (page: Page, name: string): Locator =>
   page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name, exact: true });
+
+/** Hold Home's opening pause at its first frame so playback can start regardless of bundle load time. */
+export async function freezeHomeTypingPause(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(
+      "[data-js] [data-home-terminal-transcript][data-pause-before-typing] { animation-play-state: paused; }",
+    );
+    document.adoptedStyleSheets.push(sheet);
+  });
+}
 
 export const consoleInput = (page: Page): Locator => page.getByRole("textbox", { name: "Console command" });
 
@@ -19,7 +30,7 @@ export async function openConsole(page: Page): Promise<Locator> {
 }
 
 /** Types a command into the open console and presses Enter. */
-export async function runCommand(page: Page, command: string): Promise<void> {
+export async function runConsoleCommand(page: Page, command: string): Promise<void> {
   const input = consoleInput(page);
   await input.fill(command);
   await input.press("Enter");

@@ -20,8 +20,8 @@ says why it is that way. Read both before you change the structure or undo a dec
   The files directly in `src/` form one more, and `vite-plugins/` is one outside `src/`.
 - Use a `#` name from `package.json` `"imports"` to reach another top-level module. A relative import stays inside its
   own top-level module, so smaller modules may use `../` to share their parent's files.
-- `lib/` uses no `#` name from the site, `content/` uses no `#` names, and no page or component uses a page or a
-  `mount-*` file. `src/module-boundaries.test.ts` checks these rules.
+- `lib/` uses no `#` name from the site, and `content/` uses no `#` names. Pages and components cannot use a `#` import
+  for a page or a `mount-*` file. `src/module-boundaries.test.ts` checks these rules.
 - A parent uses only the main file and `mount-*` files of its smaller modules. No check covers this, so keep to it in
   review.
 - Put each file in the deepest folder that holds everything that uses it.
@@ -30,7 +30,8 @@ says why it is that way. Read both before you change the structure or undo a dec
 
 ## Conventions
 
-- Components are pure. `mount-*` files touch the DOM.
+- Keep components pure. Start browser behaviour in `mount-*` files, which can use private helpers for DOM work. An
+  inline script sets the document's `data-js` marker during HTML parsing.
 - Script finds elements only through `data-*` attributes, never by class.
 - Every timer and listener goes through a `CleanupScope`.
 - `src/styles/index.css` lists every shared stylesheet, in cascade order.

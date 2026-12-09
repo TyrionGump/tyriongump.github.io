@@ -1,4 +1,4 @@
-.promptGlyph {
+.promptSymbol {
   color: var(--palette-status);
 }
 
@@ -17,7 +17,7 @@
   grid-template-columns: var(--terminal-prompt-gutter) 1fr;
 }
 
-.gutterGlyph {
+.gutterSymbol {
   padding-left: 7px;
 }
 

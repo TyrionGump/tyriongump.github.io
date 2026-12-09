@@ -1,6 +1,6 @@
 import { routeHref, routeNames, type RouteName } from "#content/page-metadata";
-import { PromptGlyph } from "#components/terminal-parts/terminal-parts";
-import styles from "./home-navigation-menu.module.css";
+import { PromptSymbol } from "#components/terminal-parts/terminal-parts";
+import styles from "./navigation-menu.module.css";
 
 // Every page except Home needs a description, so `pnpm check` fails if a new page has none.
 const menuDescriptions: Readonly<Record<Exclude<RouteName, "home">, string>> = {
@@ -8,27 +8,24 @@ const menuDescriptions: Readonly<Record<Exclude<RouteName, "home">, string>> = {
   personal: "notes, experiments, a live shell",
 };
 
-type MenuRoute = keyof typeof menuDescriptions;
+const menuRoutes = routeNames.filter((route) => route !== "home");
 
-const menuRoutes = routeNames.filter((route): route is MenuRoute => route in menuDescriptions);
-
-/** `startsHidden` keeps the menu transparent until script sets `data-revealed` on it. */
-export function HomeNavigationMenu({ startsHidden = false }: { startsHidden?: boolean }) {
+export function NavigationMenu() {
   return (
-    <div class={startsHidden ? styles.startsHidden : undefined} data-home-terminal-menu>
-      <div class={styles.question}>
+    <div class={styles.root} data-home-terminal-menu>
+      <div class={styles.questionRow}>
         <span>
           <span class={styles.connector} aria-hidden="true">
             └
           </span>{" "}
-          <PromptGlyph glyph="?" /> <span class={styles.questionText}>where to next</span>
+          <PromptSymbol symbol="?" /> where to next
         </span>
-        <span class={styles.hint}>↑↓ · enter</span>
+        <span class={styles.keyboardHint}>↑↓ · enter</span>
       </div>
       <ul class={styles.options}>
         {menuRoutes.map((route) => (
           <li>
-            <a class={styles.option} href={routeHref(route)} data-home-menu-option={route}>
+            <a class={styles.option} href={routeHref(route)} data-home-terminal-menu-option={route}>
               <span class={styles.marker} aria-hidden="true"></span>
               <span class={styles.label}>{route}</span>
               <span class={styles.description}>{menuDescriptions[route]}</span>

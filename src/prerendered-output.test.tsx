@@ -18,7 +18,7 @@ const everything = [home, work, personal, navigation].join("\n");
 const codeLines = [...work.matchAll(/data-source-line="true">([\s\S]*?)<\/div>/g)].map((match) => match[1]);
 
 describe("Home", () => {
-  it("ships the finished session, not an empty panel", () => {
+  it("renders the whoami command and its introduction in the Home HTML", () => {
     expect(home).toContain("whoami");
     expect(home).toContain("Hi, I'm Andrew.");
     expect(home).toContain("the API in the middle, and the screen you actually use.");

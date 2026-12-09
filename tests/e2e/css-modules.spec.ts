@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { openConsole, runCommand } from "./site-helpers";
+import { openConsole, runConsoleCommand } from "./site-helpers";
 
 // Vite's default name for a CSS Module class: "_", the class name, "_", a hash of the file, "_", the line number.
 const CSS_MODULE_CLASS = /^_[\w-]+_[0-9a-z]+_\d+$/;
@@ -17,9 +17,9 @@ for (const path of ["/", "/work/", "/personal/", "/404.html"]) {
 test("every CSS Module class in the console's replies has a rule in the page's CSS", async ({ page }) => {
   await page.goto("/personal/");
   await openConsole(page);
-  await runCommand(page, "help");
-  await runCommand(page, "whoami");
-  await runCommand(page, "nope");
+  await runConsoleCommand(page, "help");
+  await runConsoleCommand(page, "whoami");
+  await runConsoleCommand(page, "nope");
   await expectEveryModuleClassToHaveARule(page);
 });
 

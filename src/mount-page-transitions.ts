@@ -31,8 +31,7 @@ export function mountPageTransitions(hooks: PageTransitionHooks): void {
       // entry-browser.ts reads data-page-id to start the new page's behaviour.
       new SwupHeadPlugin({ persistAssets: true, attributes: ["lang", "data-page-id"] }),
       // Announces the new page to screen readers and resets the focus, as a page load would.
-      // When Home plays its intro, its prerendered h1 is in a hidden copy that only sizes the panel. This selector
-      // skips that h1, and the animated copy has none yet, so the plugin falls back to the page title.
+      // While the Home greeting is still hidden, announce the page title.
       new SwupA11yPlugin({ headingSelector: "main h1:not([inert] *)" }),
       // Smooth scrolling would fight Work's scroll anchoring.
       new SwupScrollPlugin({
@@ -53,7 +52,7 @@ export function mountPageTransitions(hooks: PageTransitionHooks): void {
   // page:view, not content:replace: by page:view, the <head>, data-page-id and scroll position are updated.
   // The a11y plugin moves focus and announces the page after this hook.
   swup.hooks.on("page:view", hooks.afterEnter);
-  // The console's page commands and the Home menu change the page from script, with no link click.
+  // Console route commands and the Home terminal menu's Enter shortcut navigate without a link click.
   // This makes them use swup too.
   setNavigator((url) => void swup.navigate(url));
 }

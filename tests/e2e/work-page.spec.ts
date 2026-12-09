@@ -1,6 +1,6 @@
 import { expect, test, type JSHandle, type Locator, type Page } from "@playwright/test";
 
-import { accentColour, navigationLink } from "./site-helpers";
+import { accentColour, siteNavigationLink } from "./site-helpers";
 
 const commitToggle = (page: Page, projectId: string) =>
   page.locator(`[data-commit="${projectId}"]`).getByRole("button", { name: /file/ });
@@ -122,7 +122,7 @@ test.describe("with motion", () => {
     // The page clicks by itself, because on a busy machine a click from the test can arrive after the draw ends.
     // The watch starts before the page change, so it cannot miss the moment.
     const rootTrunkAtClick = page.evaluate(clickLedgerWhenItsTextAppears);
-    await navigationLink(page, "Work").click();
+    await siteNavigationLink(page, "Work").click();
     const { before, after } = await rootTrunkAtClick;
 
     // The root row draws last, so its trunk is full only when the draw has ended.
@@ -138,7 +138,7 @@ test.describe("with motion", () => {
     await goToWork(page);
     await expect(page.locator('[data-commit="ledger"] [data-graph-text]')).toHaveCSS("opacity", "1");
 
-    await navigationLink(page, "Personal").click();
+    await siteNavigationLink(page, "Personal").click();
     await page.waitForURL("**/personal/");
     // Give a draw step that was not stopped time to run and throw.
     await page.waitForTimeout(500);
@@ -190,7 +190,7 @@ test.describe("with motion", () => {
 // Arrive through a link, as most visitors do, so Work starts after an in-place page change.
 async function goToWork(page: Page): Promise<void> {
   await page.goto("/");
-  await navigationLink(page, "Work").click();
+  await siteNavigationLink(page, "Work").click();
   await expect(page.locator("[data-work-graph]")).toBeVisible();
 }
 

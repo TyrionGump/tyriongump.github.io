@@ -35,7 +35,8 @@ const FORBIDDEN_HASH_NAMES = [
   {
     importers: /^src\/(components|pages)\//,
     names: /\/mount-/,
-    reason: "only the files directly in src/ import a mount-* file. Call its mount function from entry-browser.ts",
+    reason:
+      "pages and components cannot use a # import for a mount-* file. Mount the shared component from entry-browser.ts",
   },
   {
     importers: /^vite-plugins\//,

@@ -15,8 +15,8 @@ export interface TypeTextOptions {
 }
 
 /**
- * Types `text` into the element one character at a time. If the scope is disposed first, the promise never
- * resolves, so the code that awaits it stops there.
+ * Disposing the scope during a typing delay cancels the timer for the next character.
+ * The returned promise stays pending, so a caller waiting for typing to finish never starts its next step.
  */
 export async function typeTextIntoElement(element: HTMLElement, text: string, options: TypeTextOptions): Promise<void> {
   if (prefersReducedMotion()) {

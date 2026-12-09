@@ -1,0 +1,18 @@
+.root {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5ch;
+}
+
+/* Keep the first ❯ visible during the pause before typing. */
+.root[data-home-terminal-command-line="intro"] > :first-child {
+  visibility: visible;
+}
+
+.root[data-home-terminal-command-line="follow-up"] {
+  padding-top: 22px;
+}
+
+.root[data-revealed] {
+  animation: global(fade-in) 0.18s ease both;
+}

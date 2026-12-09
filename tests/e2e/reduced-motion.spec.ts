@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { openConsole, runCommand } from "./site-helpers";
+import { openConsole, runConsoleCommand } from "./site-helpers";
 
 // The config already sets this, but every test here depends on it.
 test.use({ reducedMotion: "reduce" });
@@ -99,7 +99,7 @@ async function watchForMovement(page: Page): Promise<Set<string>> {
 
 async function runInConsoleAndClose(page: Page, command: string): Promise<void> {
   await openConsole(page);
-  await runCommand(page, command);
+  await runConsoleCommand(page, command);
   await page.waitForTimeout(WATCH_MS);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(WATCH_MS);

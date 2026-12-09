@@ -1,0 +1,76 @@
+.panel {
+  width: 100%;
+  max-width: 600px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--palette-accent) 20%, transparent);
+  background: var(--palette-panel);
+  box-shadow: var(--shadow-panel);
+  animation: global(rise-in) 0.9s var(--easing-movement) 0.1s both;
+  transition:
+    border-color 0.5s ease,
+    box-shadow 0.5s ease;
+}
+
+.panel[data-dimmed] {
+  border-color: color-mix(in srgb, var(--palette-accent) 8%, transparent);
+  box-shadow: var(--shadow-panel-dimmed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+
+.titleBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding-inline: 15px;
+  background: #0f1312;
+  border-bottom: 1px solid var(--rule-hairline);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-detail);
+}
+
+.titleSeparator {
+  color: var(--text-faintest);
+  padding-inline: 8px;
+}
+
+.transcript {
+  display: grid;
+  padding: 26px 26px 30px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.62;
+}
+
+/* Show only the first ❯ in the transcript while waiting for the typing script.
+   If the pause ends before the script starts, show the full transcript. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-js] .transcript[data-pause-before-typing] {
+    animation: pauseBeforeTyping 420ms;
+  }
+}
+
+@keyframes pauseBeforeTyping {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+
+.transcript::selection,
+.transcript ::selection {
+  background: var(--terminal-selection);
+}
+
+/* The typing script marks upcoming rows as inert until it reveals them.
+   Keep their space so the terminal stays the same height as each row appears. */
+.transcript > [inert] {
+  visibility: hidden;
+}

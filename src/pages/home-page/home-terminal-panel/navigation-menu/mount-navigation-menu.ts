@@ -5,31 +5,28 @@ import { navigateTo } from "#lib/navigate-to";
 const INTERACTIVE_ELEMENTS =
   'a[href], button, input, select, textarea, [contenteditable]:not([contenteditable="false"])';
 
-export function mountHomeNavigationMenu(menu: HTMLElement, scope: CleanupScope): void {
-  const options = findAllElements<HTMLAnchorElement>(menu, "[data-home-menu-option]");
+export function mountNavigationMenu(menu: HTMLElement, scope: CleanupScope): void {
+  const options = findAllElements<HTMLAnchorElement>(menu, "[data-home-terminal-menu-option]");
   if (options.length === 0) return;
 
   let selectedIndex = 0;
-
-  const paintSelection = (): void => {
-    options.forEach((option, index) => {
-      option.toggleAttribute("data-selected", index === selectedIndex);
+  const selectOption = (index: number): void => {
+    selectedIndex = index;
+    options.forEach((option, optionIndex) => {
+      option.toggleAttribute("data-selected", optionIndex === selectedIndex);
     });
   };
 
+  const initialOption =
+    options.find((option) => option === document.activeElement) ?? options.find((option) => option.matches(":hover"));
+  selectOption(initialOption ? options.indexOf(initialOption) : 0);
+
   options.forEach((option, index) => {
     scope.addEventListener(option, "mouseenter", () => {
-      selectedIndex = index;
-      paintSelection();
+      if (!menu.contains(document.activeElement)) selectOption(index);
     });
-    // Keep the highlight on the focused option when the visitor tabs through.
-    scope.addEventListener(option, "focus", () => {
-      selectedIndex = index;
-      paintSelection();
-    });
+    scope.addEventListener(option, "focus", () => selectOption(index));
   });
-
-  paintSelection();
 
   const isKeyForAnotherControl = (event: KeyboardEvent): boolean => {
     if (!(event.target instanceof Element)) return false;
@@ -42,19 +39,26 @@ export function mountHomeNavigationMenu(menu: HTMLElement, scope: CleanupScope):
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (isKeyForAnotherControl(event)) return;
 
+    const focusInMenu = menu.contains(document.activeElement);
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : options.length - 1;
-      selectedIndex = (selectedIndex + step) % options.length;
-      paintSelection();
+      const nextIndex = (selectedIndex + step) % options.length;
+      if (focusInMenu) options[nextIndex]?.focus();
+      else selectOption(nextIndex);
       return;
     }
 
-    if (event.key === "Enter") {
+    if (event.key === "Enter" && !focusInMenu) {
       const selected = options[selectedIndex];
       if (!selected) return;
       event.preventDefault();
       navigateTo(selected.href);
     }
+  });
+  menu.setAttribute("data-shortcuts-enabled", "");
+  scope.onDispose(() => {
+    menu.removeAttribute("data-shortcuts-enabled");
+    for (const option of options) option.removeAttribute("data-selected");
   });
 }

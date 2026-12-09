@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { accentColour, consoleOutput, expectToStayOn, openConsole, runCommand } from "./site-helpers";
+import { accentColour, consoleOutput, expectToStayOn, openConsole, runConsoleCommand } from "./site-helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/personal/");
@@ -8,20 +8,20 @@ test.beforeEach(async ({ page }) => {
 
 test("the backtick key opens the console, and `help` lists the commands", async ({ page }) => {
   await openConsole(page);
-  await runCommand(page, "help");
+  await runConsoleCommand(page, "help");
 
   await expect(consoleOutput(page)).toContainText("clear");
 });
 
 test("`clear` empties the output and `exit` closes the console", async ({ page }) => {
   const input = await openConsole(page);
-  await runCommand(page, "whoami");
+  await runConsoleCommand(page, "whoami");
   await expect(consoleOutput(page)).toContainText("software engineer");
 
-  await runCommand(page, "clear");
+  await runConsoleCommand(page, "clear");
   await expect(consoleOutput(page)).toBeEmpty();
 
-  await runCommand(page, "exit");
+  await runConsoleCommand(page, "exit");
   await expect(input).toBeHidden();
 });
 
@@ -36,7 +36,7 @@ test("the buttons that open the console turn accent-coloured while it is open", 
   await expect(textButton).toHaveAttribute("aria-expanded", "true");
   await expect(textButton).toHaveCSS("color", accent);
 
-  await runCommand(page, "exit");
+  await runConsoleCommand(page, "exit");
   await expect(navigationButton).toHaveAttribute("aria-expanded", "false");
   await expect(navigationButton).not.toHaveCSS("color", accent);
   await expect(textButton).toHaveAttribute("aria-expanded", "false");
@@ -45,16 +45,16 @@ test("the buttons that open the console turn accent-coloured while it is open", 
 
 test("a route command goes to that page and closes the console", async ({ page }) => {
   const input = await openConsole(page);
-  await runCommand(page, "work");
+  await runConsoleCommand(page, "work");
 
   await expect(page.locator("[data-work-graph]")).toBeVisible();
   await expect(input).toBeHidden();
 });
 
-test("the transcript is still there after a route command", async ({ page }) => {
+test("the console transcript survives a route command", async ({ page }) => {
   await openConsole(page);
-  await runCommand(page, "whoami");
-  await runCommand(page, "work");
+  await runConsoleCommand(page, "whoami");
+  await runConsoleCommand(page, "work");
   await page.waitForURL("**/work/");
 
   await openConsole(page);
@@ -62,10 +62,10 @@ test("the transcript is still there after a route command", async ({ page }) => 
 });
 
 // A page load starts a new console. It shows the earlier commands again from the tab's session storage.
-test("after a page load, the transcript comes back without running its commands again", async ({ page }) => {
+test("after a page load, the console restores its transcript without running its commands again", async ({ page }) => {
   await openConsole(page);
-  await runCommand(page, "whoami");
-  await runCommand(page, "work");
+  await runConsoleCommand(page, "whoami");
+  await runConsoleCommand(page, "work");
   await page.waitForURL("**/work/");
 
   await page.goto("/personal/");

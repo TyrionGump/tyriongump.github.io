@@ -1,18 +1,18 @@
-.startsHidden {
+.root[inert] {
   opacity: 0;
+}
+
+.root[data-revealed] {
   transition: opacity 0.28s ease;
 }
 
-.startsHidden[data-revealed] {
-  opacity: 1;
-}
-
-.question {
+.questionRow {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 20px;
   padding-bottom: 7px;
+  color: #c4cbc5;
 }
 
 .connector {
@@ -20,14 +20,14 @@
   padding-right: 9px;
 }
 
-.questionText {
-  color: #c4cbc5;
-}
-
-.hint {
+.keyboardHint {
   color: #6b756f;
   font-size: 11px;
   white-space: nowrap;
+}
+
+.root:not([data-shortcuts-enabled]) .keyboardHint {
+  visibility: hidden;
 }
 
 .options {
@@ -46,8 +46,14 @@
   transition: background 0.16s ease;
 }
 
-.option[data-selected] {
+.option[data-selected],
+.root:not([data-shortcuts-enabled]) .option:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--palette-accent) 10%, transparent);
+}
+
+/* Cancels the global white link hover; the selection highlight already marks the option. */
+.option:hover {
+  color: inherit;
 }
 
 .marker {
@@ -89,9 +95,4 @@
 
 .option[data-selected] .description {
   color: #a7afa8;
-}
-
-/* Cancels the global white link hover; the selection highlight already marks the option. */
-.option:hover {
-  color: inherit;
 }

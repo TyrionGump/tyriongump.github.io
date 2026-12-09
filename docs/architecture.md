@@ -24,8 +24,8 @@ dist/404.html              served by GitHub Pages for any unknown path
 ```
 
 [`src/content/page-metadata.ts`](../src/content/page-metadata.ts) is the list of pages. A page's URL follows from its
-id: `work` is at `/work/`, and Home is at `/`. The navigation, the Home menu, the console's commands, each page's
-`<title>` and the HTML files all come from this list.
+id: `work` is at `/work/`, and Home is at `/`. The site navigation, the Home terminal menu, the console's route
+commands, each page's `<title>` and the HTML files all come from this list.
 
 How the HTML reaches Vite: [`vite-plugins/generated-html-plugin.ts`](../vite-plugins/generated-html-plugin.ts) runs
 `prerenderPages()` through Vite's own pipeline, so page markup can import CSS Modules. In the build, it first builds the
@@ -43,16 +43,18 @@ src/
   entry-browser.ts            browser: starts the shared behaviour, then the current page's
   mount-page-transitions.ts   browser: the page changes in place, with swup
   lib/          general helpers: DOM, CleanupScope, session store, motion. Knows nothing about this site.
-  content/      text and data that more than one file uses
+  content/      text and data shared across the site
   components/   UI that every page shares: site layout, navigation, footer, console, scroll ring, terminal parts
   pages/        one folder per page: home-page/, work-page/, personal-page/, not-found-page/
   styles/       tokens, reset, fonts, keyframes, site columns, and index.css, the list of all stylesheets
-vite-plugins/   the Vite plugin that serves and builds the generated HTML
+vite-plugins/   Vite plugin for generated HTML
 tests/e2e/      browser tests, run against the production build
 ```
 
-**To change the text,** look in the page's own `.tsx` file first. Text that more than one file uses is in
-`src/content/`:
+**To change a page's text,** start in its folder. For Home, edit the greeting in
+[`intro-output.tsx`](../src/pages/home-page/home-terminal-panel/intro-output/intro-output.tsx) and the shell commands in
+[`home-terminal-panel.tsx`](../src/pages/home-page/home-terminal-panel/home-terminal-panel.tsx). The following files in
+`src/content/` hold shared text and data.
 
 | File                       | Holds                                                 |
 | -------------------------- | ----------------------------------------------------- |
@@ -68,10 +70,11 @@ After an edit to a file that only the pages use, such as a page's markup, the de
 
 Preact renders the HTML, but no UI framework runs the pages. These rules do that job.
 
-**1. Components are pure, `mount-*` files touch the DOM.** `work-page.tsx` is a component: data in, markup out, with no
-DOM and no state. `mount-work-page.ts` adds behaviour to markup that already exists. The unit tests and the build render
-every component in Node, so a DOM call in a component fails. A few components also render in the browser, through
-`appendElement` in [`lib/dom-rendering.ts`](../src/lib/dom-rendering.ts): the Home intro and the console replies.
+**1. Components are pure. Browser behaviour starts in `mount-*` files.** `work-page.tsx` renders markup from data.
+`mount-work-page.ts` adds behaviour to markup that already exists. Mount functions can use private helpers for DOM work.
+The unit tests and the build render every component in Node, so a DOM call in a component fails. A few components also
+render in the browser, through `appendElement` in [`lib/dom-rendering.ts`](../src/lib/dom-rendering.ts): the blinking
+carets in the Home terminal and the console replies.
 
 **2. A `CleanupScope` owns every timer and listener.** A [`CleanupScope`](../src/lib/cleanup-scope.ts) holds what a
 piece of behaviour starts: timers, listeners and observers. `dispose()` stops all of them. `scope.delay()` never
@@ -79,8 +82,8 @@ resolves on a disposed scope, so an `async` sequence stops at its next `await`, 
 
 **3. Classes are for CSS, `data-*` attributes are for script.** Script finds elements only through `data-*` attributes,
 so a class can change for styling without breaking behaviour. State that script sets, such as a selected menu option, is
-a `data-*` attribute too, such as `data-selected`, and CSS styles it with `[data-selected]`. `<html data-js>` marks that
-script runs, so CSS can hide what script animates in.
+a `data-*` attribute too, such as `data-selected`, and CSS styles it with `[data-selected]`. An inline script sets
+`data-js` on `<html>` during parsing so CSS can hide what the browser bundle will animate.
 
 **4. `src/styles/index.css` lists every shared stylesheet, in cascade order.** To see which rule wins, read down one
 list. CSS Modules load after this list, in the order of their paths. Their class names are unique, so their order rarely
@@ -96,10 +99,10 @@ in it, so write a shared keyframe name as `global(fade-in)`. [`keyframes.test.ts
 checks this. A keyframe that only one module uses belongs in its CSS Module, as the caret's blink does.
 
 **6. Share markup through a component, and a value through a token.** A class stays inside its top-level module. The
-terminal's prompt glyph and caret are components in `components/terminal-parts/`, and the terminal's selection colour is
-the `--terminal-selection` token, which the console and Home each use in their own rule. Inside one top-level module, a
-class may pass between its smaller modules: `CommitRow` passes its class to the graph's node, because both are in
-`work-page/`. The only classes that every module shares are the layout classes in `styles/`, such as `site-column`,
+terminal's `PromptSymbol` and `Caret` are components in `components/terminal-parts/`, and the terminal's selection
+colour is the `--terminal-selection` token, which the console and Home each use in their own rule. Inside one top-level
+module, a class may pass between its smaller modules: `CommitRow` passes its class to the graph's node, because both are
+in `work-page/`. The only classes that every module shares are the layout classes in `styles/`, such as `site-column`,
 which can wrap any markup.
 
 ## Modules and imports
@@ -124,26 +127,33 @@ in `src/` form one more, and `vite-plugins/` is one outside `src/`.
 A module can hold smaller modules in its own folders. A smaller module's main file and `mount-*` files are public only
 inside its parent: the parent and the other smaller modules there can use them, and the rest of the site cannot.
 
-For example, the Home menu is a smaller module inside `home-page/`. Its files are public at different levels:
+For example, the Home page contains the terminal panel, and the panel contains the navigation menu.
 
 ```text
-src/                                     the site
-  pages/                                 only groups the page modules
-    home-page/                           a top-level module
-      home-page.tsx                      public to the site
-      mount-home-page.ts                 public to the site
-      home-intro-sequence.tsx            private to home-page/
-      home-navigation-menu/              a smaller module
-        home-navigation-menu.tsx         public inside home-page/
-        mount-home-navigation-menu.ts    public inside home-page/
-        home-navigation-menu.module.css  private to home-navigation-menu/
+home-page/
+  home-page.tsx                          public to the site
+  home-page.module.css                   private to home-page/
+  mount-home-page.ts                     public to the site
+  home-terminal-panel/
+    home-terminal-panel.tsx              public inside home-page/
+    home-terminal-panel.module.css       private to home-terminal-panel/
+    mount-home-terminal-panel.ts         public inside home-page/
+    transcript-playback.tsx              private to home-terminal-panel/
+    command-line/
+      command-line.tsx                   public inside home-terminal-panel/
+      command-line.module.css            private to command-line/
+    intro-output/
+      intro-output.tsx                   public inside home-terminal-panel/
+      intro-output.module.css            private to intro-output/
+    navigation-menu/
+      navigation-menu.tsx                public inside home-terminal-panel/
+      mount-navigation-menu.ts           public inside home-terminal-panel/
+      navigation-menu.module.css         private to navigation-menu/
 ```
 
-The rest of the site reaches only the files that are public to the site: `package.json` has no `#` name for anything in
-`home-navigation-menu/`, and the boundary test rejects a relative path into `home-page/` from another top-level module.
-Inside `home-page/`, review keeps the smaller module private: `home-page.tsx` imports only
-`./home-navigation-menu/home-navigation-menu`, and `mount-home-page.ts` imports only
-`./home-navigation-menu/mount-home-navigation-menu`.
+Only the page and its mount function have `#` names in `package.json`. `HomePage` positions `HomeTerminalPanel`. Its
+browser entry point, `mountHomePage`, mounts the panel and handles cleanup when the visitor leaves. The panel starts its
+clock, dims its frame when the window loses focus or the tab becomes hidden, and coordinates transcript playback.
 
 **Where a file goes** is a judgement, so no check enforces it:
 
@@ -171,8 +181,8 @@ the files that each top-level module shows. [`module-boundaries.test.ts`](../src
 `tsc` cannot see, and the pre-commit hook runs it:
 
 - A relative import stays inside its own top-level module. Anything further needs a `#` name.
-- Some folders must not use some `#` names: `lib/` uses none from the site, `content/` and `vite-plugins/` use none at
-  all, and no page or component uses a page or a `mount-*` file.
+- `lib/` uses no `#` names from the site. `content/` and `vite-plugins/` use no `#` names. Pages and components cannot
+  use a `#` import for a page or a `mount-*` file.
 - A `#` name has no `.` or `..` parts. Without this rule, the `#lib/*` and `#content/*` wildcards could reach any file.
 
 Nothing checks which files a parent takes from its smaller modules, or that each folder under `components/` and `pages/`
@@ -208,7 +218,7 @@ in `sessionStorage` across it:
 
 - **Work:** the graph draws once in each session, and the commit that was open opens again.
 - **The console:** the command history. A new page replays it with no side effects, so no command navigates twice.
-- **Home:** nothing. Its intro plays on every visit.
+- **Home:** nothing. A fresh visit can replay the Home terminal transcript.
 
 If storage is full or blocked, nothing is kept and the pages still work.
 
@@ -217,6 +227,19 @@ If storage is full or blocked, nothing is kept and the pages still work.
 Reduced motion stops movement but keeps one-time fades. Scripts skip to the final state. In CSS, each component's file
 stops its own movement in a `prefers-reduced-motion` block, because a shared rule in an earlier file would lose to the
 component files.
+
+### Home terminal playback
+
+The Home HTML contains both commands, the greeting and the menu links. With JavaScript disabled or reduced motion
+enabled when Home opens, the finished transcript is visible immediately.
+
+With motion allowed and JavaScript enabled, CSS shows only the first `❯` for up to 420 ms. If the typing script starts
+during that pause, it adds the caret and waits out the remaining time before typing the first character of `whoami`. The
+greeting, second command and menu keep their space until playback reveals them.
+
+If the pause ends first, CSS shows the full transcript and the links work immediately. A late script enables the menu
+shortcuts without replaying the transcript or moving focus. The menu shows its arrow-key hint once the shortcuts are
+ready.
 
 ## Tests
 
@@ -247,7 +270,8 @@ everything, as CI does.
 2. Create `src/pages/<id>-page/<id>-page.tsx`, and add it to `"imports"` in `package.json`. If the page has behaviour,
    also create and add `mount-<id>-page.ts`.
 3. Add the component to `pageComponents` in `src/entry-prerender.tsx`.
-4. Add a line to `menuDescriptions` in `src/pages/home-page/home-navigation-menu/home-navigation-menu.tsx`.
+4. Add a line to `menuDescriptions` in
+   [the Home terminal menu](../src/pages/home-page/home-terminal-panel/navigation-menu/navigation-menu.tsx).
 5. If the page has behaviour, add it to `pageMounters` in `src/entry-browser.ts`.
 6. Put the page's own styles in `<id>-page.module.css` next to the page, and import it as `styles`. Add an `@import`
    line to `src/styles/index.css` only for a shared stylesheet.

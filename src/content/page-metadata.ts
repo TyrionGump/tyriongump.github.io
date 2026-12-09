@@ -1,4 +1,4 @@
-/** Every page that has a URL, in the order that the navigation, the console and the Home menu list them. */
+/** The site navigation, console route commands and Home terminal menu follow this page order. */
 export const pageMetadata = [
   {
     id: "home",
@@ -27,7 +27,7 @@ export type PageMetadata = (typeof pageMetadata)[number];
 /** The id of a page that has a URL. */
 export type RouteName = PageMetadata["id"];
 
-/** The 404 page. It has no route, so the navigation, the console and the Home menu never list it. */
+/** The 404 page. It has no route, so the site navigation, console route commands and Home terminal menu never list it. */
 export const notFoundPage = {
   id: "not-found",
   title: "Not found — Andrew",

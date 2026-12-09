@@ -1,4 +1,4 @@
-import { Caret, PromptGlyph } from "#components/terminal-parts/terminal-parts";
+import { Caret, PromptSymbol } from "#components/terminal-parts/terminal-parts";
 import styles from "./console-overlay.module.css";
 
 export function ConsoleOverlay() {
@@ -9,7 +9,7 @@ export function ConsoleOverlay() {
       <div class={styles.body} data-console-body>
         <div data-console-output role="log" aria-live="polite"></div>
         <div class={styles.prompt}>
-          <PromptGlyph />
+          <PromptSymbol />
           <span class={styles.typed} data-console-typed></span>
           <Caret />
           <input

@@ -24,8 +24,8 @@ are better in three ways:
   space between inline elements on two lines needs `{" "}`.
 - Preact escapes every value. Raw HTML goes in only through `dangerouslySetInnerHTML`.
 
-`preact-render-to-string` runs only at build time. In the browser, Preact's `render()` builds the Home intro and the
-console replies, for about 10 KB.
+`preact-render-to-string` runs only at build time. In the browser, Preact's `render()` builds the typing carets in the
+Home terminal and the console replies, for about 10 KB.
 
 Rejected:
 
