@@ -1,19 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-// The module rules, in short. docs/architecture.md explains them.
-// - Every folder is a module. It shows outside code only what that code needs.
-// - A module under components/ or pages/ shows its main file, which has the same name as the folder,
-// and its mount-* files.
-// - lib/ and content/ show every file, including their subfolders.
-// - A top-level module is lib/, content/, styles/, or one folder in components/ or pages/.
-// The files directly in src/ form one more, and vite-plugins/ is one outside src/.
-// - Code reaches another top-level module only through a # name. package.json lists only the files
-// that each module shows, and tsc rejects any other # name.
-// This test checks the rules that tsc cannot see:
-// - A relative import stays inside its own top-level module.
-// - Some folders must not use some # names. FORBIDDEN_HASH_NAMES lists them.
-// - A # name has no "." or ".." parts. Without this rule, the #lib/* and #content/* wildcards could reach any file.
-// The test finds imports by pattern, so a code sample in a string must not hold an import of a "./", "../" or "#" path.
+// TypeScript resolves package imports. This test checks which paths each module may use (see docs/modules-and-imports.md).
 
 const FORBIDDEN_HASH_NAMES = [
   {
@@ -45,6 +32,7 @@ const FORBIDDEN_HASH_NAMES = [
   },
 ];
 
+// This pattern also matches import statements in string literals, including code samples.
 const IMPORT_PATTERN = /(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']/g;
 // `(?<!:)` keeps the `//` in a URL such as "https://…".
 const COMMENT_PATTERN = /\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm;

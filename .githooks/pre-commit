@@ -82,6 +82,6 @@ fi
 
 if ! vitest run src/module-boundaries.test.ts; then
   echo >&2
-  echo "pre-commit: module boundaries. Each failure names the import and the rule; docs/architecture.md explains the rules." >&2
+  echo "pre-commit: module boundary check failed. See docs/modules-and-imports.md for help." >&2
   exit 1
 fi

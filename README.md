@@ -4,47 +4,35 @@ A personal site built around one idea: the whole thing behaves like a terminal s
 types `whoami` and answers itself, Work is a `git log --graph` whose commits are the projects, and a console overlay
 takes real commands from anywhere.
 
-Vite + TypeScript 7, TSX rendered by Preact, mostly at build time, swup for page changes in place. pnpm, oxlint, oxfmt,
-Vitest, Playwright.
+## Run locally
+
+Use the Node version in [`.nvmrc`](.nvmrc), as CI does. With nvm, run `nvm use` in the project directory. If a command
+fails only in your editor, run `node --version` in that environment. If you use Corepack and `pnpm` is missing, run
+`corepack enable pnpm`.
 
 ```bash
 pnpm install
-pnpm exec playwright install chromium # once: the browser for browser tests
-pnpm dev # dev server
-pnpm check # typecheck, lint, format, test, build, browser tests — what CI runs
+pnpm dev
 ```
 
-`pnpm install` also turns on a pre-commit hook that checks formatting, lint and the module rules.
+`pnpm install` also enables the pre-commit hook for formatting, lint, and module boundaries. To run the same checks as
+CI, install the browser used by Playwright and run the full check.
 
-Node 24, pinned by `.nvmrc`, which is also what CI reads. If you use nvm, editors and scripts may not see it and use an
-older `node` from `PATH` instead. An old Node fails with errors that do not name the cause.
-
----
-
-## ⚠ The content is placeholder
-
-Every project — ledger, harbor, prism, sift — is **invented**, metrics and commit hashes included. `andrew@example.com`
-is not a real address.
-
-This is a portfolio with "open to work" on it. Replace the records in
-[`src/content/projects.ts`](src/content/projects.ts) before publishing.
-
----
+```bash
+pnpm exec playwright install chromium
+pnpm check
+```
 
 ## Deploying
 
-Push to `main`. [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs the same checks as `pnpm check`,
-then publishes `dist/`.
+**Before publishing**, replace the invented projects, metrics, commit hashes, and placeholder contact email. See
+[Edit site content](docs/changing-the-site.md#edit-site-content) for the project records and the copy that describes
+them.
 
-**One manual step first:** Settings → Pages → Build and deployment → Source → **GitHub Actions**. Nothing deploys until
-that is set.
+In the repository settings, go to Pages → Build and deployment → Source and select **GitHub Actions**. Push to `main`.
+The [deployment workflow](.github/workflows/deploy.yml) runs the checks and publishes `dist/` at the domain root.
 
-The site is a GitHub Pages user site at the domain root, so Vite's default `base` of `/` is right.
+## Documentation
 
----
-
-## Docs
-
-- [architecture.md](docs/architecture.md): how the site works, where things are, how to change the text, the import
-  rules, the tests, and how to add a page.
-- [decisions.md](docs/decisions.md): why each main choice was made, and what was rejected.
+The [documentation guide](docs/README.md) covers how the site works, how to change it, and the reasons behind its
+design.
