@@ -186,11 +186,11 @@ importers:
   .:
     dependencies:
       '@swup/a11y-plugin':
-        specifier: ^5.2.1
-        version: 5.2.1(swup@4.10.0)
+        specifier: ^5.3.0
+        version: 5.3.0(swup@4.10.0)
       '@swup/head-plugin':
-        specifier: ^2.3.1
-        version: 2.3.1(swup@4.10.0)
+        specifier: ^2.3.2
+        version: 2.3.2(swup@4.10.0)
       '@swup/preload-plugin':
         specifier: ^3.2.12
         version: 3.2.12(swup@4.10.0)
@@ -788,13 +788,13 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
-  '@swup/a11y-plugin@5.2.1':
-    resolution: {integrity: sha512-n7gphzG+LBuE1RZVYpMxVELqDVFtUNhbehoVZsUiKXaAEkQV64YASe42XmffRnwzmLVtNHBFOSUKd21whctUBg==}
+  '@swup/a11y-plugin@5.3.0':
+    resolution: {integrity: sha512-cYzqzt01exDGxh9p9yvOXSeyXVEVCid8xaZt9RGNUyvx1dnCrEJfMyRBzOsNmLAbES3cCFw5cYFHV1Mdq/xR4Q==}
     peerDependencies:
       swup: ^4.0.0
 
-  '@swup/head-plugin@2.3.1':
-    resolution: {integrity: sha512-kdv60fO9c0/3+K40f7Fj/uV34nSuuPeCsld83J5uVVFizOmoovA737C5M1Iqac5Spf2GLU7q+mhN6AbohSIBjA==}
+  '@swup/head-plugin@2.3.2':
+    resolution: {integrity: sha512-NYT6ovZWBGgvIaLlR9RgGs01VUXL4Eq5Q958rfqzsA1Sq2TKvjxmAb1GDQCjDx3ukXmV+9o8yXlBiWCS0QzSAg==}
     peerDependencies:
       swup: ^4.6.0
 
@@ -1661,13 +1661,13 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@swup/a11y-plugin@5.2.1(swup@4.10.0)':
+  '@swup/a11y-plugin@5.3.0(swup@4.10.0)':
     dependencies:
       '@swup/plugin': 4.0.0
       focus-options-polyfill: 1.6.0
       swup: 4.10.0
 
-  '@swup/head-plugin@2.3.1(swup@4.10.0)':
+  '@swup/head-plugin@2.3.2(swup@4.10.0)':
     dependencies:
       '@swup/plugin': 4.0.0
       swup: 4.10.0
